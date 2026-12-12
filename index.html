@@ -2830,9 +2830,12 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
   att:['1.jpg','2.jpg','3.jpg','4.jpg']},
  {id:6,subj:'Curtain Liquidation - Sale update',cat:'Campaign',recv:'2026-12-11T18:31',due:'2026-12-13T14:00',
   items:[cuI('Curtains – selected liquidation articles','','50% off','Display with proper signage')],
-  att:['Curtain Liquidation - DEC-Sale update.xlsx']}];
- L.forEach(function(c){c.from=M;c.stores=A.slice();c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:6,list:L};}
-function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}if(!CU||!CU.list)CU=cuSeed();return CU;}
+  att:['Curtain Liquidation - DEC-Sale update.xlsx']},
+ {id:7,subj:'Bedsheet 299 box -OFFER PRICE-299',cat:'Offer change',recv:'2026-12-11T18:27',due:'2026-12-13T14:00',
+  items:[cuI('Double Bedsheet – ₹299 box','','Offer price ₹299','Home Furnishing – display with offer signage')],
+  att:['Bed Sheet Sale day wise.xlsx']}];
+ L.forEach(function(c){c.from=M;c.stores=A.slice();c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:7,list:L};}
+function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
 function cuSorted(){return cuLoad().list.slice().sort(function(a,b){return a.recv<b.recv?1:-1;});}
@@ -2869,7 +2872,7 @@ function renderCu(){$('homeBtn').classList.remove('hidden');$('upBtn').classList
  h+='<div class="cu">'+(cuIsAM()?'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="cu-demo">DEMO – visible to AM only · saved on this device</span><span style="margin-left:auto;font-size:13px;color:#616161">View as</span><select class="cu-in" style="width:auto;max-width:260px;padding:5px 8px" onchange="S.cuAs=this.value;S.cuOpen=null;S.cut=this.value?\'sm\':\'list\';render();window.scrollTo(0,0)"><option value="">AM (all stores)</option>'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.cuAs?' selected':'')+'>Store staff – '+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select><button class="cu-cbtn" onclick="cuReset()">Reset demo</button></div>':'');
  h+=t==='mx'?cuMx():t==='gal'?cuGal():t==='new'?cuNew():t==='sm'?cuSm():cuList();
  $('view').innerHTML=h+'</div>';if(t==='new')cuNewInit();}
-function cuReset(){if(!confirm('Reset the demo? All demo communications and photos on this device will go back to the 6 communications from your mail.'))return;CU=cuSeed();cuSave();S.cuSel=null;render();}
+function cuReset(){if(!confirm('Reset the demo? All demo communications and photos on this device will go back to the communications from your mail.'))return;CU=cuSeed();cuSave();S.cuSel=null;render();}
 function cuList(){var L=cuSorted(),T={o:0,c:0,n:0,p:0,v:0};
  L.forEach(function(c){var s=cuSum(c);T.n+=s.n;T.c+=s.done;T.p+=s.pend+s.redo;T.v+=s.over;if(s.done<s.n)T.o++;});
  var h='<div class="cu-cbox">';
@@ -2908,7 +2911,7 @@ function cuGal(){var L=cuSorted(),c=cuGet(S.cuSel)||L[0];if(!c)return '<div clas
  return h+'</div>';}
 function cuAppr(id,s){var c=cuGet(id),f=c&&c.conf[s];if(!f)return;f.appr=true;f.st='ok';cuSave();render();}
 function cuRedo(id,s){var c=cuGet(id),f=c&&c.conf[s];if(!f)return;f.st='redo';f.appr=false;cuSave();toast(s+' asked to redo – it shows as pending for the store again.');render();}
-function cuDel(id){var c=cuGet(id);if(!c||!confirm('Delete "'+c.subj+'" from the demo?'))return;CU.list=CU.list.filter(function(x){return x.id!==id;});S.cuSel=null;cuSave();render();}
+function cuDel(id){var c=cuGet(id);if(!c||!confirm('Delete "'+c.subj+'" from the demo?'))return;CU.list=CU.list.filter(function(x){return x.id!==id;});(CU.del=CU.del||[]).push(id);S.cuSel=null;cuSave();render();}
 function cuNew(){var stores=CTU_ST.map(function(s){return '<label><input type="checkbox" class="cust" value="'+s[0]+'" checked> '+s[0]+' '+esc(s[1])+'</label>';}).join('');
  return '<div class="cu-cbox"><div class="cu-cbar"><b>New Communication</b><span>copy the details from the Central Ops mail</span></div><div class="cu-fm"><div>'+
   '<label>Subject</label><input class="cu-in" id="cuSubj" placeholder="e.g. Theme Signage – Christmas GM Compiled Offers">'+
