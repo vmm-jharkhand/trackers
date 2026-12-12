@@ -2859,12 +2859,14 @@ function cuReq(c,nis){return cuSlots(c).map(function(sl,i){return sl.items.some(
 function cuCnt(c){var r=cuReq(c,CU_NIS),need=0,have=0;r.forEach(function(q,i){if(q){need++;if(CU_SHOTS['i'+i])have++;}});return {need:need,have:have};}
 function cuNis(k,v){CU_NIS[k]=v;var y=window.scrollY;render();window.scrollTo(0,y);}
 function cuItems(c){return '<ul class="cu-items">'+c.items.map(function(x){return '<li><b>'+esc(cuItTxt(x))+'</b>'+(x.at?' <span style="color:#616161">('+esc(x.at)+')</span>':'')+(x.sub?'<ul>'+x.sub.map(function(y){return '<li>'+esc(y)+'</li>';}).join('')+'</ul>':'')+'</li>';}).join('')+'</ul>';}
+function cuIsAM(){return !!(S.user&&S.user.role==='AM');}
+function cuMyStore(){if(cuIsAM())return S.cuAs||'';var u=S.user||{};return String(u.store||'').toUpperCase();}
 function cuTabs(){var t=S.cut||'list';$('tabs').classList.remove('hidden');
- $('tabs').innerHTML=[['list','All Communications'],['mx','Store × Communication'],['gal','Photo Gallery'],['sm','Store view (SM)']].map(function(x){return '<button class="tab'+((t===x[0]||(t==='new'&&x[0]==='list'))?' on':'')+'" onclick="S.cut=\''+x[0]+'\';render();window.scrollTo(0,0)">'+x[1]+'</button>';}).join('');}
+ $('tabs').innerHTML=(cuMyStore()?[['sm','My Communications'],['mx','Store × Communication']]:[['list','All Communications'],['mx','Store × Communication'],['gal','Photo Gallery']]).map(function(x){return '<button class="tab'+((t===x[0]||(t==='new'&&x[0]==='list'))?' on':'')+'" onclick="S.cut=\''+x[0]+'\';render();window.scrollTo(0,0)">'+x[1]+'</button>';}).join('');}
 function renderCu(){$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Communication Update';
  if(!cuOk()){$('tabs').classList.add('hidden');$('view').innerHTML='<div class="glass pad">Communication Update is coming soon.</div>';return;}
- cuLoad();if(S.cut==='new')S.cut='list';cuTabs();var t=S.cut||'list',h='';
- h+='<div class="cu"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="cu-demo">DEMO – visible to AM only · saved on this device</span><span style="margin-left:auto"></span>'+'<button class="cu-cbtn" onclick="cuReset()">Reset demo</button></div>';
+ cuLoad();var ms=cuMyStore();if(S.cut==='new')S.cut='list';if(ms&&S.cut!=='sm'&&S.cut!=='mx')S.cut='sm';if(!ms&&S.cut==='sm')S.cut='list';cuTabs();var t=S.cut||'list',h='';
+ h+='<div class="cu">'+(cuIsAM()?'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="cu-demo">DEMO – visible to AM only · saved on this device</span><span style="margin-left:auto;font-size:13px;color:#616161">View as</span><select class="cu-in" style="width:auto;max-width:260px;padding:5px 8px" onchange="S.cuAs=this.value;S.cuOpen=null;S.cut=this.value?\'sm\':\'list\';render();window.scrollTo(0,0)"><option value="">AM (all stores)</option>'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.cuAs?' selected':'')+'>Store staff – '+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select><button class="cu-cbtn" onclick="cuReset()">Reset demo</button></div>':'');
  h+=t==='mx'?cuMx():t==='gal'?cuGal():t==='new'?cuNew():t==='sm'?cuSm():cuList();
  $('view').innerHTML=h+'</div>';if(t==='new')cuNewInit();}
 function cuReset(){if(!confirm('Reset the demo? All demo communications and photos on this device will go back to the 6 communications from your mail.'))return;CU=cuSeed();cuSave();S.cuSel=null;render();}
@@ -2881,7 +2883,7 @@ function cuPc(f){if(f.nap)return 'N/A';var n=(f.photos||[]).filter(Boolean).leng
 function cuMx(){var L=cuSorted().slice(0,8),now=cuNow();
  var h='<div class="cu-cbox"><div class="cu-cbar"><b>Store confirmation status</b><span>'+cuD(now)+', '+cuT(now)+'</span><span style="margin-left:auto"></span><button class="cu-cbtn cu-s" onclick="cuCsv()">Download Excel</button></div><div class="cu-scr"><table><thead><tr><th class="l">Store</th>'+
   L.map(function(c,i){return '<th>'+(i+1)+'. '+esc(c.subj.length>26?c.subj.slice(0,25)+'…':c.subj)+'<br><span style="font-weight:400">'+cuDue(c.due).toLowerCase()+'</span></th>';}).join('')+'<th>Done</th></tr></thead><tbody>';
- CTU_ST.forEach(function(st){var s=st[0],dn=0,n=0;h+='<tr><td class="l"><b>'+s+'</b> '+esc(st[1])+'</td>';
+ var me=cuMyStore();CTU_ST.forEach(function(st){var s=st[0],dn=0,n=0;h+='<tr'+(s===me?' style="background:#ebf3fc"':'')+'><td class="l"><b>'+s+'</b> '+esc(st[1])+(s===me?' <span style="color:#0F6CBD;font-size:11.5px">(your store)</span>':'')+'</td>';
   L.forEach(function(c){var t=cuSt(c,s),f=c.conf[s];if(t!=='na')n++;if(t==='ok'||t==='late'||t==='napp')dn++;
    h+='<td>'+(t==='na'?'<span class="cu-pe">–</span>':t==='napp'?'<span class="cu-pe">N/A · '+cuT(f.at)+'</span>':t==='ok'?'<span class="cu-ok">✓ '+cuT(f.at)+' · '+cuPc(f)+'</span>':t==='late'?'<span class="cu-la">✓ '+cuT(f.at)+' late · '+cuPc(f)+'</span>':t==='redo'?'<span class="cu-rv">Redo asked</span>':t==='over'?'<span class="cu-la">Overdue</span>':'<span class="cu-pe">Pending</span>')+'</td>';});
   h+='<td'+(dn<n&&n?' class="cu-red"':'')+'>'+dn+'/'+n+'</td></tr>';});
@@ -2927,9 +2929,9 @@ function cuPublish(){var subj=$('cuSubj').value.trim(),due=$('cuDue').value,item
   var c=cuLoad();c.seq=(c.seq||6)+1;c.list.push({id:c.seq,subj:subj,from:'',cat:$('cuCat').value,recv:cuNow(),due:due,items:items,att:att,stores:st,conf:{}});
   if(!cuSave()){c.list.pop();return;}toast('Published to '+st.length+' store'+(st.length>1?'s':'')+' (demo).');S.cut='list';render();window.scrollTo(0,0);});}
 // ---- Store (SM) view – the AM previews it by choosing a store
-function cuSm(){var s=S.cuStore||'HJ13',L=cuSorted().filter(function(c){return c.stores.indexOf(s)>=0;});
+function cuSm(){var s=cuMyStore()||'HJ13',L=cuSorted().filter(function(c){return c.stores.indexOf(s)>=0;});
  var pend=L.filter(function(c){var t=cuSt(c,s);return t==='pend'||t==='over'||t==='redo';}),done=L.filter(function(c){var t=cuSt(c,s);return t==='ok'||t==='late'||t==='napp';});
- var h='<div class="cu-cbox"><div class="cu-cbar"><b>Preview as store</b><select class="cu-in" style="max-width:280px" onchange="S.cuStore=this.value;S.cuOpen=null;render()">'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===s?' selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select><span>This is what the SM of the store will see on mobile.</span></div>';
+ var h='<div class="cu-cbox"><div class="cu-cbar"><b>'+s+' '+esc(cuSn(s))+'</b></div>';
  var o=S.cuOpen&&cuGet(S.cuOpen);if(o&&o.stores.indexOf(s)>=0)return h+cuSmOpen(o,s)+'</div>';
  var row=function(c){var t=cuSt(c,s),f=c.conf[s];return '<div class="cu-r'+(t==='ok'||t==='late'||t==='napp'?' cu-rd':' cu-un')+'" style="grid-template-columns:minmax(0,1fr) auto" onclick="S.cuOpen='+c.id+';CU_SHOTS={};CU_NIS={};S.cuRem=\'\';S.cuNA=false;render();window.scrollTo(0,0)"><div><div class="cu-sj"><span class="cu-sr">'+cuSr(c)+'.</span>'+esc(c.subj)+'</div><div class="cu-pv">'+
   (t==='napp'?'<span class="cu-pe">✓ Marked not applicable '+cuT(f.at)+'</span>':t==='ok'||t==='late'?'<span class="cu-ok">✓ Confirmed '+cuT(f.at)+(t==='late'?' (late)':'')+' · '+cuPc(f)+'</span>'+(f.appr?' · Approved by AM':''):cuSlots(c).length+' picture'+(cuSlots(c).length>1?'s':'')+(t==='over'?' · <span class="cu-red">Overdue</span>':'')+(t==='redo'?' · <span class="cu-amb">AM asked to redo</span>':''))+'</div></div><div class="cu-rt">'+cuDue(c.due).replace('Due ','')+'</div></div>';};
@@ -2957,7 +2959,7 @@ function cuSmOpen(c,s){var t=cuSt(c,s),f=c.conf[s],ro=(t==='ok'||t==='late'||t==
  if(ro)return h+'<div style="margin-top:12px" class="cu-ok">✓ Confirmed '+cuT(f.at)+(t==='late'?' (late)':'')+' by '+esc(f.by||'')+(f.des?', '+esc(f.des):'')+'</div>'+(f.rem?'<div style="margin-top:4px">Remarks: '+esc(f.rem)+'</div>':'')+'</div>';
  var C0=cuCnt(c),NS=C0.need,n=C0.have,rem=(S.cuRem||'').trim(),ok=na||(n===NS&&rem);
  return h+'<div style="max-width:640px"><label class="'+(na?'':'cu-req')+'">Remarks'+(na?' (optional)':'')+'</label><input class="cu-in" id="cuRem" placeholder="What was done – e.g. signage put up at all locations" value="'+esc(S.cuRem||'')+'" oninput="S.cuRem=this.value;cuBtn('+c.id+')">'+
-  '<label>Confirmation given by</label><div class="cu-by">'+esc(me.name||'–')+(me.des?' – '+esc(me.des):'')+(S.cuStore?' · '+esc(S.cuStore):'')+'</div><div style="font-size:12px;color:#616161;margin-top:3px">Taken automatically from the login.</div>'+
+  '<label>Confirmation given by</label><div class="cu-by">'+esc(me.name||'–')+(me.des?' – '+esc(me.des):'')+' · '+esc(s)+'</div><div style="font-size:12px;color:#616161;margin-top:3px">Taken automatically from the login.</div>'+
   '<button id="cuCfm" class="cu-cbtn cu-p" style="margin-top:12px;padding:10px 22px;width:100%" onclick="cuConfirm('+c.id+',\''+s+'\')"'+(ok?'':' disabled')+'>'+cuBtnTxt(c,n,rem)+'</button></div></div>';}
 function cuBtnTxt(c,n,rem){var NS=cuCnt(c).need;return S.cuNA?'Submit – Not applicable':n<NS?'Confirm – Done ('+n+'/'+NS+' pictures)':!rem?'Confirm – Done (enter remarks)':'Confirm – Done';}
 function cuBtn(id){var c=cuGet(id),b=$('cuCfm');if(!c||!b)return;var C0=cuCnt(c),NS=C0.need,n=C0.have,rem=(S.cuRem||'').trim();b.disabled=!(S.cuNA||(n===NS&&rem));b.textContent=cuBtnTxt(c,n,rem);}
@@ -2969,7 +2971,7 @@ function cuConfirm(id,s){var c=cuGet(id);if(!c)return;var rq=cuReq(c,CU_NIS),SLs
  var ex=[];for(var j=0;j<CU_XTRA;j++)ex.push(CU_SHOTS['x'+j]||null);
  var old=c.conf[s];c.conf[s]={at:cuNow(),by:me.name,des:me.des,photos:ps,extra:ex,rem:rem,st:'ok',appr:false,nisk:nisk,nisn:nisn};
  if(!cuSave()){if(old)c.conf[s]=old;else delete c.conf[s];return;}CU_SHOTS={};CU_NIS={};S.cuRem='';S.cuOpen=null;toast('Confirmed – AM can see your photos now.');render();window.scrollTo(0,0);}
-function openCu(){S.view='cu';S.cut='list';render();window.scrollTo(0,0);}
+function openCu(){S.view='cu';S.cut=cuMyStore()?'sm':'list';render();window.scrollTo(0,0);}
 function cuTile(){var L=cuLoad().list,o=0,p=0;L.forEach(function(c){var s=cuSum(c);if(s.done<s.n)o++;p+=s.n-s.done;});
  return '<button class="tile glass" onclick="openCu()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>Central Ops communications – stores confirm with photos. '+o+' open · '+p+' pending.</p></button>';}
 (function(){var b0=render0;render0=function(){if(S.view==='cu'){ZC={};renderCu();return;}return b0.apply(this,arguments);};
