@@ -2974,6 +2974,6 @@ function cuTile(){var L=cuLoad().list,o=0,p=0;L.forEach(function(c){var s=cuSum(
  return '<button class="tile glass" onclick="openCu()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>Central Ops communications – stores confirm with photos. '+o+' open · '+p+' pending.</p></button>';}
 (function(){var b0=render0;render0=function(){if(S.view==='cu'){ZC={};renderCu();return;}return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(!cuOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var w=document.createElement('div');w.innerHTML=cuTile();var k=w.firstChild,a=g.querySelector('.tile[onclick^="openFcs"]')||g.querySelector('.tile[onclick^="openLive"]');
+  var w=document.createElement('div');w.innerHTML=cuTile();var k=w.firstChild,a=g.querySelector('.tile[onclick^="openKpi"]')||g.querySelector('.tile[onclick^="openFcs"]')||g.querySelector('.tile[onclick^="openLive"]');
   if(a&&a.nextSibling)g.insertBefore(k,a.nextSibling);else if(a)g.appendChild(k);else g.appendChild(k);return t.innerHTML;};})();
 </script>
