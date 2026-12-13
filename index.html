@@ -3068,3 +3068,7 @@ function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt;
  else{txt='Central Ops communications – confirm with photos.';if(!CU_BUSY&&!CU_ERR&&cuOk())setTimeout(cuFetch,50);}
  return '<button class="tile glass" onclick="openCu()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>'+txt+'</p></button>';}
 </script>
+<style>
+/* Mobile: header card, header buttons and tab pills about 15% smaller (13 Dec) */
+@media(max-width:600px){.top{padding:5px 12px;margin-bottom:8px}.top .t{font-size:19px}.top .tl{gap:2px}.top .tl>div:not(.t){font-size:12px}.top .btn,.top .arow .btn{padding:5px 9px;font-size:11px;min-height:26px}.tabs{gap:5px;margin-bottom:10px}.tab{padding:7px 13px;font-size:13.5px}html.mref #mRef i{width:31px;height:31px}html.mref #mRef i svg{width:16px;height:16px}html.mref #mRef b{font-size:8.5px}}
+</style>
