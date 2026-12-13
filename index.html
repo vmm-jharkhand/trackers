@@ -3094,3 +3094,15 @@ function fcsSnapGp(){FCS_PART='gp';snapshot('fcsGpSnap','Focus MC group');setTim
 (function(){var bc=snapCaption;snapCaption=function(){var c=bc.apply(this,arguments);if(S.view==='fcs'&&FCS_PART==='gp'&&S.fgk)c+=' · '+S.fgk.split('|').reverse().join(' · ');return c;};
  var bs=showSnap;showSnap=function(){var p=FCS_PART,k=S.fgk||'';var r=bs.apply(this,arguments);if(S.view==='fcs'&&p==='gp'&&SNAP&&k){SNAP.name=SNAP.name.replace(/\.png$/,'-'+k.split('|').reverse().join('-').replace(/[^A-Za-z0-9-]+/g,'-')+'.png');}return r;};})();
 </script>
+<style>
+/* "Snap" button – light blue pill (option 15, 13 Dec) */
+.btn.snapb{background:#E3F0FC!important;color:#0F6CBD!important;border:1px solid #9cc7ee!important;border-radius:16px!important;box-shadow:none!important}
+.btn.snapb:hover{background:#d3e7fa!important}
+</style>
+<script>
+// Rename every "📷 Snapshot" button to "📷 Snap" and give it the light blue pill style
+(function(){function fx(root){[].forEach.call((root||document).querySelectorAll('button.btn'),function(b){if(b.classList.contains('snapb'))return;var t=b.textContent.trim();if(t==='📷 Snapshot'){b.textContent='📷 Snap';b.classList.add('snapb');}});}
+ var br=render;render=function(){var r=br.apply(this,arguments);try{fx();}catch(e){}return r;};
+ try{new MutationObserver(function(){fx();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+ fx();})();
+</script>
