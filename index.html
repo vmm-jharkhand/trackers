@@ -3072,3 +3072,25 @@ function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt;
 /* Mobile: header card, header buttons and tab pills about 15% smaller (13 Dec) */
 @media(max-width:600px){.top{padding:5px 12px;margin-bottom:8px}.top .t{font-size:19px}.top .tl{gap:2px}.top .tl>div:not(.t){font-size:12px}.top .btn,.top .arow .btn{padding:5px 9px;font-size:11px;min-height:26px}.tabs{gap:5px;margin-bottom:10px}.tab{padding:7px 13px;font-size:13.5px}html.mref #mRef i{width:31px;height:31px}html.mref #mRef i svg{width:16px;height:16px}html.mref #mRef b{font-size:8.5px}}
 </style>
+<style>.fgpanel th.fgsrt{cursor:pointer;user-select:none;white-space:nowrap}.fgpanel th.fgsrt .ar{font-size:10px;margin-left:3px;opacity:.9}</style>
+<script>
+// Focus Drive (13 Dec): hero wording; MC-group panel – Gr% ascending/descending + Snapshot of the panel
+(function(){
+ var bv=vFcs;vFcs=function(){var h=bv.apply(this,arguments);try{
+  h=h.replace(/<div class="ft">FOCUS DRIVE · ([^<]*?)(?: · [^<·]*)?<\/div>/,function(m,d){return '<div class="ft">Focus Drive - '+d.replace(/^(\d+) (\w)(\w+)/,function(x,a,b,c){return a+' '+b+c.toLowerCase();})+'</div>';});
+  h=h.replace(/<div class="fh">[\s\S]*?<\/div>/,'<div class="fh">Target = 30% Growth<br>over LYSD</div>');
+  h=h.replace(/<div class="fs">\d+ focus MCs · (\d+) Apps · (\d+) GM · (\d+) FMCG<br>[\s\S]*?<\/div>/,function(m,a,g,f){var p=function(n){return n+' MC'+(n==1?'':"'s");};return '<div class="fs">Apps - '+p(a)+' · GM - '+p(g)+' · FMCG - '+p(f)+'</div>';});
+ }catch(e){}return h;};
+ var bg=fcsGrpPanel;fcsGrpPanel=function(c,k){var o=fcsOrd,h;
+  if(S.fgs)fcsOrd=function(keys,get){var g=function(x){var a=get(x);return a.lv>0?a.v/a.lv-1:(a.v>0?9e9:-9e9);};return keys.slice().sort(function(p,q){return S.fgs==='asc'?g(p)-g(q):g(q)-g(p);});};
+  try{h=bg(c,k);}finally{fcsOrd=o;}
+  var ar=S.fgs==='asc'?'▲':S.fgs==='desc'?'▼':'⇅';
+  h=h.replace('<div class="fgpanel">','<div class="fgpanel" id="fcsGpSnap">').replace('<th>Gr%</th>','<th class="fgsrt" onclick="fcsGsort()" title="Sort by growth">Gr% <span class="ar">'+ar+'</span></th>')
+   .replace('<button class="btn ghost sm" onclick="S.fgk=\'\';render()">✕ Close</button>','<button class="btn sm nosnap" style="font-size:12.5px" onclick="event.stopPropagation();fcsSnapGp()">📷 Snapshot</button><button class="btn ghost sm nosnap" onclick="S.fgk=\'\';render()">✕ Close</button>');
+  return h;};
+})();
+function fcsGsort(){S.fgs=S.fgs==='desc'?'asc':'desc';var y=window.scrollY;render();window.scrollTo(0,y);}
+function fcsSnapGp(){FCS_PART='gp';snapshot('fcsGpSnap','Focus MC group');setTimeout(function(){FCS_PART='';},8000);}
+(function(){var bc=snapCaption;snapCaption=function(){var c=bc.apply(this,arguments);if(S.view==='fcs'&&FCS_PART==='gp'&&S.fgk)c+=' · '+S.fgk.split('|').reverse().join(' · ');return c;};
+ var bs=showSnap;showSnap=function(){var p=FCS_PART,k=S.fgk||'';var r=bs.apply(this,arguments);if(S.view==='fcs'&&p==='gp'&&SNAP&&k){SNAP.name=SNAP.name.replace(/\.png$/,'-'+k.split('|').reverse().join('-').replace(/[^A-Za-z0-9-]+/g,'-')+'.png');}return r;};})();
+</script>
