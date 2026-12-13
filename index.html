@@ -1867,8 +1867,8 @@ function upMins(at){var m=String(at||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2})
 function upLastAt(k){var a=UPLAST[k]||'';if(k==='sale'){var u=(S.data&&S.data.uploads)||[];if(u.length&&u[u.length-1].at>a)a=u[u.length-1].at;}
   if(k==='oms'){((S.data&&S.data.ecom)||[]).forEach(function(x){if(x.at>a)a=x.at;});}
   if(k==='nps'&&NPSD&&NPSD.upAt&&NPSD.upAt>a)a=NPSD.upAt;if(k==='ctu'&&CTUD&&CTUD.upAt&&CTUD.upAt>a)a=CTUD.upAt;if(k==='cts')((S.data&&S.data.ctUp)||[]).forEach(function(x){if(x.at>a)a=x.at;});if(k==='tpa')((S.data&&S.data.tpaUp)||[]).forEach(function(x){if(x.at>a)a=x.at;});return a;}
-function upGreen(k){var a=upLastAt(k),m=upMins(a);return m>=0&&m<30?a:'';}
-function upHeadBtn(){var b=$('upBtn');if(!b)return;var g=UPK.some(function(c){return upGreen(c[0]);});b.classList.toggle('upgreen',g);b.title=g?'A file was uploaded in the last 30 minutes':'';}
+function upGreen(k){var a=upLastAt(k),m=upMins(a);return m>=0&&m<60?a:'';}
+function upHeadBtn(){var b=$('upBtn');if(!b)return;var g=UPK.some(function(c){return upGreen(c[0]);});b.classList.toggle('upgreen',g);b.title=g?'A file was uploaded in the last 1 hour':'';}
 setInterval(function(){upHeadBtn();if(S.view==='upload'&&$('upSlots'))upRender();},60000);
 function upKind(P){return P.nps?'nps':P.ecom?'oms':'sale';}
 function upPick(k,f){if(!f)return;UPD[k]={busy:1,file:f.name};upRender();
@@ -1984,7 +1984,7 @@ function ctuUpOk(){return !!S.user;}
 function upSlots(){return '<div class="upgrid">'+UPK.filter(function(c){return (c[0]!=='ctu'||ctuUpOk())&&(c[0]!=='tpa'||tpaOk())&&(c[0]!=='cts'||(S.user&&S.user.role==='AM'));}).map(function(c){var u=UPD[c[0]]||{};
     return '<div class="upslot'+(u.p?' ok':u.err?' bad':'')+'"><div class="uph"><b>'+c[1]+'</b><span class="sub">'+c[2]+'</span>'+'</div>'+
      '<div class="upr"><input type="file" accept="'+(c[0]==='ctu'?'image/*,.jpg,.jpeg,.png,.xlsx,.xls':c[0]==='tpa'||c[0]==='cts'?'.xlsx,.xls':'.xls,.xlsx,.csv,.htm,.html')+'" onchange="upPick(\''+c[0]+'\',this.files[0])"><span class="sub">'+c[3]+'</span>'+(u.file?'<button class="btn ghost sm" onclick="upClear(\''+c[0]+'\')">✕ Remove</button>':'')+'</div>'+
-     (function(){var g=upGreen(c[0]),last=upLastAt(c[0]);return '<div class="upgo"><button class="btn sm'+(g?' upgreen':'')+'" '+(u.p?'':'disabled ')+'onclick="upSend([\''+c[0]+'\'])">'+(g?'✓ ':'⬆ ')+'Upload '+c[1]+'</button><span class="sub">'+(g?'<b style="color:#1b7f3b">Uploaded at '+fT(g)+'</b> · stays green till '+fT(upPlus(g,30)):last?'Last upload '+fD(last.slice(0,10))+', '+fT(last):'Not uploaded yet')+'</span></div>';})()+
+     (function(){var g=upGreen(c[0]),last=upLastAt(c[0]);return '<div class="upgo"><button class="btn sm'+(g?' upgreen':'')+'" '+(u.p?'':'disabled ')+'onclick="upSend([\''+c[0]+'\'])">'+(g?'✓ ':'⬆ ')+'Upload '+c[1]+'</button><span class="sub">'+(g?'<b style="color:#1b7f3b">Uploaded at '+fT(g)+'</b> · stays green till '+fT(upPlus(g,60)):last?'Last upload '+fD(last.slice(0,10))+', '+fT(last):'Not uploaded yet')+'</span></div>';})()+
      (u.busy?'<div class="sub">Reading '+esc(u.file)+'…'+(u.msg?' '+esc(u.msg):'')+'</div>':u.err?'<div class="err">'+esc(u.err)+'</div>':u.p?'<div class="upok">✓ '+esc(u.file)+' ready</div>'+(c[0]==='ctu'?ctuPrev():c[0]==='tpa'?tpaPrevH():c[0]==='cts'?ctsPrevH():u.prev):'')+
      '<div id="upPrev_'+c[0]+'" style="display:none"></div></div>';}).join('')+'</div>'+
    (function(){var n=UPK.filter(function(c){return UPD[c[0]]&&UPD[c[0]].p;}).length;return '<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" '+(n>1?'':'disabled ')+'onclick="upSend()">⬆ Upload all chosen files'+(n>1?' ('+n+')':'')+'</button><span class="sub">'+(n?'Use each file\'s own Upload button, or upload all chosen files together.':'Choose one or more files.')+'</span></div>';})();}
