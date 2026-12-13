@@ -11,7 +11,6 @@
 <meta property="og:url" content="https://vmm-jharkhand.github.io/trackers/"><meta property="og:type" content="website">
 <meta name="theme-color" content="#0068A9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--blue:#0068A9;--pink:#C2006F;--pinkB:#EC008C;--ink:#222;--mut:#5f6b76;--line:#e3e7ee;--card:rgba(255,255,255,.92);
 --g1:#57CA08;--g2:#6AF50B;--am:#FFD966;--rd:#F04028}
@@ -3112,4 +3111,16 @@ function fcsSnapGp(){FCS_PART='gp';snapshot('fcsGpSnap','Focus MC group');setTim
 (function(){var bm=cuMx;cuMx=function(){var h=bm.apply(this,arguments);return h.replace('<div class="cu-cbox">','<div class="cu-cbox" id="cuMxSnap">').replace('<button class="cu-cbtn cu-s" onclick="cuCsv()">','<button class="btn sm nosnap" onclick="snapshot(\'cuMxSnap\',\'Communication-Status\')">📷 Snapshot</button><button class="cu-cbtn cu-s nosnap" onclick="cuCsv()">');};
  var bc=snapCaption;snapCaption=function(){if(S.view==='cu'){var n=new Date(),h=n.getHours(),m=n.getMinutes();return 'Communication Update · Store confirmation status · '+n.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][n.getMonth()]+', '+((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');}return bc.apply(this,arguments);};
  var bs=showSnap;showSnap=function(){if(S.view==='cu'&&SNAP){var n=new Date();SNAP.name='Communication-Status-'+n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())+'-'+pad(n.getHours())+pad(n.getMinutes())+'.png';}return bs.apply(this,arguments);};})();
+</script>
+<script>
+// SPEED (13 Dec): the Excel library now loads in the background after start-up instead of before the page shows,
+// and sign-in brings the tracker data in the same server call (one wait instead of two).
+var XL_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',XL_P=null,PRELOAD=null;
+function xlLoad(){if(window.XLSX)return Promise.resolve();return XL_P||(XL_P=new Promise(function(res,rej){var s=document.createElement('script');s.src=XL_URL;s.async=true;s.onload=function(){res();};s.onerror=function(){XL_P=null;s.remove();rej(new Error('Excel tools could not load – check internet.'));};document.head.appendChild(s);}));}
+['ctDownload','ctsRead','decEcXlsx','tpaRead','ctuReadXlsx','readFile','dlZsList','fcsRead'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var a=arguments,t=this;if(window.XLSX)return f.apply(t,a);toast('Loading Excel tools…');xlLoad().then(function(){f.apply(t,a);}).catch(function(e){toast(e.message);});};});
+window.addEventListener('load',function(){setTimeout(function(){(window.requestIdleCallback||function(c){setTimeout(c,1);})(function(){xlLoad().catch(function(){});});},6000);});
+(function(){var _api=api;api=function(a,p){
+  if(a==='login'&&p&&p.pin!=null){p.withData=true;return _api(a,p).then(function(r){if(r&&r.data){PRELOAD=r.data;delete r.data;}return r;});}
+  if(a==='eossLoad'&&PRELOAD){var d=PRELOAD;PRELOAD=null;return Promise.resolve(d);}
+  return _api(a,p);};})();
 </script>
