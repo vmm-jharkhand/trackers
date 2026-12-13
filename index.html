@@ -709,7 +709,7 @@ function trimDays(d){try{
 // ===== ROLES: Upload only for SM and AM; HC sees Live Sale, NPS and CTU only (HC = role DM with dept HC, or role HC) =====
 function isHC(){var u=S.user||{};return String(u.role||'').toUpperCase()==='HC'||String(u.dept||'').toUpperCase()==='HC';}
 function upOk(){var r=String((S.user||{}).role||'').toUpperCase();return r==='AM'||r==='SM';}
-function hcView(v){return v==='home'||/^l(tgt|dash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||/^nps/.test(v)||/^ctu/.test(v);}
+function hcView(v){return v==='home'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||/^nps/.test(v)||/^ctu/.test(v);}
 function roleClasses(){document.body.classList.toggle('noup',!upOk());document.body.classList.toggle('hc',isHC());}
 // ===== FAST OPEN (live for everyone) =====
 // 1) data files are kept on the phone (versioned, so a new file downloads once); 2) the start-up files download
@@ -915,7 +915,7 @@ function lDates(){var L=S.data&&S.data.live;if(!L)return [];return Object.keys(L
 function lIsLatest(sn){var L=S.data&&S.data.live;return !L||sn.date===L.date;}
 function lFull(sn){return sn.time==='23:59';}
 function lTill(sn){return lFull(sn)?'FULL DAY':'TILL '+fT('0000-00-00 '+sn.time);}
-setInterval(function(){if(S.token&&/^l(tgt|dash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)&&!document.hidden)refresh();},10*60*1000);
+setInterval(function(){if(S.token&&/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)&&!document.hidden)refresh();},10*60*1000);
 function lsData(){var d=lsRaw(),sc=lScope();if(!d||!sc)return d;
   var c={};for(var k in d)c[k]=d[k];c.st={};c.names={};c.scoped=sc;
   if(d.st[sc]){c.st[sc]=d.st[sc];c.names[sc]=d.names[sc];if(d.region)c.region=d.st[sc].dv;}
@@ -928,8 +928,8 @@ function lBand(g){if(g==null)return null;var p=Math.round(g*10000)/100;return p>
 function lChip(g){if(g!=null&&Math.abs(g)<0.0005)g=0;var b=LBAND[lBand(g)];return b?'<span class="chip" style="background:'+b[0]+';color:'+b[1]+'">'+gp(g)+'</span>':'–';}
 function rs(x){return '₹'+n0(x);}
 function rsL(x){return '₹'+(x/1e5).toFixed(2)+' L';}
-function lRow(v){var ty=v.ty[0]+v.ty[1]+v.ty[2],ly=v.ly[0]+v.ly[1]+v.ly[2];return {ty:ty,ly:ly,g:lGr(ty,ly),sg:[0,1,2].map(function(i){return lGr(v.ty[i],v.ly[i]);}),nob:v.nob,ng:lGr(v.nob[0],v.nob[1]),abv:[v.nob[0]?ty/v.nob[0]:0,v.nob[1]?ly/v.nob[1]:0]};}
-function lAgg(sn){var t={ty:[0,0,0],ly:[0,0,0],nob:[0,0]};Object.keys(sn.st).forEach(function(s){var v=sn.st[s];for(var i=0;i<3;i++){t.ty[i]+=v.ty[i];t.ly[i]+=v.ly[i];}t.nob[0]+=v.nob[0];t.nob[1]+=v.nob[1];});return t;}
+function lRow(v){var ty=v.ty[0]+v.ty[1]+v.ty[2],ly=v.ly[0]+v.ly[1]+v.ly[2];return {ty:ty,ly:ly,g:lGr(ty,ly),sg:[0,1,2].map(function(i){return lGr(v.ty[i],v.ly[i]);}),nob:v.nob,ng:lGr(v.nob[0],v.nob[1]),abv:[v.nob[0]?ty/v.nob[0]:0,v.nob[1]?(v.lyo?v.lyo[0]+v.lyo[1]+v.lyo[2]:ly)/v.nob[1]:0]};}
+function lAgg(sn){var t={ty:[0,0,0],ly:[0,0,0],nob:[0,0]},o=0;Object.keys(sn.st).forEach(function(s){var v=sn.st[s];if(v.lyo){o=o||[0,0,0];for(var j=0;j<3;j++)o[j]+=v.lyo[j];}for(var i=0;i<3;i++){t.ty[i]+=v.ty[i];t.ly[i]+=v.ly[i];}t.nob[0]+=v.nob[0];t.nob[1]+=v.nob[1];});if(o)t.lyo=o;return t;}
 function openLive(){S.view='ltgt';S.ldate='';render();window.scrollTo(0,0);}
 function liveCard(){
   var sn=lsData(),r=sn?lRow(lAgg(sn)):null;
@@ -941,7 +941,7 @@ function renderLive(){
   $('tabs').innerHTML=[['ltgt','Tar vs Ach'],['ldash','LFL Growth'],['lstores','Store-wise'],['lseg','Segment & Division'],['lssr','Apps SSR'],['lmsr','Apps SSR - MTD'],['lgsr','GM SSR'],['lfsr','FMCG SSR']].map(function(t){return '<button class="tab'+(S.view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
   var sn=lsData();if(!sn){$('view').innerHTML='<div class="glass pad">No sale data yet.</div>';return;}
   if(sn.scoped&&!/^l[sgfm]sr$/.test(S.view)&&!sn.st[sn.scoped]&&!(S.view==='ltgt'&&sn.tga&&sn.tga[sn.scoped])){$('view').innerHTML=lBar(sn)+'<div class="glass pad">Live Sale shows your own store only, and no LFL sale data was found for your store ('+esc(sn.scoped)+').</div>';return;}
-  $('view').innerHTML=({ltgt:lTgt,ldash:lDash,lstores:lStores,lseg:lSeg,lssr:lSsr,lmsr:function(sn){return lSsr(sn,'a',1);},lgsr:function(sn){return lSsr(sn,'g');},lfsr:function(sn){return lSsr(sn,'f');}})[S.view](sn);
+  $('view').innerHTML=({ltgt:lTgt,ldash:lDash,lxdash:function(sn){return lxDash(sn);},lstores:lStores,lseg:lSeg,lssr:lSsr,lmsr:function(sn){return lSsr(sn,'a',1);},lgsr:function(sn){return lSsr(sn,'g');},lfsr:function(sn){return lSsr(sn,'f');}})[S.view](sn);
 }
 function lBar(sn,extra){
   var vs=S.lvsel||'',demo=(typeof API_URL!=='undefined'&&!API_URL)?'<select aria-label="Demo view as" onchange="lViewAs(this.value)" style="font-size:12.5px">'+[['','Demo · view as: me'],['am','AM (all stores)'],['sm','SM HJ04 (all stores)'],['asm','ASM HJ04 (own store)'],['dm','DM HJ13 (own store)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===vs?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>':'';
@@ -1650,7 +1650,7 @@ function navReset(){NAV.stack=[];NAV.i=-1;navBtns();}
 function render0(){
   ZC={};if(S.data&&isHC()&&!hcView(S.view))S.view='home';if(S.view==='upload'&&S.data&&!upOk())S.view='home';
   if(/^e(dash|stores|trend)$/.test(S.view)){renderEcom();return;}
-  if(/^l(tgt|dash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)){renderLive();return;}
+  if(/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)){renderLive();return;}
   if(isDec(S.view)){renderDec();return;}
   if(/^nps/.test(S.view)){renderNps();return;}
   if(/^ctu/.test(S.view)){renderCtu();return;}
@@ -1837,7 +1837,7 @@ function snapshot(id,label){
   id=id||'snapArea';label=label||'Store-wise';
   toast('Preparing snapshot…');var cap=snapCaption(),bn=null;
   loadH2C().then(function(){document.body.classList.add('snapping');try{bn=document.createElement('div');bn.className='capbanner';bn.textContent=cap;$(id).insertBefore(bn,$(id).firstChild);}catch(e){}document.body.classList.toggle('snapfull',id==='snapFull');return html2canvas($(id),{backgroundColor:'#ffffff',scale:1.25,windowWidth:Math.max(window.innerWidth,1000),ignoreElements:function(el){return el.classList&&el.classList.contains('nosnap');}});})
-  .then(function(cv){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');cv.toBlob(function(b){if(SNAP)URL.revokeObjectURL(SNAP.url);SNAP={blob:b,url:URL.createObjectURL(b),cap:cap,name:(isDec(S.view)?'Dec25-'+label:/^nps/.test(S.view)?label:ZX.indexOf(MODE)>=0&&!/^l|^e/.test(S.view)?zPre()+'-ZeroSale-'+label+'-'+S.date:/^l(tgt|dash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)?'LiveSale-'+label:/^e(dash|stores|trend)$/.test(S.view)?'ECOM-OMS-'+label+'-'+S.edate:(Z()?'FMCG-ZeroSale-':'EOSS-')+label+'-'+S.date)+'.png'};showSnap();},'image/png');})
+  .then(function(cv){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');cv.toBlob(function(b){if(SNAP)URL.revokeObjectURL(SNAP.url);SNAP={blob:b,url:URL.createObjectURL(b),cap:cap,name:(isDec(S.view)?'Dec25-'+label:/^nps/.test(S.view)?label:ZX.indexOf(MODE)>=0&&!/^l|^e/.test(S.view)?zPre()+'-ZeroSale-'+label+'-'+S.date:/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)?'LiveSale-'+label:/^e(dash|stores|trend)$/.test(S.view)?'ECOM-OMS-'+label+'-'+S.edate:(Z()?'FMCG-ZeroSale-':'EOSS-')+label+'-'+S.date)+'.png'};showSnap();},'image/png');})
   .catch(function(e){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');toast(e.message);});
 }
 function showSnap(){
@@ -1850,7 +1850,7 @@ function showSnap(){
   document.body.appendChild(m);
 }
 function closeSnap(){var m=$('snapModal');if(m)m.remove();}
-function snapCaption(){var n=new Date(),h=n.getHours(),m=n.getMinutes(),t=((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');if(/^nps/.test(S.view))return 'NPS Tracker · Target = '+NPS_TGT+'%';if(isDec(S.view)){var dt=DECSET[S.view].tab.replace(/-Dec'25/," Dec'25");return /Dec'25/.test(dt)?dt:dt+" Dec'25";}var ld=/^l(tgt|dash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)&&lsData();if(ld)return (lFull(ld)?'Live Sale '+fD(ld.date)+' Full Day':'Live Sale Till '+fT('0000-00-00 '+ld.time));return (/^l(tgt|dash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)?'Live Sale Till ':/^e(dash|stores|trend)$/.test(S.view)?'ECOM OMS Till ':Z()?zPre()+' Zero Sale Till ':'Apps EOSS Sale Till ')+t;}
+function snapCaption(){var n=new Date(),h=n.getHours(),m=n.getMinutes(),t=((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');if(/^nps/.test(S.view))return 'NPS Tracker · Target = '+NPS_TGT+'%';if(isDec(S.view)){var dt=DECSET[S.view].tab.replace(/-Dec'25/," Dec'25");return /Dec'25/.test(dt)?dt:dt+" Dec'25";}var ld=/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)&&lsData();if(ld)return (lFull(ld)?'Live Sale '+fD(ld.date)+' Full Day':'Live Sale Till '+fT('0000-00-00 '+ld.time));return (/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view)?'Live Sale Till ':/^e(dash|stores|trend)$/.test(S.view)?'ECOM OMS Till ':Z()?zPre()+' Zero Sale Till ':'Apps EOSS Sale Till ')+t;}
 function isIOS(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&'ontouchend' in document);}
 function copyCap(){var c=SNAP&&SNAP.cap||snapCaption();try{navigator.clipboard.writeText(c).then(function(){toast('Message copied – paste it in WhatsApp');},function(){toast(c);});}catch(e){toast(c);}}
 function snapShare(){var f=new File([SNAP.blob],SNAP.name,{type:'image/png'}),cap=SNAP.cap||snapCaption();try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(function(){});}catch(e){}
@@ -2671,6 +2671,7 @@ function lSegTg(){var on=S.view==='lseg';return '<span class="segtg" style="marg
 (function(){
  var bl=renderLive;renderLive=function(){var r=bl.apply(this,arguments),tb=$('tabs');
    [].forEach.call(tb.querySelectorAll('button'),function(b){var oc=b.getAttribute('onclick')||'';if(/go\('lseg'\)/.test(oc))b.remove();if(S.view==='lseg'&&/go\('lstores'\)/.test(oc))b.classList.add('on');});
+   tb.insertAdjacentHTML('beforeend','<button class="tab'+(S.view==='lxdash'?' on':'')+'" onclick="go(\'lxdash\')">LFL <span style="font-size:75%">(W/O E-Com)</span></button>');
    if(decOkL())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec()">Dec\'25 Reports</button>');
    if(S.view==='lstores'||S.view==='lseg'){var tl=document.querySelector('#view .toolbar');if(tl&&!tl.querySelector('.segtg')){var sel=tl.querySelector('select[aria-label^="Date"]')||tl.querySelector('.chip');var w=document.createElement('span');w.innerHTML=lSegTg();var n=w.firstChild;if(sel&&sel.nextSibling)tl.insertBefore(n,sel.nextSibling);else if(sel)tl.appendChild(n);else tl.insertBefore(n,tl.firstChild);}}
    return r;};
@@ -3123,4 +3124,24 @@ window.addEventListener('load',function(){setTimeout(function(){(window.requestI
   if(a==='login'&&p&&p.pin!=null){p.withData=true;return _api(a,p).then(function(r){if(r&&r.data){PRELOAD=r.data;delete r.data;}return r;});}
   if(a==='eossLoad'&&PRELOAD){var d=PRELOAD;PRELOAD=null;return Promise.resolve(d);}
   return _api(a,p);};})();
+</script>
+<script>
+// LFL (W/O E-Com) (13 Dec): same as LFL Growth, but LY sale minus the LY same-day E-Com sale (store × segment, from the Dec'25 E-Com file). TY sale as on the sales portal; NOB and ABV as on the portal.
+var LXW=0;
+function lxLyDate(d){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()-364);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());}
+function lxSegIx(g){g=String(g).toUpperCase();return /^AP/.test(g)?0:/^GM/.test(g)?1:/^FM/.test(g)?2:-1;}
+function lxDash(sn){
+  var ld=lxLyDate(sn.date),D=DEC.dec;
+  if(ld.slice(0,7)!=='2025-12')return lBar(sn)+'<div class="glass pad">LY same day is '+fDay(ld)+'. LY E-Com sale is loaded for December 2025 only, so this view is not available for this date.</div>';
+  if(!D){loadDec('dec');D=DEC.dec;
+    if(!D){if(DECLOAD.dec&&!LXW){LXW=1;DECLOAD.dec.then(function(){LXW=0;if(S.view==='lxdash')render();});}
+      return lBar(sn)+'<div class="glass pad">'+(DECERR.dec?esc(DECERR.dec):'Opening LY E-Com sale…')+'</div>';}}
+  var day=+ld.slice(8,10),ec={},gi=D.segs.map(lxSegIx);
+  for(var i=0;i<D.N;i++){if(D.d[i]!==day)continue;var j=gi[D.g[i]];if(j<0)continue;var c=D.stores[D.s[i]][0],a=ec[c]||(ec[c]=[0,0,0]);a[j]+=D.v[i];}
+  var st={},T=[0,0,0];Object.keys(sn.st).forEach(function(s){var v=sn.st[s],e=(ec[s]||[0,0,0]).map(function(x){return Math.round(x/100);});
+    st[s]={ty:v.ty,ly:v.ly.map(function(x,k){T[k]+=e[k];return x-e[k];}),lyo:v.ly,nob:v.nob,dv:v.dv};});
+  var s2={};for(var k in sn)s2[k]=sn[k];s2.st=st;
+  var h=lDash(s2).replace("snapshot('lsSnap','LFL-Growth')","snapshot('lsSnap','LFL-WO-ECom')").replace('LIVE SALE · LFL GROWTH · ','LIVE SALE · LFL <span style="font-size:75%">(W/O E-COM)</span> · ').replace(/onclick="go\('lstores'\)"/g,'');
+  return h+'<div class="sub" style="margin-top:8px">LY sale here excludes the E-Com sale of LY same day ('+fDay(ld)+'), store-wise and segment-wise: Apps '+rs(T[0])+' · GM '+rs(T[1])+' · FMCG '+rs(T[2])+' · Total '+rs(T[0]+T[1]+T[2])+' deducted (LFL stores'+(sn.scoped?', your store':'')+'). TY sale is as on the sales portal. NOB and ABV are the portal\'s figures (E-Com not removed).</div>';
+}
 </script>
