@@ -3106,3 +3106,10 @@ function fcsSnapGp(){FCS_PART='gp';snapshot('fcsGpSnap','Focus MC group');setTim
  try{new MutationObserver(function(){fx();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
  fx();})();
 </script>
+<style>body.snapping #cuMxSnap{width:max-content;max-width:none}body.snapping #cuMxSnap .cu-scr{overflow:visible}</style>
+<script>
+// Communication Update: Snap of the Store × Communication status table (13 Dec)
+(function(){var bm=cuMx;cuMx=function(){var h=bm.apply(this,arguments);return h.replace('<div class="cu-cbox">','<div class="cu-cbox" id="cuMxSnap">').replace('<button class="cu-cbtn cu-s" onclick="cuCsv()">','<button class="btn sm nosnap" onclick="snapshot(\'cuMxSnap\',\'Communication-Status\')">📷 Snapshot</button><button class="cu-cbtn cu-s nosnap" onclick="cuCsv()">');};
+ var bc=snapCaption;snapCaption=function(){if(S.view==='cu'){var n=new Date(),h=n.getHours(),m=n.getMinutes();return 'Communication Update · Store confirmation status · '+n.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][n.getMonth()]+', '+((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');}return bc.apply(this,arguments);};
+ var bs=showSnap;showSnap=function(){if(S.view==='cu'&&SNAP){var n=new Date();SNAP.name='Communication-Status-'+n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())+'-'+pad(n.getHours())+pad(n.getMinutes())+'.png';}return bs.apply(this,arguments);};})();
+</script>
