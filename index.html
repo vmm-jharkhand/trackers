@@ -2982,3 +2982,89 @@ function cuTile(){var L=cuLoad().list,o=0,p=0;L.forEach(function(c){var s=cuSum(
   var w=document.createElement('div');w.innerHTML=cuTile();var k=w.firstChild,a=g.querySelector('.tile[onclick^="openKpi"]')||g.querySelector('.tile[onclick^="openFcs"]')||g.querySelector('.tile[onclick^="openLive"]');
   if(a&&a.nextSibling)g.insertBefore(k,a.nextSibling);else if(a)g.appendChild(k);else g.appendChild(k);return t.innerHTML;};})();
 </script>
+
+<style>
+/* Communication Update – LIVE: confirmations + photos saved on the Communication Update backend (Google Sheet + Drive), GPS stamp & 500 m check */
+.cu .cu-ph .cu-gb{position:absolute;left:4px;top:4px;font-size:10.5px;font-weight:600;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.92)}
+.cu .cu-gb.ok{color:#107c10}.cu .cu-gb.far{color:#fff;background:#c50f1f}.cu .cu-gb.nl{color:#8a5a00}
+.cu .cu-ph .cu-ld{position:absolute;inset:auto 6px 4px auto;font-size:10.5px;color:#616161}
+.cu .cu-load{padding:22px;text-align:center;color:#616161}
+</style>
+<script>
+// Communication Update – LIVE for all registered users except HC (12 Dec)
+var CU_API='https://script.google.com/macros/s/AKfycbyB_SRZuzK8LRKNR5Mz3C0a4B6I8o4kmTNlK5lLhylp8PIUuzhZ12dwp2BNmLAlL8a2/exec',CU_SRV=null,CU_BUSY=false,CU_ERR='',CU_IMG={},CU_GEO={},CU_Q=[],CU_QN=0,CU_LOC=null;
+function cuOk(){return !!S.user&&!isHC();}
+function cuApi(action,p){p=p||{};p.action=action;p.token=S.token;
+ return fetch(CU_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(function(r){return r.json();}).then(function(j){if(!j.ok)throw new Error(j.error||'Server error');return j.data;});}
+function cuLoad(){if(!CU){CU=cuSeed();}CU.list.forEach(function(c){c.conf=(CU_SRV&&CU_SRV.conf&&CU_SRV.conf[String(c.id)])||{};});return CU;}
+function cuSave(){return true;}
+function cuFetch(){if(CU_BUSY||!S.token)return;CU_BUSY=true;CU_ERR='';
+ cuApi('cuLoad',{}).then(function(d){CU_SRV=d;CU_BUSY=false;cuLoad();if(S.view==='cu'||S.view==='home'){var y=window.scrollY;render();window.scrollTo(0,y);}})
+ .catch(function(e){CU_BUSY=false;CU_ERR=e.message||String(e);if(/sign in again|expired/i.test(CU_ERR)){handleErr(e);return;}if(S.view==='cu')render();});}
+function renderCu(){$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Communication Update';
+ if(!cuOk()){$('tabs').classList.add('hidden');$('view').innerHTML='<div class="glass pad">Communication Update is not available for this login.</div>';return;}
+ cuLoad();var ms=cuMyStore();if(S.cut==='new')S.cut='list';if(ms&&S.cut!=='sm'&&S.cut!=='mx')S.cut='sm';if(!ms&&S.cut==='sm')S.cut='list';cuTabs();var t=S.cut||'list',h='<div class="cu">';
+ if(cuIsAM())h+='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span style="margin-left:auto;font-size:13px;color:#616161">View as</span><select class="cu-in" style="width:auto;max-width:260px;padding:5px 8px" onchange="S.cuAs=this.value;S.cuOpen=null;S.cut=this.value?\'sm\':\'list\';render();window.scrollTo(0,0)"><option value="">AM (all stores)</option>'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.cuAs?' selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select><button class="cu-cbtn" onclick="cuFetch();toast(\'Refreshing…\')">↻ Refresh</button></div>';
+ if(!CU_SRV){if(!CU_BUSY&&!CU_ERR)cuFetch();$('view').innerHTML=h+'<div class="cu-cbox"><div class="cu-load">'+(CU_ERR?'Could not load: '+esc(CU_ERR)+'<br><br><button class="cu-cbtn" onclick="CU_ERR=\'\';cuFetch();render()">Try again</button>':'Loading communications…')+'</div></div></div>';return;}
+ h+=t==='mx'?cuMx():t==='gal'?cuGal():t==='sm'?cuSm():cuList();
+ $('view').innerHTML=h+'</div>';cuPump();}
+// ---- photos: Drive file ids are loaded on demand (private, through the backend)
+function cuPh(src,lab,badge){var d=!src?'':/^data:/.test(src)?src:(CU_IMG[src]||'');
+ if(src&&!d)CU_Q.push(src);
+ return '<div class="cu-ph"'+(src?' onclick="cuZoom(this)"':'')+'>'+(d?'<img src="'+d+'" alt="">':src?'<img data-fid="'+esc(src)+'" alt="" style="opacity:0"><span class="cu-ld">Loading…</span>':CU_CAM)+(badge||'')+(lab?'<small>'+esc(lab)+'</small>':'')+'</div>';}
+function cuPump(){while(CU_QN<3&&CU_Q.length){var id=CU_Q.shift();if(CU_IMG[id]||CU_IMG[id]===0)continue;CU_IMG[id]=0;CU_QN++;(function(id){
+ cuApi('cuPhoto',{id:id}).then(function(d){CU_IMG[id]=d.d;[].forEach.call(document.querySelectorAll('img[data-fid="'+id+'"]'),function(im){im.src=d.d;im.style.opacity=1;var l=im.parentNode.querySelector('.cu-ld');if(l)l.remove();});})
+ .catch(function(){delete CU_IMG[id];[].forEach.call(document.querySelectorAll('img[data-fid="'+id+'"]'),function(im){var l=im.parentNode.querySelector('.cu-ld');if(l)l.textContent='Photo not loaded';});})
+ .then(function(){CU_QN--;cuPump();});})(id);}}
+function cuKm(m){return m<1000?m+' m':(m/1000).toFixed(m<10000?1:0)+' km';}
+function cuGeoBadge(f,i,x){var g=(x?f.xgeo:f.geo)||[],d=(x?f.xdist:f.dist)||[],R=(CU_SRV&&CU_SRV.radius)||500;
+ if(!g[i])return '<span class="cu-gb nl">No location</span>';if(d[i]==null)return '';return d[i]<=R?'<span class="cu-gb ok">✓ At store</span>':'<span class="cu-gb far">⚠ '+cuKm(d[i])+' away</span>';}
+function cuGal(){var L=cuSorted(),c=cuGet(S.cuSel)||L[0];if(!c)return '<div class="cu-cbox" style="padding:14px">No communications yet.</div>';S.cuSel=c.id;
+ var s=cuSum(c),h='<div class="cu-cbox"><div class="cu-cbar"><select class="cu-in" style="max-width:520px" onchange="S.cuSel=+this.value;render()">'+L.map(function(x,i){return '<option value="'+x.id+'"'+(x.id===c.id?' selected':'')+'>'+(i+1)+'. '+esc(x.subj)+'</option>';}).join('')+'</select><span>'+s.done+' of '+s.n+' stores confirmed · '+cuDue(c.due)+'</span></div>';
+ h+='<div style="padding:10px 14px;border-bottom:1px solid var(--cl);font-size:13.5px"><div style="font-size:12.5px;color:#616161">'+cuD(c.recv)+', '+c.recv.split('T')[1]+' · '+esc(c.cat||'')+' · Required pictures:</div>'+cuItems(c)+'<div>'+c.att.map(function(a,i){return cuAtt(a,c.id,i);}).join('')+'</div></div>';
+ var nap=c.stores.filter(function(x){return c.conf[x]&&c.conf[x].nap;}),got=c.stores.filter(function(x){return c.conf[x]&&!c.conf[x].nap;}).sort(function(a,b){return c.conf[a].at<c.conf[b].at?-1:1;}),miss=c.stores.filter(function(x){return !c.conf[x];});
+ if(got.length)h+='<div class="cu-gal">'+got.map(function(x){var f=c.conf[x],t=cuSt(c,x),ps=[];
+  var SL=cuSlots(c);(f.photos||[]).forEach(function(p,i){if(p)ps.push(cuPh(p,(SL[i]||{}).n||'',cuGeoBadge(f,i)));});(f.extra||[]).forEach(function(p,i){if(p)ps.push(cuPh(p,'Extra '+(i+1),cuGeoBadge(f,i,1)));});
+  return '<div class="cu-gi"><div class="cu-phs" style="grid-template-columns:repeat('+Math.min(3,ps.length||1)+',1fr)">'+ps.join('')+'</div><div class="cu-b"><div class="cu-n">'+x+' '+esc(cuSn(x))+'</div><div class="cu-m"><span>'+cuT(f.at)+' · '+cuPc(f)+'</span>'+
+   (t==='redo'?'<span class="cu-rv">Redo asked</span>':f.appr?'<span class="cu-ok">Approved</span>':t==='late'?'<span class="cu-la">Late</span>':'<span>New</span>')+'</div>'+
+   (f.far?'<div class="cu-m" style="margin-top:-4px;display:block;color:#c50f1f;font-weight:600">⚠ '+f.far+' photo'+(f.far>1?'s':'')+' taken more than '+((CU_SRV&&CU_SRV.radius)||500)+' m from the store</div>':'')+
+   (f.locSet?'<div class="cu-m" style="margin-top:-4px;display:block">Store location saved from this confirmation</div>':'')+
+   '<div class="cu-m" style="margin-top:-4px;display:block">By '+esc(f.by||'')+(f.des?', '+esc(f.des):'')+'</div>'+(f.nisn&&f.nisn.length?'<div class="cu-m" style="margin-top:-4px;display:block;color:#8a5a00">Not in stock: '+esc(f.nisn.join(', '))+'</div>':'')+(f.rem?'<div class="cu-m" style="margin-top:-4px;display:block">“'+esc(f.rem)+'”</div>':'')+
+   (cuIsAM()&&!cuMyStore()?'<div style="display:flex;gap:6px"><button class="cu-cbtn cu-p cu-s" onclick="cuMark('+c.id+',\''+x+'\',\'ok\')"'+(f.appr?' disabled':'')+'>Approve</button><button class="cu-cbtn cu-s" onclick="cuMark('+c.id+',\''+x+'\',\'redo\')"'+(t==='redo'?' disabled':'')+'>Ask redo</button></div>':'')+'</div></div>';}).join('')+'</div>';
+ if(!got.length)h+='<div style="padding:14px;color:#616161">No store has sent photos yet.</div>';
+ if(nap.length)h+='<div class="cu-cbar" style="border:0;border-top:1px solid var(--cl)"><b>Not applicable ('+nap.length+'):</b> '+nap.map(function(x){var f=c.conf[x];return x+' '+esc(cuSn(x))+' ('+cuT(f.at)+', '+esc(f.by||'')+(f.rem?' – “'+esc(f.rem)+'”':'')+')';}).join(' · ')+'</div>';
+ if(miss.length)h+='<div class="cu-cbar" style="border:0;border-top:1px solid var(--cl)"><b>Not confirmed yet ('+miss.length+'):</b> '+miss.map(function(x){return x+' '+esc(cuSn(x));}).join(' · ')+'</div>';
+ return h+'</div>';}
+function cuMark(id,s,st){cuApi('cuMark',{comm:id,store:s,st:st}).then(function(d){CU_SRV.conf[String(id)]=CU_SRV.conf[String(id)]||{};CU_SRV.conf[String(id)][s]=d.rec;cuLoad();toast(st==='redo'?s+' asked to redo – it shows as pending for the store again.':s+' approved.');var y=window.scrollY;render();window.scrollTo(0,y);}).catch(function(e){toast(e.message||String(e));});}
+function cuAppr(id,s){cuMark(id,s,'ok');}
+function cuRedo(id,s){cuMark(id,s,'redo');}
+// ---- camera: GPS position + stamp (store · date time · lat, lng) burnt into each photo
+function cuGetLoc(){return new Promise(function(res){if(CU_LOC&&Date.now()-CU_LOC.t<60000)return res(CU_LOC);if(!navigator.geolocation)return res(null);
+ navigator.geolocation.getCurrentPosition(function(p){CU_LOC={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0),t:Date.now()};res(CU_LOC);},function(){res(null);},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});});}
+function cuShot(inp,k){var f=inp.files&&inp.files[0];if(!f)return;var st=S.cuCur||cuMyStore()||'';toast('Getting location…');
+ cuGetLoc().then(function(g){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=800,w=im.width,h=im.height,q=Math.min(1,m/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*q);cv.height=Math.round(h*q);
+  var x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);var bh=Math.max(26,Math.round(cv.height*0.07)),d=new Date();
+  var txt=st+' · '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+' '+cuT(cuNow())+' · '+(g?g.lat.toFixed(5)+', '+g.lng.toFixed(5)+' (±'+g.acc+' m)':'Location off');
+  x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,cv.height-bh,cv.width,bh);x.fillStyle='#fff';x.font='600 '+Math.round(bh*0.46)+'px Segoe UI,Arial,sans-serif';x.textBaseline='middle';x.fillText(txt,8,cv.height-bh/2,cv.width-16);
+  CU_SHOTS[k]=cv.toDataURL('image/jpeg',0.62);CU_GEO[k]=g?{lat:g.lat,lng:g.lng,acc:g.acc}:null;if(!g)toast('Location is off – turn on location so the photo shows it was taken at the store.');var y=window.scrollY;render();window.scrollTo(0,y);};
+  im.onerror=function(){toast('Could not read that photo.');};im.src=fr.result;};fr.readAsDataURL(f);});}
+var cuSmOpen0=cuSmOpen;cuSmOpen=function(c,s){S.cuCur=s;return cuSmOpen0(c,s);};
+function cuConfirm(id,s){var c=cuGet(id);if(!c)return;var rq=cuReq(c,CU_NIS),SLs=cuSlots(c),ps=SLs.map(function(x,i){return rq[i]?(CU_SHOTS['i'+i]||null):null;}),geo=SLs.map(function(x,i){return rq[i]?(CU_GEO['i'+i]||null):null;}),nisk={},nisn=[],rem=(S.cuRem||'').trim(),me=cuMe();
+ var p={comm:id,store:s,des:me.des,rem:rem};
+ if(S.cuNA){p.nap=true;}else{
+  SLs.forEach(function(x,i){x.items.forEach(function(it,j){var kk='i'+i+'_'+j;if(CU_NIS[kk]){nisk[kk]=1;nisn.push(it.n);}});});
+  if(ps.some(function(x,i){return rq[i]&&!x;})){toast('Take all the required pictures first.');return;}if(!rem){toast('Enter the remarks.');return;}
+  var ex=[],xg=[];for(var j=0;j<CU_XTRA;j++){ex.push(CU_SHOTS['x'+j]||null);xg.push(CU_SHOTS['x'+j]?(CU_GEO['x'+j]||null):null);}
+  p.photos=ps;p.geo=geo;p.extra=ex;p.xgeo=xg;p.nisk=nisk;p.nisn=nisn;}
+ var b=$('cuCfm'),n=(p.photos||[]).filter(Boolean).length+(p.extra||[]).filter(Boolean).length;if(b){b.disabled=true;b.textContent=n?'Sending '+n+' photo'+(n>1?'s':'')+'… please wait':'Sending…';}
+ cuApi('cuConfirm',p).then(function(d){CU_SRV.conf[String(id)]=CU_SRV.conf[String(id)]||{};CU_SRV.conf[String(id)][s]=d.rec;
+  Object.keys(CU_SHOTS).forEach(function(k){if(/^[ix]/.test(k)){var i=+k.slice(1),fid=k[0]==='i'?(d.rec.photos||[])[i]:(d.rec.extra||[])[i];if(fid)CU_IMG[fid]=CU_SHOTS[k];}});
+  CU_SHOTS={};CU_NIS={};CU_GEO={};S.cuRem='';var na=S.cuNA;S.cuNA=false;S.cuOpen=null;cuLoad();
+  toast(na?'Marked not applicable for your store.':(d.rec.far?'Confirmed – note: '+d.rec.far+' photo(s) look more than 500 m from the store.':'Confirmed – AM can see your photos now.'));render();window.scrollTo(0,0);})
+ .catch(function(e){toast('Not sent: '+(e.message||e)+' – please try again.');if(b){b.disabled=false;b.textContent=cuBtnTxt(c,cuCnt(c).have,rem);}});}
+function openCu(){S.view='cu';S.cut=cuMyStore()?'sm':'list';CU_ERR='';cuFetch();render();window.scrollTo(0,0);}
+function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt;
+ if(CU_SRV){L.forEach(function(c){if(ms){var t=cuSt(c,ms);if(t==='pend'||t==='over'||t==='redo')p++;}else{var s=cuSum(c);if(s.done<s.n)o++;p+=s.n-s.done;}});txt=ms?(p?'<b style="color:#c50f1f">'+p+' pending for your store</b>':'All done for your store ✓'):o+' open · '+p+' pending';}
+ else{txt='Central Ops communications – confirm with photos.';if(!CU_BUSY&&!CU_ERR&&cuOk())setTimeout(cuFetch,50);}
+ return '<button class="tile glass" onclick="openCu()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>'+txt+'</p></button>';}
+</script>
