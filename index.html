@@ -2671,7 +2671,7 @@ function lSegTg(){var on=S.view==='lseg';return '<span class="segtg" style="marg
 (function(){
  var bl=renderLive;renderLive=function(){var r=bl.apply(this,arguments),tb=$('tabs');
    [].forEach.call(tb.querySelectorAll('button'),function(b){var oc=b.getAttribute('onclick')||'';if(/go\('lseg'\)/.test(oc))b.remove();if(S.view==='lseg'&&/go\('lstores'\)/.test(oc))b.classList.add('on');});
-   if(decOkL()){var lb=tb.querySelector('button[onclick="go(\'ldash\')"]'),xh='<button class="tab'+(S.view==='lxdash'?' on':'')+'" onclick="go(\'lxdash\')">LFL <span style="font-size:75%">(W/O E-Com)</span></button>';if(lb)lb.insertAdjacentHTML('afterend',xh);else tb.insertAdjacentHTML('beforeend',xh);}
+   if(lxOk()){var lb=tb.querySelector('button[onclick="go(\'ldash\')"]'),xh='<button class="tab'+(S.view==='lxdash'?' on':'')+'" onclick="go(\'lxdash\')">LFL <span style="font-size:75%">(W/O E-Com)</span></button>';if(lb)lb.insertAdjacentHTML('afterend',xh);else tb.insertAdjacentHTML('beforeend',xh);}
    if(decOkL())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec()">Dec\'25 Reports</button>');
    if(S.view==='lstores'||S.view==='lseg'){var tl=document.querySelector('#view .toolbar');if(tl&&!tl.querySelector('.segtg')){var sel=tl.querySelector('select[aria-label^="Date"]')||tl.querySelector('.chip');var w=document.createElement('span');w.innerHTML=lSegTg();var n=w.firstChild;if(sel&&sel.nextSibling)tl.insertBefore(n,sel.nextSibling);else if(sel)tl.appendChild(n);else tl.insertBefore(n,tl.firstChild);}}
    return r;};
@@ -3128,10 +3128,11 @@ window.addEventListener('load',function(){setTimeout(function(){(window.requestI
 <script>
 // LFL (W/O E-Com) (13 Dec): same as LFL Growth, but LY sale minus the LY same-day E-Com sale (store × segment, from the Dec'25 E-Com file). TY sale as on the sales portal; NOB and ABV as on the portal.
 var LXW=0;
+function lxOk(){return !!(S.user&&String(S.user.role||'').toUpperCase()==='AM');}   // AM only (14 Dec)
 function lxLyDate(d){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()-364);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());}
 function lxSegIx(g){g=String(g).toUpperCase();return /^AP/.test(g)?0:/^GM/.test(g)?1:/^FM/.test(g)?2:-1;}
 function lxDash(sn){
-  if(!decOkL())return lBar(sn)+'<div class="glass pad">This view is for SM, ASM, DM and AM.</div>';
+  if(!lxOk())return lBar(sn)+'<div class="glass pad">This view is for the AM only.</div>';
   var ld=lxLyDate(sn.date),D=DEC.dec;
   if(ld.slice(0,7)!=='2025-12')return lBar(sn)+'<div class="glass pad">LY same day is '+fDay(ld)+'. LY E-Com sale is loaded for December 2025 only, so this view is not available for this date.</div>';
   if(!D){loadDec('dec');D=DEC.dec;
