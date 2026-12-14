@@ -3066,10 +3066,10 @@ function cuConfirm(id,s){var c=cuGet(id);if(!c)return;var rq=cuReq(c,CU_NIS),SLs
   toast(na?'Marked not applicable for your store.':(d.rec.far?'Confirmed – note: '+d.rec.far+' photo(s) look more than 500 m from the store.':'Confirmed – AM can see your photos now.'));render();window.scrollTo(0,0);})
  .catch(function(e){toast('Not sent: '+(e.message||e)+' – please try again.');if(b){b.disabled=false;b.textContent=cuBtnTxt(c,cuCnt(c).have,rem);}});}
 function openCu(){S.view='cu';S.cut=cuMyStore()?'sm':'list';CU_ERR='';cuFetch();render();window.scrollTo(0,0);}
-function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt;
- if(CU_SRV){L.forEach(function(c){if(ms){var t=cuSt(c,ms);if(t==='pend'||t==='over'||t==='redo')p++;}else{var s=cuSum(c);if(s.done<s.n)o++;p+=s.n-s.done;}});txt=ms?(p?'<b style="color:#c50f1f">'+p+' pending for your store</b>':'All done for your store ✓'):o+' open · '+p+' pending';}
+function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt,ok=false;
+ if(CU_SRV){L.forEach(function(c){if(ms){var t=cuSt(c,ms);if(t==='pend'||t==='over'||t==='redo')p++;}else{var s=cuSum(c);if(s.done<s.n)o++;p+=s.n-s.done;}});ok=!p&&L.length>0;txt=ok?'<b style="color:#107c10">All Communications are updated ✓</b>':ms?'<b style="color:#c50f1f">'+p+' pending for your store</b>':o+' open · '+p+' pending';}
  else{txt='Central Ops communications – confirm with photos.';if(!CU_BUSY&&!CU_ERR&&cuOk())setTimeout(cuFetch,50);}
- return '<button class="tile glass" onclick="openCu()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>'+txt+'</p></button>';}
+ return '<button class="tile glass" onclick="openCu()"'+(ok?' style="border:1.5px solid #107c10;background:#e9f7ec"':'')+'><div class="ic" style="background:'+(ok?'#107c10':'#0F6CBD')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>'+txt+'</p></button>';}
 </script>
 <style>
 /* Mobile: header card, header buttons and tab pills about 15% smaller (13 Dec) */
