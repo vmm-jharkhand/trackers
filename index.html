@@ -2763,7 +2763,7 @@ sgnOk=function(){return !!S.user&&!isHC();};
 .cu table{width:100%;border-collapse:collapse;font-size:13px}
 .cu th{font-weight:600;color:var(--cm);font-size:12px;padding:8px;border-bottom:1px solid var(--cl);background:#fafafa;text-align:center;white-space:nowrap}
 .cu td{padding:7px 8px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap}.cu th.l,.cu td.l{text-align:left}
-.cu .cu-ok{color:#107c10}.cu .cu-pe{color:var(--cm)}.cu .cu-la{color:#c50f1f;font-weight:600}.cu .cu-rv{color:#8a5a00;font-weight:600}
+.cu .cu-ok{color:#107c10}.cu .cu-pe{color:var(--cm)}.cu .cu-la{color:#c50f1f;font-weight:600}.cu .cu-lt{color:#d97a00;font-weight:600}.cu .cu-rv{color:#8a5a00;font-weight:600}
 .cu .cu-scr{overflow-x:auto}
 .cu .cu-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:14px}
 .cu .cu-gi{border:1px solid var(--cl);border-radius:4px;background:#fff}
@@ -2891,9 +2891,9 @@ function cuMx(){var L=cuSorted().slice(0,8),now=cuNow();
   L.map(function(c,i){return '<th>'+(i+1)+'. '+esc(c.subj.length>26?c.subj.slice(0,25)+'…':c.subj)+'<br><span style="font-weight:400">'+cuDue(c.due).toLowerCase()+'</span></th>';}).join('')+'<th>Done</th></tr></thead><tbody>';
  var me=cuMyStore();CTU_ST.forEach(function(st){var s=st[0],dn=0,n=0;h+='<tr'+(s===me?' style="background:#ebf3fc"':'')+'><td class="l"><b>'+s+'</b> '+esc(st[1])+(s===me?' <span style="color:#0F6CBD;font-size:11.5px">(your store)</span>':'')+'</td>';
   L.forEach(function(c){var t=cuSt(c,s),f=c.conf[s];if(t!=='na')n++;if(t==='ok'||t==='late'||t==='napp')dn++;
-   h+='<td>'+(t==='na'?'<span class="cu-pe">–</span>':t==='napp'?'<span class="cu-pe">N/A · '+cuT(f.at)+'</span>':t==='ok'?'<span class="cu-ok">✓ '+cuT(f.at)+' · '+cuPc(f)+'</span>':t==='late'?'<span class="cu-la">✓ '+cuT(f.at)+' late · '+cuPc(f)+'</span>':t==='redo'?'<span class="cu-rv">Redo asked</span>':t==='over'?'<span class="cu-la">Overdue</span>':'<span class="cu-pe">Pending</span>')+'</td>';});
+   h+='<td>'+(t==='na'?'<span class="cu-pe">–</span>':t==='napp'?'<span class="cu-pe">N/A · '+cuT(f.at)+'</span>':t==='ok'?'<span class="cu-ok">✓ '+cuT(f.at)+' · '+cuPc(f)+'</span>':t==='late'?'<span class="cu-lt">✓ '+cuT(f.at)+' late · '+cuPc(f)+'</span>':t==='redo'?'<span class="cu-rv">Redo asked</span>':t==='over'?'<span class="cu-la">Overdue</span>':'<span class="cu-pe">Pending</span>')+'</td>';});
   h+='<td'+(dn<n&&n?' class="cu-red"':'')+'>'+dn+'/'+n+'</td></tr>';});
- return h+'</tbody></table></div><div class="cu-cbar" style="border:0;border-top:1px solid var(--cl);gap:20px"><span><span class="cu-ok">✓ time</span> confirmed</span><span>Pending – not yet due</span><span><span class="cu-la">Overdue</span> – due time passed</span><span><span class="cu-rv">Redo asked</span> – photo rejected by AM</span><span>N/A – store marked not applicable</span><span>– not sent to this store</span></div></div>';}
+ return h+'</tbody></table></div><div class="cu-cbar" style="border:0;border-top:1px solid var(--cl);gap:20px"><span><span class="cu-ok">✓ time</span> confirmed</span><span><span class="cu-lt">✓ time late</span> – confirmed after due</span><span>Pending – not yet due</span><span><span class="cu-la">Overdue</span> – due time passed</span><span><span class="cu-rv">Redo asked</span> – photo rejected by AM</span><span>N/A – store marked not applicable</span><span>– not sent to this store</span></div></div>';}
 function cuCsv(){var L=cuSorted(),q=function(x){return '"'+String(x).replace(/"/g,'""')+'"';};
  var rows=[['Store','Name'].concat(L.map(function(c,i){return (i+1)+'. '+c.subj;}))];
  CTU_ST.forEach(function(st){rows.push([st[0],st[1]].concat(L.map(function(c){var t=cuSt(c,st[0]),f=c.conf[st[0]],by=f?' – '+(f.by||'')+(f.des?' ('+f.des+')':''):'';return t==='na'?'-':t==='napp'?'Not applicable '+cuT(f.at)+by:t==='ok'?'Done '+cuT(f.at)+by:t==='late'?'Late '+cuT(f.at)+by:t==='redo'?'Redo asked':t==='over'?'Overdue':'Pending';})));});
@@ -2905,7 +2905,7 @@ function cuGal(){var L=cuSorted(),c=cuGet(S.cuSel)||L[0];if(!c)return '<div clas
  if(got.length)h+='<div class="cu-gal">'+got.map(function(x){var f=c.conf[x],t=cuSt(c,x),ps=[];
   var SL=cuSlots(c);(f.photos||[]).forEach(function(p,i){if(p)ps.push(cuPh(p,(SL[i]||{}).n||''));});(f.extra||[]).forEach(function(p,i){if(p)ps.push(cuPh(p,'Extra '+(i+1)));});
   return '<div class="cu-gi"><div class="cu-phs" style="grid-template-columns:repeat('+Math.min(3,ps.length||1)+',1fr)">'+ps.join('')+'</div><div class="cu-b"><div class="cu-n">'+x+' '+esc(cuSn(x))+'</div><div class="cu-m"><span>'+cuT(f.at)+' · '+cuPc(f)+'</span>'+
-   (t==='redo'?'<span class="cu-rv">Redo asked</span>':f.appr?'<span class="cu-ok">Approved</span>':t==='late'?'<span class="cu-la">Late</span>':'<span>New</span>')+'</div>'+
+   (t==='redo'?'<span class="cu-rv">Redo asked</span>':f.appr?'<span class="cu-ok">Approved</span>':t==='late'?'<span class="cu-lt">Late</span>':'<span>New</span>')+'</div>'+
    '<div class="cu-m" style="margin-top:-4px;display:block">By '+esc(f.by||'')+(f.des?', '+esc(f.des):'')+'</div>'+(f.nisn&&f.nisn.length?'<div class="cu-m" style="margin-top:-4px;display:block;color:#8a5a00">Not in stock: '+esc(f.nisn.join(', '))+'</div>':'')+(f.rem?'<div class="cu-m" style="margin-top:-4px;display:block">“'+esc(f.rem)+'”</div>':'')+
    '<div style="display:flex;gap:6px"><button class="cu-cbtn cu-p cu-s" onclick="cuAppr('+c.id+',\''+x+'\')"'+(f.appr?' disabled':'')+'>Approve</button><button class="cu-cbtn cu-s" onclick="cuRedo('+c.id+',\''+x+'\')"'+(t==='redo'?' disabled':'')+'>Ask redo</button></div></div></div>';}).join('')+'</div>';
  if(!got.length)h+='<div style="padding:14px;color:#616161">No store has sent photos yet.</div>';
@@ -3029,7 +3029,7 @@ function cuGal(){var L=cuSorted(),c=cuGet(S.cuSel)||L[0];if(!c)return '<div clas
  if(got.length)h+='<div class="cu-gal">'+got.map(function(x){var f=c.conf[x],t=cuSt(c,x),ps=[];
   var SL=cuSlots(c);(f.photos||[]).forEach(function(p,i){if(p)ps.push(cuPh(p,(SL[i]||{}).n||'',cuGeoBadge(f,i)));});(f.extra||[]).forEach(function(p,i){if(p)ps.push(cuPh(p,'Extra '+(i+1),cuGeoBadge(f,i,1)));});
   return '<div class="cu-gi"><div class="cu-phs" style="grid-template-columns:repeat('+Math.min(3,ps.length||1)+',1fr)">'+ps.join('')+'</div><div class="cu-b"><div class="cu-n">'+x+' '+esc(cuSn(x))+'</div><div class="cu-m"><span>'+cuT(f.at)+' · '+cuPc(f)+'</span>'+
-   (t==='redo'?'<span class="cu-rv">Redo asked</span>':f.appr?'<span class="cu-ok">Approved</span>':t==='late'?'<span class="cu-la">Late</span>':'<span>New</span>')+'</div>'+
+   (t==='redo'?'<span class="cu-rv">Redo asked</span>':f.appr?'<span class="cu-ok">Approved</span>':t==='late'?'<span class="cu-lt">Late</span>':'<span>New</span>')+'</div>'+
    (f.far?'<div class="cu-m" style="margin-top:-4px;display:block;color:#c50f1f;font-weight:600">⚠ '+f.far+' photo'+(f.far>1?'s':'')+' taken more than '+((CU_SRV&&CU_SRV.radius)||500)+' m from the store</div>':'')+
    (f.locSet?'<div class="cu-m" style="margin-top:-4px;display:block">Store location saved from this confirmation</div>':'')+
    '<div class="cu-m" style="margin-top:-4px;display:block">By '+esc(f.by||'')+(f.des?', '+esc(f.des):'')+'</div>'+(f.nisn&&f.nisn.length?'<div class="cu-m" style="margin-top:-4px;display:block;color:#8a5a00">Not in stock: '+esc(f.nisn.join(', '))+'</div>':'')+(f.rem?'<div class="cu-m" style="margin-top:-4px;display:block">“'+esc(f.rem)+'”</div>':'')+
