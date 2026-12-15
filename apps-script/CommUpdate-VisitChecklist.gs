@@ -4,7 +4,7 @@
  * re-saving the same day updates it). Store team sees its own store; AM sees all stores.
  * Sheet tab "Visit": one row per store per day, full answers in the json column. */
 var VC_FILL = ['SM', 'ASM'];
-var VC_ST = { 'Done': 1, 'Not Done': 1, 'N/A': 1 };
+var VC_ST = { 'Done': 1, 'Partially Done': 1, 'Not Done': 1, 'N/A': 1 };
 function vcSheet_() {
   var s = ss_(), sh = s.getSheetByName('Visit');
   if (!sh) {
@@ -29,7 +29,7 @@ function vc_(q, u) {
     var from = Utilities.formatDate(new Date(Date.now() - days * 86400000), TZ, 'yyyy-MM-dd');
     var list = vcRows_().rows.filter(function (r) { return r.date >= from && (am || r.store === u.store); }).map(function (r) {
       var o = {}; try { o = JSON.parse(r.json || '{}'); } catch (e) {}
-      return { store: r.store, date: r.date, at: r.at, by: r.by, des: r.des, done: r.done, nd: r.nd, na: r.na, total: r.total, ndl: o.ndl || [] };
+      return { store: r.store, date: r.date, at: r.at, by: r.by, des: r.des, done: r.done, pd: o.pd || 0, nd: r.nd, na: r.na, total: r.total, ndl: o.ndl || [], pdl: o.pdl || [] };
     });
     return { list: list, me: u, today: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), canFill: VC_FILL.indexOf(u.role) >= 0 };
   }
@@ -45,30 +45,30 @@ function vc_(q, u) {
     if (VC_FILL.indexOf(u.role) < 0) throw new Error('Only SM and ASM can fill the Visit Checklist.');
     var store = u.store;
     if (!/^[A-Z]{2}\d{2}$/.test(store)) throw new Error('No store on your login.');
-    var ans = q.ans || {}, keys = Object.keys(ans), clean = {}, done = 0, nd = 0, na = 0, ndl = [];
+    var ans = q.ans || {}, keys = Object.keys(ans), clean = {}, done = 0, pd = 0, nd = 0, na = 0, ndl = [], pdl = [];
     if (keys.length > 150) throw new Error('Bad request.');
     keys.forEach(function (k) {
       if (!/^[0-9a-z-]{1,8}$/.test(k)) return;
       var a = ans[k] || {}, s = String(a.s || '');
       if (!VC_ST[s]) return;
       var r = String(a.r || '').slice(0, 300).trim();
-      if (s === 'Not Done' && !r) throw new Error('Remarks are needed for point ' + k + ' (Not Done).');
+      if (!r) throw new Error('Remarks are mandatory – missing for point ' + k + '.');
       clean[k] = { s: s, r: r };
-      if (s === 'Done') done++; else if (s === 'Not Done') { nd++; ndl.push(k); } else na++;
+      if (s === 'Done') done++; else if (s === 'Partially Done') { pd++; pdl.push(k); } else if (s === 'Not Done') { nd++; ndl.push(k); } else na++;
     });
     var total = Math.min(Math.max(+q.total || 0, 0), 150);
-    if (!total || done + nd + na < total) throw new Error('Mark every point as Done, Not Done or N/A before saving.');
+    if (!total || done + pd + nd + na < total) throw new Error('Mark every point before saving.');
     var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), key = store + '|' + day;
     var rec = { store: store, date: day, at: now_(), by: u.name, des: String(q.des || '').slice(0, 40), emp: u.emp,
-      visitor: String(q.visitor || '').slice(0, 80), gen: String(q.gen || '').slice(0, 1000), ans: clean, done: done, nd: nd, na: na, total: total, ndl: ndl };
-    var score = done + nd ? Math.round(done * 1000 / (done + nd)) / 10 : '';
-    var row = [key, store, day, rec.at, rec.by, rec.des, rec.emp, done, nd, na, total, score, ndl.join(', '), JSON.stringify(rec)];
+      visitor: String(q.visitor || '').slice(0, 80), gen: String(q.gen || '').slice(0, 1000), ans: clean, done: done, pd: pd, nd: nd, na: na, total: total, ndl: ndl, pdl: pdl };
+    var score = done + pd + nd ? Math.round((done + pd / 2) * 1000 / (done + pd + nd)) / 10 : '';
+    var row = [key, store, day, rec.at, rec.by, rec.des, rec.emp, done, nd, na, total, score, (pdl.length ? 'Partial: ' + pdl.join(', ') + (ndl.length ? ' | ' : '') : '') + (ndl.length ? 'Not done: ' + ndl.join(', ') : ''), JSON.stringify(rec)];
     var lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
       var R = vcRows_(), ex = R.rows.filter(function (r) { return r.key === key; })[0];
       if (ex) R.sh.getRange(ex.row, 1, 1, row.length).setValues([row]); else R.sh.appendRow(row);
     } finally { lock.releaseLock(); }
-    log_(u, 'visit', key + ' ' + done + '/' + nd + '/' + na);
+    log_(u, 'visit', key + ' ' + done + '/' + pd + '/' + nd + '/' + na);
     return { rec: rec };
   }
   throw new Error('Unknown action');
