@@ -2860,8 +2860,25 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
   att:["GM DOD Offers 15th - 16th Dec'26.xlsx","GM 15th - 16th Dec'26.pdf"]},
  {id:15,subj:'Bedsheet 299 box -OFFER PRICE-299 (sale report 14 Dec)',cat:'Offer change',recv:'2026-12-14T21:06',due:'2026-12-15T14:00',
   items:[cuI('Double Bedsheet – ₹299 box (HF_BF_DOUB BEDSHEET)','','Offer price ₹299','Home Furnishing – display with offer signage, push sales',['Harpreet zone: CL stock 3,751, MTD sale 382 (LM 4,477)'])],
-  att:['Bed Sheet Sale day wise.xlsx','Box Bedsheet.pptx']}];
- L=L.filter(function(c){return [3,6].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:15,list:L};}
+  att:['Bed Sheet Sale day wise.xlsx','Box Bedsheet.pptx']},
+ {id:16,subj:'New Product Launch - Wooden Hanger',cat:'VM / Display',recv:'2026-12-14T18:43',due:'2026-12-16T14:00',st:['HJ04','HJ09','HJ10','HJ13','HJ21','HJ23'],
+  items:[cuI('Wooden Wall Hanger – set of 3 (1213002846, HH_WD_ACCESSORIES)','MRP ₹179','New launch','Keep the full range together – correct price & SEL on every SKU')],
+  att:['New Product Launch - Wooden Hanger.pptx','Wooden Hanger Storewise.xlsx']},
+ {id:17,subj:'New Launch - School Bags @ Rs 399 / Rs 699 / Rs 999',cat:'VM / Display',recv:'2026-12-14T18:45',due:'2026-12-16T14:00',
+  items:[cuI('School Bags ₹399 (existing)','MRP ₹399','','School bags section – display once stock arrives',['Dino Green 36 cm (1232021018)','Unicorn Pink 36 cm (1232021017)']),
+   cuI('School Bags ₹699 (new)','MRP ₹699','','School bags section – display once stock arrives',['Pogo 38 cm (1232022754)','Precious 40 cm (1232022753)','Fidgety 40 cm (1232022765)','Charmie 40 cm (1232022751)','Ranger 43 cm (1232022752)']),
+   cuI('School Bags ₹999 – VIP Frenzy (new)','MRP ₹999','','School bags section – display once stock arrives',['Frenzy 03 Blue/Red (1232022787)','Frenzy 04 Black/Blue (1232022788)','Frenzy 05 Blue/Orange (1232022789)','Frenzy 09 Pink (1232022793)'])],
+  att:['New Launches_School Bags.pptx']},
+ {id:18,subj:'Sales Push || Campus Shoe DOD Offer MRP 999 Offer price @699',cat:'Offer change',recv:'2026-12-15T13:10',due:'2026-12-16T14:00',
+  items:[cuI('Campus Shoes (FW_MF_SHOE)','MRP ₹999','DOD offer ₹699 – extended till 16th Dec','End Cap 1 – open 100% of articles, DOD signage 100%')],
+  att:['Campus shoes Sale.xlsx','1.jpg','2.jpg']},
+ {id:19,subj:'Revised Selling Price - Oil',cat:'Signage / POP',recv:'2026-12-16T10:44',due:'2026-12-16T14:00',
+  items:[cuI('First Crop Mustard Oil 500ml (1313011579)','','Revised SP ₹115 from today','Edible oil section – update signage / SEL'),cuI('First Crop Ricebran Oil 1L (1313012451)','','Revised SP ₹157 from today','Edible oil section – update signage / SEL')],
+  att:['SP OIL.xlsx']},
+ {id:20,subj:'Reminder 2 || Validate Store Company Mobile Number in Execution Check Portal - Today EOD',cat:'Compliance',recv:'2026-12-16T11:02',due:'2026-12-16T23:59',st:['HJ05','HJ09','HJ10','HJ13','HJ18','HJ22','HJ23','HJ28','HJ29','HJ30'],
+  items:[cuI('Validate company (HO) mobile number in the Execution Check Portal','','Mandatory – today EOD','Open the portal on mobile and validate',['If the store has no company mobile, or it is not with the store, fill the Microsoft Form first, then confirm in the portal','Upload a screenshot of the validated status'])],
+  att:['HO_Record_Mobile_Numbers.xlsx']}];
+ L=L.filter(function(c){return [3,6].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:20,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
