@@ -3340,9 +3340,6 @@ function vcRender(){var h='<div class="cu vc">'+(VC_DEMO?'<div style="margin-bot
 })();
 </script>
 <script>
-// Visit Checklist: its own tile on Home, right after Communication Update (AM only while VC_DEMO)
+// Visit Checklist lives only as a tab inside Communication Update (16 Dec: Home tile removed)
 function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(0,0);}
-(function(){var bh=vHome;vHome=function(){var h=bh();if(!cuOk()||!vcOn())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
- var w=document.createElement('div');w.innerHTML='<button class="tile glass" onclick="openVc()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M8.5 11l1.5 1.5 3-3"/><path d="M8.5 16.5l1.5 1.5 3-3"/></svg></div><h3>Visit Checklist</h3><p>'+(VC_DEMO?'Demo – AM only. ':'')+'Store visit checklist – SM / ASM fill it daily.</p></button>';
- var k=w.firstChild,a=g.querySelector('.tile[onclick^="openCu"]');if(a&&a.nextSibling)g.insertBefore(k,a.nextSibling);else g.appendChild(k);return t.innerHTML;};})();
 </script>
