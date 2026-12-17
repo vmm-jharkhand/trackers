@@ -3202,11 +3202,13 @@ function lxDash(sn){
       return lBar(sn)+'<div class="glass pad">'+(DECERR.dec?esc(DECERR.dec):'Opening LY E-Com sale…')+'</div>';}}
   var day=+ld.slice(8,10),ec={},gi=D.segs.map(lxSegIx);
   for(var i=0;i<D.N;i++){if(D.d[i]!==day)continue;var j=gi[D.g[i]];if(j<0)continue;var c=D.stores[D.s[i]][0],a=ec[c]||(ec[c]=[0,0,0]);a[j]+=D.v[i];}
+  var pre=!lFull(sn)&&sn.time<'12:00';   // portal adds LY E-Com to LY sale by 12 PM; before that there is nothing to take out
   var st={},T=[0,0,0];Object.keys(sn.st).forEach(function(s){var v=sn.st[s],e=(ec[s]||[0,0,0]).map(function(x){return Math.round(x/100);});
-    st[s]={ty:v.ty,ly:v.ly.map(function(x,k){T[k]+=e[k];return x-e[k];}),lyo:v.ly,nob:v.nob,dv:v.dv};});
+    st[s]={ty:v.ty,ly:v.ly.map(function(x,k){var d=pre?0:Math.min(e[k],Math.max(x,0));T[k]+=d;return x-d;}),lyo:v.ly,nob:v.nob,dv:v.dv};});
   var s2={};for(var k in sn)s2[k]=sn[k];s2.st=st;
   var h=lDash(s2).replace("snapshot('lsSnap','LFL-Growth')","snapshot('lsSnap','LFL-WO-ECom')").replace('LIVE SALE · LFL GROWTH · ','LIVE SALE · LFL <span style="font-size:75%">(W/O E-COM)</span> · ').replace(/onclick="go\('lstores'\)"/g,'');
-  return h+'<div class="sub" style="margin-top:8px">LY sale here excludes the E-Com sale of LY same day ('+fDay(ld)+'), store-wise and segment-wise: Apps '+rs(T[0])+' · GM '+rs(T[1])+' · FMCG '+rs(T[2])+' · Total '+rs(T[0]+T[1]+T[2])+' deducted (LFL stores'+(sn.scoped?', your store':'')+'). TY sale is as on the sales portal. NOB and ABV are the portal\'s figures (E-Com not removed).</div>';
+  if(pre)return h+'<div class="sub" style="margin-top:8px">Before 12 PM the sales portal\'s LY sale does not yet include LY E-Com, so nothing is deducted. From 12 PM the E-Com sale of LY same day ('+fDay(ld)+') is taken out of LY, store-wise and segment-wise.</div>';
+  return h+'<div class="sub" style="margin-top:8px">LY sale here excludes the E-Com sale of LY same day ('+fDay(ld)+'), store-wise and segment-wise: Apps '+rs(T[0])+' · GM '+rs(T[1])+' · FMCG '+rs(T[2])+' · Total '+rs(T[0]+T[1]+T[2])+' deducted (never more than the LY sale; LFL stores'+(sn.scoped?', your store':'')+'). TY sale is as on the sales portal. NOB and ABV are the portal\'s figures (E-Com not removed).</div>';
 }
 </script>
 <style>
