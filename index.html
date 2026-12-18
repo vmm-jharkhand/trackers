@@ -3466,7 +3466,7 @@ function bbSn(c){var x=CTU_ST.filter(function(s){return s[0]===c;})[0];return x?
 function bbCnt(d,a){var x=(bbLoad()[d]||{})[a]||{};return CTU_ST.filter(function(s){return x[s[0]]&&x[s[0]].st!=='redo';}).length;}
 function bbFmtD(d){var p=d.split('-');return +p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+p[0];}
 function openBb(){S.view='bb';S.bbA=null;BB_SHOTS={};BB_GEO={};render();window.scrollTo(0,0);}
-function bbGo(a){S.bbA=a;BB_SHOTS={};BB_GEO={};S.bbRem='';render();window.scrollTo(0,0);}
+function bbGo(a){S.bbA=a;BB_SHOTS={};BB_GEO={};BB_FILE=null;S.bbRem='';render();window.scrollTo(0,0);}
 function bbPh(src,lab){return '<div class="bb-ph"'+(src?' onclick="cuZoom(this)"':'')+'>'+(src?'<img src="'+src+'" alt="">':CU_CAM)+(lab?'<span class="lb">'+esc(lab)+'</span>':'')+'</div>';}
 function renderBb(){$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Brilliant Basics';$('tabs').classList.add('hidden');
  if(!bbOk()){$('view').innerHTML='<div class="glass pad">Brilliant Basics is coming soon.</div>';return;}
@@ -3478,27 +3478,39 @@ function renderBb(){$('homeBtn').classList.remove('hidden');$('upBtn').classList
  h+=!a?bbList(st,d):st?bbForm(a,st):bbAm(a,d);
  $('view').innerHTML=h+'</div>';}
 function bbList(st,d){var t=bbToday();
- return '<div style="font-size:13px;color:#616161;margin:0 0 10px">'+(st?st+' '+esc(bbSn(st))+' · today. Work each area, share up to '+BB_N+' photos and write remarks.':'Store-wise photos · '+bbFmtD(d))+'</div><div class="bb-list">'+BB_AREAS.map(function(a,i){var pl;
+ return '<div style="font-size:13px;color:#616161;margin:0 0 10px">'+(st?st+' '+esc(bbSn(st))+' · today. Work each area, share photos (up to '+BB_N+') or a PPT/PDF, and write remarks.':'Store-wise photos · '+bbFmtD(d))+'</div><div class="bb-list">'+BB_AREAS.map(function(a,i){var pl;
   if(st){var r=bbRec(t,a.id,st);pl=!r?'<span class="pl" style="color:#c50f1f">Pending</span>':r.st==='redo'?'<span class="pl" style="color:#8a5a00">Redo asked</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
   else{var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':a.c)+'">'+n+'/'+CTU_ST.length+' stores</span>';}
-  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+'</b><small>'+esc(a.s)+' · up to '+BB_N+' photos + remarks</small></span>'+pl+'</button>';}).join('')+'</div>';}
+  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+'</b><small>'+esc(a.s)+' · photos, PPT/PDF + remarks</small></span>'+pl+'</button>';}).join('')+'</div>';}
 function bbBack(){return '<div style="margin-bottom:10px"><button class="bb-btn" onclick="bbGo(null)">‹ All areas</button></div>';}
 // ---- store (SM) view: 5 photo slots, each Take (camera) or Upload (gallery)
 function bbForm(a,st){var t=bbToday(),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbFmtD(t)+' · '+esc(a.s)+'</small></div>';
  if(r&&r.st!=='redo'&&!S.bbRe){h+='<div class="bb-kp"><span class="'+(r.st==='ok'?'ok':'ok')+'">'+(r.st==='ok'?'Approved by AM ✓':'Sent ✓ – AM can see your photos')+'</span><span>'+esc(r.by||'')+' · '+r.at.slice(11)+'</span></div>'+
-   '<div class="bb-slots">'+r.photos.map(function(p,i){return '<div class="bb-sl on">'+bbPh(p,'Photo '+(i+1))+'</div>';}).join('')+'</div>'+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+
+   '<div class="bb-slots">'+r.photos.map(function(p,i){return '<div class="bb-sl on">'+bbPh(p,'Photo '+(i+1))+'</div>';}).join('')+'</div>'+(r.file?'<div class="bb-ft">'+bbFileLink(r.file)+'</div>':'')+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+
    '<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};render()">Send new photos</button></div></div>';return h;}
  if(r&&r.st==='redo')h+='<div class="bb-kp"><span class="rd">AM asked to redo – work the area again and send new photos.</span></div>';
  var have=0;h+='<div class="bb-slots">';for(var i=0;i<BB_N;i++){var p=BB_SHOTS[i];if(p)have++;
   h+='<div class="bb-sl'+(p?' on':'')+'"><div class="bb-ph"'+(p?' onclick="cuZoom(this)"':'')+'>'+(p?'<img src="'+p+'" alt=""><button class="x" onclick="event.stopPropagation();delete BB_SHOTS['+i+'];render()" aria-label="Remove">✕</button>':CU_CAM)+'<span class="lb">Photo '+(i+1)+'</span></div>'+
    '<div class="bb-act"><label>📷 Take<input type="file" accept="image/*" capture="environment" onchange="bbShot(this,'+i+',0)"></label><label>🖼 Upload<input type="file" accept="image/*" onchange="bbShot(this,'+i+',1)"></label></div></div>';}
- h+='</div><div class="bb-ft"><label style="display:block;font-size:13px;font-weight:700;margin:0 0 4px">Remarks <span style="color:#c50f1f">*</span></label><textarea placeholder="What was done in this area (required)" oninput="S.bbRem=this.value;bbBtn('+have+')">'+esc(S.bbRem||'')+'</textarea>'+
+ h+='</div><div class="bb-ft">'+bbFileBox()+'<label style="display:block;font-size:13px;font-weight:700;margin:0 0 4px">Remarks <span style="color:#c50f1f">*</span></label><textarea placeholder="What was done in this area (required)" oninput="S.bbRem=this.value;bbBtn('+have+')">'+esc(S.bbRem||'')+'</textarea>'+
   '<button class="bb-send" id="bbSend" onclick="bbSend(\''+a.id+'\',\''+st+'\')"></button>'+
   (S.bbRe?'<div style="margin-top:8px"><button class="bb-btn" onclick="S.bbRe=0;BB_SHOTS={};render()">Cancel</button></div>':'')+'</div></div>';
  setTimeout(function(){bbBtn(have);},0);return h;}
 // 18 Dec: photos optional (1 to 5), remarks mandatory
-function bbBtn(have){var b=$('bbSend');if(!b)return;var rm=!!(S.bbRem||'').trim();b.disabled=!have||!rm;
- b.textContent=!have?'Add at least 1 photo':!rm?'Enter remarks to send':'Send '+have+' photo'+(have>1?'s':'');}
+// 18 Dec (later): photos and PPT/PDF are both optional – only remarks are mandatory
+function bbBtn(have){var b=$('bbSend');if(!b)return;var rm=!!(S.bbRem||'').trim();b.disabled=!rm;
+ var bits=[];if(have)bits.push(have+' photo'+(have>1?'s':''));if(BB_FILE)bits.push('PPT/PDF');
+ b.textContent=!rm?'Enter remarks to send':'Send'+(bits.length?' ('+bits.join(' + ')+')':'');}
+var BB_FILE=null,BB_FMAX=4*1024*1024;
+function bbKb(n){return n<1024*1024?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';}
+function bbFileBox(){return '<div style="margin:0 0 12px"><div style="font-size:13px;font-weight:700;margin:0 0 4px">PPT / PDF <span style="font-weight:400;color:#616161">(optional)</span></div>'+
+ (BB_FILE?'<div style="display:flex;align-items:center;gap:8px;border:1px solid #d1d1d1;border-radius:6px;padding:8px 10px;background:#fff"><span style="font-size:18px">📄</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(BB_FILE.name)+' <span style="color:#616161;font-size:12px">· '+bbKb(BB_FILE.size)+'</span></span><button class="bb-btn" onclick="BB_FILE=null;render()">Remove</button></div>'
+ :'<label class="bb-btn" style="display:inline-block;cursor:pointer;color:#0F6CBD">📎 Attach PPT or PDF<input type="file" style="display:none" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" onchange="bbFile(this)"></label>')+'</div>';}
+function bbFile(inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ if(!/\.(pdf|pptx?)$/i.test(f.name)){toast('Only PPT, PPTX or PDF files.');return;}
+ if(f.size>BB_FMAX){toast('File is '+bbKb(f.size)+' – the demo takes up to 4 MB.');return;}
+ var fr=new FileReader();fr.onload=function(){BB_FILE={name:f.name,size:f.size,d:fr.result};var y=window.scrollY;render();window.scrollTo(0,y);};fr.onerror=function(){toast('Could not read that file.');};fr.readAsDataURL(f);}
+function bbFileLink(fl){return fl?'<a href="'+fl.d+'" download="'+esc(fl.name)+'" style="display:inline-flex;align-items:center;gap:6px;border:1px solid #d1d1d1;border-radius:6px;padding:5px 10px;margin-top:6px;font-size:12.5px;color:#0F6CBD;text-decoration:none;background:#fff">📄 '+esc(fl.name)+' <span style="color:#616161">· '+bbKb(fl.size)+'</span></a>':'';}
 function bbShot(inp,i,gal){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;var st=bbStore();
  (typeof cuGetLoc==='function'?cuGetLoc():Promise.resolve(null)).then(function(g){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=900,w=im.width,hh=im.height,q=Math.min(1,m/Math.max(w,hh)),cv=document.createElement('canvas');cv.width=Math.round(w*q);cv.height=Math.round(hh*q);
   var x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);var bh=Math.max(24,Math.round(cv.height*0.06)),d=new Date();
@@ -3507,24 +3519,24 @@ function bbShot(inp,i,gal){var f=inp.files&&inp.files[0];inp.value='';if(!f)retu
   BB_SHOTS[i]=cv.toDataURL('image/jpeg',0.6);BB_GEO[i]=g?{lat:g.lat,lng:g.lng}:null;var y=window.scrollY;render();window.scrollTo(0,y);};
   im.onerror=function(){toast('Could not read that photo.');};im.src=fr.result;};fr.readAsDataURL(f);});}
 function bbSend(a,st){var ps=[];for(var i=0;i<BB_N;i++){if(BB_SHOTS[i])ps.push(BB_SHOTS[i]);}
- if(!ps.length){toast('Add at least 1 photo.');return;}if(!(S.bbRem||'').trim()){toast('Enter the remarks.');return;}
+ if(!(S.bbRem||'').trim()){toast('Enter the remarks.');return;}
  var t=bbToday(),D=bbLoad();D[t]=D[t]||{};D[t][a]=D[t][a]||{};var u=S.user||{};
- D[t][a][st]={photos:ps,geo:[0,1,2,3,4].filter(function(i){return BB_SHOTS[i];}).map(function(i){return BB_GEO[i]||null;}),rem:(S.bbRem||'').trim(),by:(u.name||'')+(u.role?' ('+u.role+')':''),at:cuNow(),st:''};
- if(!bbSave()){delete D[t][a][st];return;}BB_SHOTS={};BB_GEO={};S.bbRem='';S.bbRe=0;toast('Sent – AM can see your photos.');render();window.scrollTo(0,0);}
+ D[t][a][st]={photos:ps,geo:[0,1,2,3,4].filter(function(i){return BB_SHOTS[i];}).map(function(i){return BB_GEO[i]||null;}),file:BB_FILE,rem:(S.bbRem||'').trim(),by:(u.name||'')+(u.role?' ('+u.role+')':''),at:cuNow(),st:''};
+ if(!bbSave()){delete D[t][a][st];return;}BB_SHOTS={};BB_GEO={};BB_FILE=null;S.bbRem='';S.bbRe=0;toast('Sent – AM can see it now.');render();window.scrollTo(0,0);}
 // ---- AM view: store-wise photos for the area on the chosen date
 function bbAm(a,d){var x=(bbLoad()[d]||{})[a.id]||{},got=CTU_ST.filter(function(s){return x[s[0]];}),ok=got.filter(function(s){return x[s[0]].st==='ok';}).length,miss=CTU_ST.filter(function(s){return !x[s[0]]||x[s[0]].st==='redo';});
- var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbFmtD(d)+' · '+esc(a.s)+' · up to '+BB_N+' photos + remarks per store</small></div>'+
+ var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbFmtD(d)+' · '+esc(a.s)+' · photos (up to '+BB_N+'), PPT/PDF + remarks per store</small></div>'+
   '<div class="bb-kp"><span><b>'+bbCnt(d,a.id)+'</b>of '+CTU_ST.length+' stores sent</span><span><b>'+ok+'</b>approved</span><span><b>'+miss.length+'</b>pending</span></div><div class="bb-gal">';
  got.forEach(function(s){var r=x[s[0]];
   h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+' · '+r.at.slice(11)+'</span>'+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="rd">Redo asked</span>':'<span style="color:#0F6CBD;font-weight:700">New</span>')+
    '<span style="margin-left:auto;display:flex;gap:6px"><button class="bb-btn p" onclick="bbMark(\''+a.id+'\',\''+s[0]+'\',\'ok\')"'+(r.st==='ok'?' disabled':'')+'>Approve</button><button class="bb-btn" onclick="bbMark(\''+a.id+'\',\''+s[0]+'\',\'redo\')"'+(r.st==='redo'?' disabled':'')+'>Ask redo</button></span></div>'+
-   '<div class="bb-th">'+r.photos.map(function(p,i){return bbPh(p,String(i+1));}).join('')+'</div>'+(r.rem?'<div style="font-size:12.5px;color:#424242;margin-top:6px">“'+esc(r.rem)+'”</div>':'')+'</div>';});
+   (r.photos.length?'<div class="bb-th">'+r.photos.map(function(p,i){return bbPh(p,String(i+1));}).join('')+'</div>':'<div style="font-size:12.5px;color:#616161">No photos</div>')+bbFileLink(r.file)+(r.rem?'<div style="font-size:12.5px;color:#424242;margin-top:6px">“'+esc(r.rem)+'”</div>':'')+'</div>';});
  if(!got.length)h+='<div class="bb-pend" style="background:#fff">No store has shared photos for this area yet. Pick a store in “View as” to try the store screen.</div>';
  if(miss.length)h+='<div class="bb-pend"><b>Pending ('+miss.length+'):</b> '+miss.map(function(s){return s[0]+' '+esc(s[1]);}).join(' · ')+'</div>';
  return h+'</div></div>';}
 function bbMark(a,s,st){var d=bbDate(),r=bbRec(d,a,s);if(!r)return;r.st=st;bbSave();toast(st==='ok'?s+' approved.':s+' asked to redo.');var y=window.scrollY;render();window.scrollTo(0,y);}
 (function(){var b0=render0;render0=function(){if(S.view==='bb'){ZC={};renderBb();return;}return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var t=bbToday(),n=BB_AREAS.reduce(function(s,a){return s+bbCnt(t,a.id);},0),tot=BB_AREAS.length*CTU_ST.length;
-  var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+BB_AREAS.length+' areas · stores share up to '+BB_N+' photos + remarks. Today: '+n+'/'+tot+' shared.</p></button>';
+  var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+BB_AREAS.length+' areas · stores share photos, PPT/PDF + remarks. Today: '+n+'/'+tot+' shared.</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
 </script>
