@@ -2784,6 +2784,9 @@ sgnOk=function(){return !!S.user&&!isHC();};
 .cu .cu-shot{border:1px dashed #9e9e9e;border-radius:4px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ob);font-size:12.5px;cursor:pointer;text-align:center;background:#fff;position:relative;overflow:hidden}
 .cu .cu-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cu .cu-shot small{position:absolute;left:6px;bottom:4px;font-size:11px;color:#424242;background:rgba(255,255,255,.85);padding:1px 5px;border-radius:3px;z-index:1}
+.cu .cu-shot .cu-cam{position:absolute;inset:0;margin:0;font-weight:400;display:flex;align-items:center;justify-content:center;padding-bottom:22px;cursor:pointer}
+.cu .cu-shot .cu-gal{position:absolute;right:4px;bottom:4px;margin:0;z-index:2;font-size:11px;font-weight:600;color:var(--ob);background:#fff;border:1px solid #bdbdbd;border-radius:3px;padding:2px 6px;cursor:pointer}
+.cu .cu-shot img~small{bottom:26px}
 .cuov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}.cuov img{max-width:100%;max-height:100%}
 @media(max-width:700px){.cu .cu-r{grid-template-columns:1fr}.cu .cu-rt{text-align:left}.cu .cu-fm{grid-template-columns:1fr}.cu .cu-fm>div:first-child{border-right:0;border-bottom:1px solid var(--cl)}.cu .cu-g2{grid-template-columns:1fr}.cu .cu-gal{grid-template-columns:1fr 1fr;padding:10px;gap:8px}}
 .cu .cu-sr{display:inline-block;min-width:22px;color:#242424;font-weight:600}
@@ -3025,7 +3028,7 @@ function cuSm(){var s=cuMyStore()||'HJ13',L=cuSorted().filter(function(c){return
  h+='<div class="cu-hd">Pending ('+pend.length+')</div>'+(pend.length?pend.map(row).join(''):'<div class="cu-r" style="cursor:default;color:#107c10">Nothing pending – all done.</div>');
  h+='<div class="cu-hd">Confirmed ('+done.length+')</div>'+done.map(row).join('');
  return h+'</div>';}
-function cuShotBox(key,lab,src){return '<label class="cu-shot" style="margin:0;font-weight:400">'+(src?'<img src="'+src+'"><small>✓ '+esc(lab)+'</small>':'+ Take photo')+'<input type="file" accept="image/*" capture="environment" style="display:none" onchange="cuShot(this,\''+key+'\')"></label>';}
+function cuShotBox(key,lab,src){return '<div class="cu-shot"><label class="cu-cam">'+(src?'<img src="'+src+'"><small>✓ '+esc(lab)+'</small>':'+ Take photo')+'<input type="file" accept="image/*" capture="environment" style="display:none" onchange="cuShot(this,\''+key+'\')"></label><label class="cu-gal" title="Upload from gallery">🖼 Gallery<input type="file" accept="image/*" style="display:none" onchange="cuShot(this,\''+key+'\',1)"></label></div>';}
 function cuSmOpen(c,s){var t=cuSt(c,s),f=c.conf[s],ro=(t==='ok'||t==='late'||t==='napp'),me=cuMe(),na=!ro&&!!S.cuNA;
  if(t==='napp')return '<div style="padding:14px"><button class="cu-cbtn cu-s" onclick="S.cuOpen=null;render()">‹ Back</button><div style="font-size:16px;font-weight:600;margin-top:10px">'+cuSr(c)+'. '+esc(c.subj)+'</div><div style="margin-top:12px" class="cu-pe">✓ Marked <b>not applicable</b> '+cuT(f.at)+' by '+esc(f.by||'')+(f.des?', '+esc(f.des):'')+'</div>'+(f.rem?'<div style="margin-top:4px">Remarks: '+esc(f.rem)+'</div>':'')+'</div>';
  var h='<div style="padding:14px"><button class="cu-cbtn cu-s" onclick="S.cuOpen=null;render()">‹ Back</button><div style="font-size:16px;font-weight:600;margin-top:10px">'+cuSr(c)+'. '+esc(c.subj)+'</div><div style="font-size:12.5px;color:#616161;margin-top:2px">'+cuDue(c.due)+(t==='over'?' · <span class="cu-red">Overdue</span>':'')+'</div>'+
@@ -3125,10 +3128,10 @@ function cuRedo(id,s){cuMark(id,s,'redo');}
 // ---- camera: GPS position + stamp (store · date time · lat, lng) burnt into each photo
 function cuGetLoc(){return new Promise(function(res){if(CU_LOC&&Date.now()-CU_LOC.t<60000)return res(CU_LOC);if(!navigator.geolocation)return res(null);
  navigator.geolocation.getCurrentPosition(function(p){CU_LOC={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0),t:Date.now()};res(CU_LOC);},function(){res(null);},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});});}
-function cuShot(inp,k){var f=inp.files&&inp.files[0];if(!f)return;var st=S.cuCur||cuMyStore()||'';toast('Getting location…');
+function cuShot(inp,k,gal){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;var st=S.cuCur||cuMyStore()||'';toast('Getting location…');
  cuGetLoc().then(function(g){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=800,w=im.width,h=im.height,q=Math.min(1,m/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*q);cv.height=Math.round(h*q);
   var x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);var bh=Math.max(26,Math.round(cv.height*0.07)),d=new Date();
-  var txt=st+' · '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+' '+cuT(cuNow())+' · '+(g?g.lat.toFixed(5)+', '+g.lng.toFixed(5)+' (±'+g.acc+' m)':'Location off');
+  var txt=st+' · '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+' '+cuT(cuNow())+(gal?' · From gallery':'')+' · '+(g?g.lat.toFixed(5)+', '+g.lng.toFixed(5)+' (±'+g.acc+' m)':'Location off');
   x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,cv.height-bh,cv.width,bh);x.fillStyle='#fff';x.font='600 '+Math.round(bh*0.46)+'px Segoe UI,Arial,sans-serif';x.textBaseline='middle';x.fillText(txt,8,cv.height-bh/2,cv.width-16);
   CU_SHOTS[k]=cv.toDataURL('image/jpeg',0.62);CU_GEO[k]=g?{lat:g.lat,lng:g.lng,acc:g.acc}:null;if(!g)toast('Location is off – turn on location so the photo shows it was taken at the store.');var y=window.scrollY;render();window.scrollTo(0,y);};
   im.onerror=function(){toast('Could not read that photo.');};im.src=fr.result;};fr.readAsDataURL(f);});}
