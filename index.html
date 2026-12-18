@@ -3405,3 +3405,122 @@ function vcRender(){var h='<div class="cu vc">'+(VC_DEMO?'<div style="margin-bot
 // Visit Checklist lives only as a tab inside Communication Update (16 Dec: Home tile removed)
 function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(0,0);}
 </script>
+<style>
+/* Brilliant Basics (18 Dec) – DEMO: AM only. Stores work an area and share 5 photos of it (take or upload). */
+.bb{font-size:14px;color:#242424}
+.bb .bb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bb .bb-in{width:auto!important;min-width:0;border:1px solid #d1d1d1;border-radius:4px;padding:5px 8px;font-size:13px;font-family:inherit;background:#fff}
+.bb .bb-list{display:flex;flex-direction:column;gap:12px;max-width:560px}
+.bb .bb-it{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:14px;padding:16px 16px;color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.bb .bb-it .no{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;flex:none}
+.bb .bb-it b{display:block;font-size:16px}.bb .bb-it small{display:block;font-size:12px;opacity:.9;margin-top:2px}
+.bb .bb-it .pl{margin-left:auto;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.bb .bb-box{background:#fff;border:1px solid #e0e0e0;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.bb .bb-hd{color:#fff;padding:12px 14px;font-weight:700;font-size:16px}
+.bb .bb-hd small{display:block;font-weight:400;font-size:12.5px;opacity:.92;margin-top:2px}
+.bb .bb-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:14px;max-width:1000px}
+.bb .bb-sl{border:1px dashed #9e9e9e;border-radius:8px;overflow:hidden;background:#fafafa;display:flex;flex-direction:column}
+.bb .bb-sl.on{border-style:solid;border-color:#bdbdbd}
+.bb .bb-ph{aspect-ratio:3/4;position:relative;display:flex;align-items:center;justify-content:center;background:#eee;cursor:pointer}
+.bb .bb-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bb .bb-ph .x{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;cursor:pointer;z-index:2;padding:0}
+.bb .bb-ph .lb{position:absolute;left:4px;top:4px;background:rgba(255,255,255,.9);border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;z-index:1}
+.bb .bb-act{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e0e0e0}
+.bb .bb-act label{margin:0;padding:8px 2px;text-align:center;font-size:12px;font-weight:700;color:#0F6CBD;cursor:pointer;background:#fff}
+.bb .bb-act label+label{border-left:1px solid #e0e0e0}
+.bb .bb-act input{display:none}
+.bb .bb-ft{padding:0 14px 14px}
+.bb textarea{width:100%;min-height:60px;border:1px solid #d1d1d1;border-radius:6px;padding:8px;font:14px inherit;font-family:inherit;box-sizing:border-box}
+.bb .bb-send{width:100%;margin-top:10px;border:0;border-radius:8px;padding:13px;font-size:16px;font-weight:800;color:#fff;background:#0F6CBD;cursor:pointer;font-family:inherit}
+.bb .bb-send:disabled{background:#9eb7cf;cursor:default}
+.bb .bb-btn{border:1px solid #d1d1d1;background:#fff;color:#242424;border-radius:6px;padding:6px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.bb .bb-btn.p{background:#0F6CBD;border-color:#0F6CBD;color:#fff}.bb .bb-btn:disabled{opacity:.45;cursor:default}
+.bb .bb-kp{display:flex;flex-wrap:wrap;gap:6px 24px;padding:10px 14px;border-bottom:1px solid #e0e0e0;font-size:13px;color:#616161}.bb .bb-kp b{font-size:18px;color:#242424;margin-right:4px}
+.bb .bb-gal{display:flex;flex-direction:column}
+.bb .bb-st{padding:12px 14px;border-bottom:1px solid #eee}
+.bb .bb-st .t{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;margin-bottom:8px}.bb .bb-st .t b{font-size:14px}
+.bb .bb-th{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:760px}
+.bb .bb-th .bb-ph{aspect-ratio:1/1;border-radius:6px;overflow:hidden}
+.bb .ok{color:#107c10;font-weight:700}.bb .rd{color:#8a5a00;font-weight:700}.bb .pe{color:#c50f1f;font-weight:700}
+.bb .bb-pend{padding:10px 14px;font-size:13px;color:#616161;background:#fafafa}
+.bb .bb-demo{display:inline-block;background:#fff4ce;color:#8a5a00;border-radius:4px;padding:3px 8px;font-size:12px;font-weight:600}
+@media(max-width:700px){.bb .bb-bar .vw{display:none}.bb .bb-bar .vw+select{margin-left:auto}.bb .bb-slots .bb-ph{aspect-ratio:4/3}.bb .bb-slots{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.bb .bb-slots .bb-sl:last-child{grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.bb .bb-it{padding:14px 12px}.bb .bb-it b{font-size:15px}}
+</style>
+<script>
+// ===== Brilliant Basics (18 Dec) – DEMO: AM only until approved. Data stays on this device. =====
+// List of areas (AM sends new ones). Each store works the area and shares 5 photos (camera or gallery). AM sees store-wise photos.
+var BB_AREAS=[
+ {id:'ki',n:'KI-Baby World',s:'Kids & Infant – Baby World section',c:'#0068A9'},
+ {id:'hyg',n:'PPT Confirmation – Hygiene Standard',s:'Hygiene standards as per the PPT',c:'#2E7D32'},
+ {id:'ops',n:'PPT Confirmation – Ops Excellence',s:'Ops excellence points as per the PPT',c:'#C2006F'}];
+var BB_N=5,BB_KEY='bb_demo1',BB=null,BB_SHOTS={},BB_GEO={};
+function bbOk(){return !!(S.user&&S.user.role==='AM');}
+function bbToday(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function bbLoad(){if(!BB){try{BB=JSON.parse(localStorage.getItem(BB_KEY)||'{}');}catch(e){BB={};}}return BB;}
+function bbSave(){try{localStorage.setItem(BB_KEY,JSON.stringify(BB));return true;}catch(e){toast('Phone storage is full – could not keep the demo photos.');return false;}}
+function bbStore(){return S.bbAs||'';}
+function bbDate(){return S.bbD||bbToday();}
+function bbRec(d,a,s){var x=bbLoad()[d];return x&&x[a]&&x[a][s]||null;}
+function bbArea(id){return BB_AREAS.filter(function(a){return a.id===id;})[0];}
+function bbSn(c){var x=CTU_ST.filter(function(s){return s[0]===c;})[0];return x?x[1]:'';}
+function bbCnt(d,a){var x=(bbLoad()[d]||{})[a]||{};return CTU_ST.filter(function(s){return x[s[0]]&&x[s[0]].st!=='redo';}).length;}
+function bbFmtD(d){var p=d.split('-');return +p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+p[0];}
+function openBb(){S.view='bb';S.bbA=null;BB_SHOTS={};BB_GEO={};render();window.scrollTo(0,0);}
+function bbGo(a){S.bbA=a;BB_SHOTS={};BB_GEO={};S.bbRem='';render();window.scrollTo(0,0);}
+function bbPh(src,lab){return '<div class="bb-ph"'+(src?' onclick="cuZoom(this)"':'')+'>'+(src?'<img src="'+src+'" alt="">':CU_CAM)+(lab?'<span class="lb">'+esc(lab)+'</span>':'')+'</div>';}
+function renderBb(){$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Brilliant Basics';$('tabs').classList.add('hidden');
+ if(!bbOk()){$('view').innerHTML='<div class="glass pad">Brilliant Basics is coming soon.</div>';return;}
+ var st=bbStore(),d=bbDate(),h='<div class="bb"><div class="bb-bar"><span class="bb-demo">DEMO – visible to AM only · saved on this device</span>'+
+  '<span class="vw" style="margin-left:auto;font-size:13px;color:#616161">View as</span><select class="bb-in" style="max-width:240px" onchange="S.bbAs=this.value;BB_SHOTS={};BB_GEO={};render()"><option value="">AM (all stores)</option>'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select>'+
+  (st?'':'<input type="date" class="bb-in" value="'+d+'" max="'+bbToday()+'" onchange="S.bbD=this.value||null;render()">')+
+  '<button class="bb-btn" onclick="if(confirm(\'Clear all Brilliant Basics demo photos on this device?\')){BB={};bbSave();render();}">Reset demo</button></div>';
+ var a=S.bbA&&bbArea(S.bbA);
+ h+=!a?bbList(st,d):st?bbForm(a,st):bbAm(a,d);
+ $('view').innerHTML=h+'</div>';}
+function bbList(st,d){var t=bbToday();
+ return '<div style="font-size:13px;color:#616161;margin:0 0 10px">'+(st?st+' '+esc(bbSn(st))+' · today. Work each area and share '+BB_N+' photos.':'Store-wise photos · '+bbFmtD(d))+'</div><div class="bb-list">'+BB_AREAS.map(function(a,i){var pl;
+  if(st){var r=bbRec(t,a.id,st);pl=!r?'<span class="pl" style="color:#c50f1f">Pending</span>':r.st==='redo'?'<span class="pl" style="color:#8a5a00">Redo asked</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
+  else{var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':a.c)+'">'+n+'/'+CTU_ST.length+' stores</span>';}
+  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+'</b><small>'+esc(a.s)+' · '+BB_N+' photos</small></span>'+pl+'</button>';}).join('')+'</div>';}
+function bbBack(){return '<div style="margin-bottom:10px"><button class="bb-btn" onclick="bbGo(null)">‹ All areas</button></div>';}
+// ---- store (SM) view: 5 photo slots, each Take (camera) or Upload (gallery)
+function bbForm(a,st){var t=bbToday(),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbFmtD(t)+' · '+esc(a.s)+'</small></div>';
+ if(r&&r.st!=='redo'&&!S.bbRe){h+='<div class="bb-kp"><span class="'+(r.st==='ok'?'ok':'ok')+'">'+(r.st==='ok'?'Approved by AM ✓':'Sent ✓ – AM can see your photos')+'</span><span>'+esc(r.by||'')+' · '+r.at.slice(11)+'</span></div>'+
+   '<div class="bb-slots">'+r.photos.map(function(p,i){return '<div class="bb-sl on">'+bbPh(p,'Photo '+(i+1))+'</div>';}).join('')+'</div>'+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+
+   '<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};render()">Send new photos</button></div></div>';return h;}
+ if(r&&r.st==='redo')h+='<div class="bb-kp"><span class="rd">AM asked to redo – work the area again and send '+BB_N+' new photos.</span></div>';
+ var have=0;h+='<div class="bb-slots">';for(var i=0;i<BB_N;i++){var p=BB_SHOTS[i];if(p)have++;
+  h+='<div class="bb-sl'+(p?' on':'')+'"><div class="bb-ph"'+(p?' onclick="cuZoom(this)"':'')+'>'+(p?'<img src="'+p+'" alt=""><button class="x" onclick="event.stopPropagation();delete BB_SHOTS['+i+'];render()" aria-label="Remove">✕</button>':CU_CAM)+'<span class="lb">Photo '+(i+1)+'</span></div>'+
+   '<div class="bb-act"><label>📷 Take<input type="file" accept="image/*" capture="environment" onchange="bbShot(this,'+i+',0)"></label><label>🖼 Upload<input type="file" accept="image/*" onchange="bbShot(this,'+i+',1)"></label></div></div>';}
+ h+='</div><div class="bb-ft"><textarea placeholder="Remarks (optional)" oninput="S.bbRem=this.value">'+esc(S.bbRem||'')+'</textarea>'+
+  '<button class="bb-send" id="bbSend" onclick="bbSend(\''+a.id+'\',\''+st+'\')"'+(have<BB_N?' disabled':'')+'>'+(have<BB_N?'Add '+(BB_N-have)+' more photo'+(BB_N-have>1?'s':'')+' ('+have+'/'+BB_N+')':'Send '+BB_N+' photos')+'</button>'+
+  (S.bbRe?'<div style="margin-top:8px"><button class="bb-btn" onclick="S.bbRe=0;BB_SHOTS={};render()">Cancel</button></div>':'')+'</div></div>';
+ return h;}
+function bbShot(inp,i,gal){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;var st=bbStore();
+ (typeof cuGetLoc==='function'?cuGetLoc():Promise.resolve(null)).then(function(g){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=900,w=im.width,hh=im.height,q=Math.min(1,m/Math.max(w,hh)),cv=document.createElement('canvas');cv.width=Math.round(w*q);cv.height=Math.round(hh*q);
+  var x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);var bh=Math.max(24,Math.round(cv.height*0.06)),d=new Date();
+  var txt=st+' · '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())+(gal?' · From gallery':'')+(g?' · '+g.lat.toFixed(5)+', '+g.lng.toFixed(5):'');
+  x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,cv.height-bh,cv.width,bh);x.fillStyle='#fff';x.font='600 '+Math.round(bh*0.46)+'px Segoe UI,Arial,sans-serif';x.textBaseline='middle';x.fillText(txt,8,cv.height-bh/2,cv.width-16);
+  BB_SHOTS[i]=cv.toDataURL('image/jpeg',0.6);BB_GEO[i]=g?{lat:g.lat,lng:g.lng}:null;var y=window.scrollY;render();window.scrollTo(0,y);};
+  im.onerror=function(){toast('Could not read that photo.');};im.src=fr.result;};fr.readAsDataURL(f);});}
+function bbSend(a,st){var ps=[];for(var i=0;i<BB_N;i++){if(!BB_SHOTS[i]){toast('Add all '+BB_N+' photos first.');return;}ps.push(BB_SHOTS[i]);}
+ var t=bbToday(),D=bbLoad();D[t]=D[t]||{};D[t][a]=D[t][a]||{};var u=S.user||{};
+ D[t][a][st]={photos:ps,geo:[0,1,2,3,4].map(function(i){return BB_GEO[i]||null;}),rem:(S.bbRem||'').trim(),by:(u.name||'')+(u.role?' ('+u.role+')':''),at:cuNow(),st:''};
+ if(!bbSave()){delete D[t][a][st];return;}BB_SHOTS={};BB_GEO={};S.bbRem='';S.bbRe=0;toast('Sent – AM can see your '+BB_N+' photos.');render();window.scrollTo(0,0);}
+// ---- AM view: store-wise photos for the area on the chosen date
+function bbAm(a,d){var x=(bbLoad()[d]||{})[a.id]||{},got=CTU_ST.filter(function(s){return x[s[0]];}),ok=got.filter(function(s){return x[s[0]].st==='ok';}).length,miss=CTU_ST.filter(function(s){return !x[s[0]]||x[s[0]].st==='redo';});
+ var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbFmtD(d)+' · '+esc(a.s)+' · '+BB_N+' photos per store</small></div>'+
+  '<div class="bb-kp"><span><b>'+bbCnt(d,a.id)+'</b>of '+CTU_ST.length+' stores sent</span><span><b>'+ok+'</b>approved</span><span><b>'+miss.length+'</b>pending</span></div><div class="bb-gal">';
+ got.forEach(function(s){var r=x[s[0]];
+  h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+' · '+r.at.slice(11)+'</span>'+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="rd">Redo asked</span>':'<span style="color:#0F6CBD;font-weight:700">New</span>')+
+   '<span style="margin-left:auto;display:flex;gap:6px"><button class="bb-btn p" onclick="bbMark(\''+a.id+'\',\''+s[0]+'\',\'ok\')"'+(r.st==='ok'?' disabled':'')+'>Approve</button><button class="bb-btn" onclick="bbMark(\''+a.id+'\',\''+s[0]+'\',\'redo\')"'+(r.st==='redo'?' disabled':'')+'>Ask redo</button></span></div>'+
+   '<div class="bb-th">'+r.photos.map(function(p,i){return bbPh(p,String(i+1));}).join('')+'</div>'+(r.rem?'<div style="font-size:12.5px;color:#424242;margin-top:6px">“'+esc(r.rem)+'”</div>':'')+'</div>';});
+ if(!got.length)h+='<div class="bb-pend" style="background:#fff">No store has shared photos for this area yet. Pick a store in “View as” to try the store screen.</div>';
+ if(miss.length)h+='<div class="bb-pend"><b>Pending ('+miss.length+'):</b> '+miss.map(function(s){return s[0]+' '+esc(s[1]);}).join(' · ')+'</div>';
+ return h+'</div></div>';}
+function bbMark(a,s,st){var d=bbDate(),r=bbRec(d,a,s);if(!r)return;r.st=st;bbSave();toast(st==='ok'?s+' approved.':s+' asked to redo.');var y=window.scrollY;render();window.scrollTo(0,y);}
+(function(){var b0=render0;render0=function(){if(S.view==='bb'){ZC={};renderBb();return;}return b0.apply(this,arguments);};
+ var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var t=bbToday(),n=BB_AREAS.reduce(function(s,a){return s+bbCnt(t,a.id);},0),tot=BB_AREAS.length*CTU_ST.length;
+  var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+BB_AREAS.length+' areas · stores share '+BB_N+' photos of each area. Today: '+n+'/'+tot+' shared.</p></button>';
+  var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
+</script>
