@@ -3498,7 +3498,7 @@ function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(
 // ===== Brilliant Basics (18 Dec) – DEMO: AM only until approved. Data stays on this device. =====
 // List of areas (AM sends new ones). Each store works the area and shares 5 photos (camera or gallery). AM sees store-wise photos.
 var BB_AREAS=[
- {id:'ki',n:'KI-Baby World',s:'Kids & Infant – Baby World section',c:'#0068A9'},
+ {id:'ki',n:'KI-Baby World',s:'Kids & Infant – Baby World section',c:'#0068A9',d:'2026-12-21'},
  {id:'hyg',n:'PPT Confirmation – Hygiene Standard',s:'Hygiene standards as per the PPT',c:'#2E7D32'},
  {id:'ops',n:'PPT Confirmation – Ops Excellence',s:'Ops excellence points as per the PPT',c:'#C2006F'}];
 var BB_N=5,BB_KEY='bb_demo1',BB=null,BB_SHOTS={},BB_GEO={};
@@ -3507,7 +3507,10 @@ function bbToday(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 function bbLoad(){if(!BB){try{BB=JSON.parse(localStorage.getItem(BB_KEY)||'{}');}catch(e){BB={};}}return BB;}
 function bbSave(){try{localStorage.setItem(BB_KEY,JSON.stringify(BB));return true;}catch(e){toast('Phone storage is full – could not keep the demo photos.');return false;}}
 function bbStore(){return S.bbAs||'';}
-function bbDate(){return S.bbD||bbToday();}
+function bbDate(){return bbToday();}
+// 19 Dec: each area carries its own date (d); no date picker on top. Areas without a date use today.
+function bbAD(a){a=typeof a==='string'?bbArea(a):a;return (a&&a.d)||bbToday();}
+function bbDay(d){var p=d.split('-'),x=new Date(+p[0],+p[1]-1,+p[2]);return +p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+', '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()];}
 function bbRec(d,a,s){var x=bbLoad()[d];return x&&x[a]&&x[a][s]||null;}
 function bbArea(id){return BB_AREAS.filter(function(a){return a.id===id;})[0];}
 function bbSn(c){var x=CTU_ST.filter(function(s){return s[0]===c;})[0];return x?x[1]:'';}
@@ -3520,19 +3523,18 @@ function renderBb(){$('homeBtn').classList.remove('hidden');$('upBtn').classList
  if(!bbOk()){$('view').innerHTML='<div class="glass pad">Brilliant Basics is coming soon.</div>';return;}
  var st=bbStore(),d=bbDate(),h='<div class="bb"><div class="bb-bar"><span class="bb-demo">DEMO – visible to AM only · saved on this device</span>'+
   '<span class="vw" style="margin-left:auto;font-size:13px;color:#616161">View as</span><select class="bb-in" style="max-width:240px" onchange="S.bbAs=this.value;BB_SHOTS={};BB_GEO={};render()"><option value="">AM (all stores)</option>'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select>'+
-  (st?'':'<input type="date" class="bb-in" value="'+d+'" max="'+bbToday()+'" onchange="S.bbD=this.value||null;render()">')+
   '<button class="bb-btn" onclick="if(confirm(\'Clear all Brilliant Basics demo photos on this device?\')){BB={};bbSave();render();}">Reset demo</button></div>';
  var a=S.bbA&&bbArea(S.bbA);
- h+=!a?bbList(st,d):st?bbForm(a,st):bbAm(a,d);
+ h+=!a?bbList(st):st?bbForm(a,st):bbAm(a,bbAD(a));
  $('view').innerHTML=h+'</div>';}
-function bbList(st,d){var t=bbToday();
- return '<div style="font-size:13px;color:#616161;margin:0 0 10px">'+(st?st+' '+esc(bbSn(st))+' · today. Work each area, share photos (up to '+BB_N+') or a PPT/PDF, and write remarks.':'Store-wise photos · '+bbFmtD(d))+'</div><div class="bb-list">'+BB_AREAS.map(function(a,i){var pl;
+function bbList(st){
+ return (st?'<div style="font-size:13px;color:#616161;margin:0 0 10px">'+st+' '+esc(bbSn(st))+'. Work each area, share photos (up to '+BB_N+') or a PPT/PDF, and write remarks.</div>':'')+'<div class="bb-list">'+BB_AREAS.map(function(a,i){var pl,t=bbAD(a),d=t;
   if(st){var r=bbRec(t,a.id,st);pl=!r?'<span class="pl" style="color:#c50f1f">Pending</span>':r.st==='redo'?'<span class="pl" style="color:#8a5a00">Redo asked</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
   else{var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':a.c)+'">'+n+'/'+CTU_ST.length+' stores</span>';}
-  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+'</b><small>'+esc(a.s)+' · photos, PPT/PDF + remarks</small></span>'+pl+'</button>';}).join('')+'</div>';}
+  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+(a.d?' – '+bbDay(a.d):'')+'</b><small>'+esc(a.s)+' · photos, PPT/PDF + remarks</small></span>'+pl+'</button>';}).join('')+'</div>';}
 function bbBack(){return '<div style="margin-bottom:10px"><button class="bb-btn" onclick="bbGo(null)">‹ All areas</button></div>';}
 // ---- store (SM) view: 5 photo slots, each Take (camera) or Upload (gallery)
-function bbForm(a,st){var t=bbToday(),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbFmtD(t)+' · '+esc(a.s)+'</small></div>';
+function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbDay(t)+' · '+esc(a.s)+'</small></div>';
  if(r&&r.st!=='redo'&&!S.bbRe){h+='<div class="bb-kp"><span class="'+(r.st==='ok'?'ok':'ok')+'">'+(r.st==='ok'?'Approved by AM ✓':'Sent ✓ – AM can see your photos')+'</span><span>'+esc(r.by||'')+' · '+r.at.slice(11)+'</span></div>'+
    '<div class="bb-slots">'+r.photos.map(function(p,i){return '<div class="bb-sl on">'+bbPh(p,'Photo '+(i+1))+'</div>';}).join('')+'</div>'+(r.file?'<div class="bb-ft">'+bbFileLink(r.file)+'</div>':'')+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+
    '<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};render()">Send new photos</button></div></div>';return h;}
@@ -3568,12 +3570,12 @@ function bbShot(inp,i,gal){var f=inp.files&&inp.files[0];inp.value='';if(!f)retu
   im.onerror=function(){toast('Could not read that photo.');};im.src=fr.result;};fr.readAsDataURL(f);});}
 function bbSend(a,st){var ps=[];for(var i=0;i<BB_N;i++){if(BB_SHOTS[i])ps.push(BB_SHOTS[i]);}
  if(!(S.bbRem||'').trim()){toast('Enter the remarks.');return;}
- var t=bbToday(),D=bbLoad();D[t]=D[t]||{};D[t][a]=D[t][a]||{};var u=S.user||{};
+ var t=bbAD(a),D=bbLoad();D[t]=D[t]||{};D[t][a]=D[t][a]||{};var u=S.user||{};
  D[t][a][st]={photos:ps,geo:[0,1,2,3,4].filter(function(i){return BB_SHOTS[i];}).map(function(i){return BB_GEO[i]||null;}),file:BB_FILE,rem:(S.bbRem||'').trim(),by:(u.name||'')+(u.role?' ('+u.role+')':''),at:cuNow(),st:''};
  if(!bbSave()){delete D[t][a][st];return;}BB_SHOTS={};BB_GEO={};BB_FILE=null;S.bbRem='';S.bbRe=0;toast('Sent – AM can see it now.');render();window.scrollTo(0,0);}
 // ---- AM view: store-wise photos for the area on the chosen date
 function bbAm(a,d){var x=(bbLoad()[d]||{})[a.id]||{},got=CTU_ST.filter(function(s){return x[s[0]];}),ok=got.filter(function(s){return x[s[0]].st==='ok';}).length,miss=CTU_ST.filter(function(s){return !x[s[0]]||x[s[0]].st==='redo';});
- var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbFmtD(d)+' · '+esc(a.s)+' · photos (up to '+BB_N+'), PPT/PDF + remarks per store</small></div>'+
+ var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbDay(d)+' · '+esc(a.s)+' · photos (up to '+BB_N+'), PPT/PDF + remarks per store</small></div>'+
   '<div class="bb-kp"><span><b>'+bbCnt(d,a.id)+'</b>of '+CTU_ST.length+' stores sent</span><span><b>'+ok+'</b>approved</span><span><b>'+miss.length+'</b>pending</span></div><div class="bb-gal">';
  got.forEach(function(s){var r=x[s[0]];
   h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+' · '+r.at.slice(11)+'</span>'+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="rd">Redo asked</span>':'<span style="color:#0F6CBD;font-weight:700">New</span>')+
@@ -3582,10 +3584,10 @@ function bbAm(a,d){var x=(bbLoad()[d]||{})[a.id]||{},got=CTU_ST.filter(function(
  if(!got.length)h+='<div class="bb-pend" style="background:#fff">No store has shared photos for this area yet. Pick a store in “View as” to try the store screen.</div>';
  if(miss.length)h+='<div class="bb-pend"><b>Pending ('+miss.length+'):</b> '+miss.map(function(s){return s[0]+' '+esc(s[1]);}).join(' · ')+'</div>';
  return h+'</div></div>';}
-function bbMark(a,s,st){var d=bbDate(),r=bbRec(d,a,s);if(!r)return;r.st=st;bbSave();toast(st==='ok'?s+' approved.':s+' asked to redo.');var y=window.scrollY;render();window.scrollTo(0,y);}
+function bbMark(a,s,st){var d=bbAD(a),r=bbRec(d,a,s);if(!r)return;r.st=st;bbSave();toast(st==='ok'?s+' approved.':s+' asked to redo.');var y=window.scrollY;render();window.scrollTo(0,y);}
 (function(){var b0=render0;render0=function(){if(S.view==='bb'){ZC={};renderBb();return;}return b0.apply(this,arguments);};
- var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var t=bbToday(),n=BB_AREAS.reduce(function(s,a){return s+bbCnt(t,a.id);},0),tot=BB_AREAS.length*CTU_ST.length;
-  var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+BB_AREAS.length+' areas · stores share photos, PPT/PDF + remarks. Today: '+n+'/'+tot+' shared.</p></button>';
+ var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var n=BB_AREAS.reduce(function(s,a){return s+bbCnt(bbAD(a),a.id);},0),tot=BB_AREAS.length*CTU_ST.length;
+  var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+BB_AREAS.length+' areas · stores share photos, PPT/PDF + remarks. '+n+'/'+tot+' shared.</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
 // ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
 // and Signage Printing; Live Sale, Upload, Dec'25, CTU, NPS, 3PA, ECOM, Focus MCs and Brilliant Basics are AM only =====
