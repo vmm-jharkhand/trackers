@@ -722,7 +722,7 @@ function checkUpdate(){if(APP_BUILD==='dev'||location.protocol!=='https:')return
 function showUpdBar(){if($('updBar'))return;var b=document.createElement('div');b.id='updBar';b.innerHTML='<span>A new version of VMM Jharkhand Trackers is available.</span><button onclick="doUpdate()">Update now</button>';document.body.appendChild(b);}
 function doUpdate(){try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update();});});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=='daily-tracker-data')caches.delete(k);});});}catch(e){}setTimeout(function(){location.reload();},300);}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate();});
-function showApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+function showApp(){try{roleClasses();}catch(e){}$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   // instant first paint on refresh: greeting + date, and the home tiles from the last visit (tappable once data arrives)
   try{if(!S.user){var cu=JSON.parse(ls('dt_usr')||'null');if(cu)S.user=cu;}}catch(e){}
   $('trkName').textContent=greetTxt();$('whoName').textContent=fDay(todayStr());
