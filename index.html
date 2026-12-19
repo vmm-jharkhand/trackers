@@ -589,10 +589,10 @@ function sampleEoss(req){
   var E=tables().EOSS;
   var Zt=tables().ZS,TT=tables();if(!TT.ECOM||(TT.ECOM.length&&TT.ECOM[0].demo&&TT.ECOM.length<2)){TT.ECOM=(typeof ECOM_DEMO_LIST!=='undefined')?ECOM_DEMO_LIST.slice():[];save();}
   if(req.action==='eossLoad') return {user:u,sales:E.sales,hourly:E.hourly,uploads:E.uploads.slice(-30),names:E.names,zs:{sales:Zt.sales},ecom:TT.ECOM};
-  if(req.action==='ecomUpload'){var v2;try{v2=core.handle({action:'login',emp:req.emp,pin:req.pin}).user;}catch(e){throw new Error('Upload not allowed: '+e.message);}
+  if(req.action==='ecomUpload'){var v2;try{v2=(req.pin?core.handle({action:'login',emp:req.emp,pin:req.pin}):{user:u}).user;}catch(e){throw new Error('Upload not allowed: '+e.message);}
     if(TT.ECOM.length&&TT.ECOM[0].demo)TT.ECOM=[];var sn=req.snap;sn.at=req.at;sn.by=v2.name;TT.ECOM=TT.ECOM.filter(function(x){return !(x.date===sn.date&&x.time===sn.time);});TT.ECOM.push(sn);TT.ECOM.sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);});save();return {ok:true};}
   if(req.action==='eossUpload'){
-    var v;try{v=core.handle({action:'login',emp:req.emp,pin:req.pin}).user;}catch(e){throw new Error('Upload not allowed: '+e.message);}
+    var v;try{v=(req.pin?core.handle({action:'login',emp:req.emp,pin:req.pin}):{user:u}).user;}catch(e){throw new Error('Upload not allowed: '+e.message);}
     u=v;
     if(E.uploads.length&&E.uploads[0].demo){E.sales={};E.hourly={};E.uploads=[];Zt.sales={};}   // first real upload clears demo figures
     applyUpload(E,req.agg,req.at,u.name,req.meta);
@@ -2053,7 +2053,7 @@ function upSlots(){return '<div class="upgrid">'+UPK.filter(function(c){return (
      (u.busy?'<div class="sub">Reading '+esc(u.file)+'…'+(u.msg?' '+esc(u.msg):'')+'</div>':u.err?'<div class="err">'+esc(u.err)+'</div>':u.p?'<div class="upok">✓ '+esc(u.file)+' ready</div>'+(c[0]==='ctu'?ctuPrev():c[0]==='tpa'?tpaPrevH():c[0]==='cts'?ctsPrevH():u.prev):'')+
      '<div id="upPrev_'+c[0]+'" style="display:none"></div></div>';}).join('')+'</div>'+
    (function(){var n=UPK.filter(function(c){return UPD[c[0]]&&UPD[c[0]].p;}).length;return '<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" '+(n>1?'':'disabled ')+'onclick="upSend()">⬆ Upload all chosen files'+(n>1?' ('+n+')':'')+'</button><span class="sub">'+(n?'Use each file\'s own Upload button, or upload all chosen files together.':'Choose one or more files.')+'</span></div>';})();}
-function upSend(only){var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e||!p){toast('Enter your E-Code and PIN to upload');$('uPin').focus();return;}
+function upSend(only){var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e){toast('Sign in again to upload');return;}
   var jobs=[],done=[];
   var want=function(k){return UPD[k]&&UPD[k].p&&(!only||only.indexOf(k)>=0);};
   if(want('sale')){var P=UPD.sale.p;jobs.push(function(){return api('eossUpload',{emp:e,pin:p,agg:P.agg,meta:P.meta,zsAgg:P.zsAgg,zsVals:P.zsVals,at:nowStr()}).then(function(){done.push('Zero Sale & EOSS');UPLAST.sale=nowStr();delete UPD.sale;});});}
@@ -2115,7 +2115,7 @@ function parseGrid(grid,file){
    (Object.keys(unknown).length?'<div class="sub">Ignored stores not in either list: '+Object.keys(unknown).join(', ')+'</div>':'')+
    (ds.some(function(d){return d<BUILT.eoss.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the EOSS stock date ('+fD(BUILT.eoss.ST.asOn)+').</div>':'')+(ds.some(function(d){return d<BUILT.zs.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the FMCG zero-sale list date ('+fD(BUILT.zs.ST.asOn)+').</div>':'')+'<button class="btn" onclick="confirmUpload()">Update portal for everyone</button> <button class="btn ghost" onclick="PENDING=null;render()">Cancel</button>';
 }
-function confirmUpload(){if(!PENDING)return;var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e||!p){toast('Enter your E-Code and PIN to upload');$('uPin').focus();return;}
+function confirmUpload(){if(!PENDING)return;var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e){toast('Sign in again to upload');return;}
   if(PENDING.nps){api('npsUpload',{emp:e,pin:p,rows:PENDING.nps}).then(function(r){PENDING=null;NPSD=null;toast('NPS Tracker updated ('+((r&&r.rows)||0)+' store rows)');S.view='nps';render();window.scrollTo(0,0);}).catch(handleErr);return;}
   if(PENDING.ecom){api('ecomUpload',{emp:e,pin:p,snap:PENDING.ecom,at:nowStr()}).then(function(){PENDING=null;toast('ECOM OMS updated');return refresh();}).then(function(){openEcom();}).catch(handleErr);return;}
   api('eossUpload',{emp:e,pin:p,agg:PENDING.agg,meta:PENDING.meta,zsAgg:PENDING.zsAgg,zsVals:PENDING.zsVals,at:nowStr()}).then(function(){PENDING=null;toast('Both trackers updated');return refresh();}).then(function(){goHome();}).catch(handleErr);}
@@ -3753,8 +3753,21 @@ function ttgPrev(){var P=UPD.ttg.p,s=0,t=0;P.rows.forEach(function(r){s+=r[2];t+
 (function(){var bp=upPick;upPick=function(k,f){if(k==='ttg'&&f){UPD.ttg={busy:1,file:f.name};upRender();ttgRead(f);return;}return bp(k,f);};
  var bl=upLastAt;upLastAt=function(k){if(k==='ttg'){var a=UPLAST.ttg||'';((S.data&&S.data.ttgUp)||[]).forEach(function(x){if(x.at>a)a=x.at;});return a;}return bl(k);};
  var bs=upSend;upSend=function(only){if(!(UPD.ttg&&UPD.ttg.p&&(!only||only.indexOf('ttg')>=0)))return bs(only);
-  var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e||!p){toast('Enter your E-Code and PIN to upload');$('uPin').focus();return;}
+  var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e){toast('Sign in again to upload');return;}
   var P=UPD.ttg.p,rest=UPK.map(function(c){return c[0];}).filter(function(k){return k!=='ttg'&&UPD[k]&&UPD[k].p&&(!only||only.indexOf(k)>=0);});toast('Uploading…');
   api('ecomUpload',{emp:e,pin:p,snap:{date:'2099-12-30',time:'00:02',file:String(UPD.ttg.file||'Tata Tea Gold').slice(0,100),zname:TTG_TAG,st:{ttg:{asOn:P.asOn,rows:P.rows}}},at:nowStr()})
    .then(function(){UPLAST.ttg=nowStr();delete UPD.ttg;if(rest.length)return bs(rest);toast('Updated: Tata Tea Gold');return refresh().then(function(){S.view='upload';render();});}).catch(function(err){upRender();handleErr(err);});};})();
+</script>
+<script>
+// ===== UPLOAD PAGE (19 Dec): no E-Code/PIN box, no upload history, no separate Tata Tea Gold box =====
+// Uploads go with the signed-in AM's session (back end upUser_). Until the back end has that, the PIN box shows once on a refused upload.
+UPK=UPK.filter(function(c){return c[0]!=='ttg';});delete UPD.ttg;
+var UPPIN=false;
+(function(){var bv=vUpload;vUpload=function(){var t=document.createElement('div');t.innerHTML=bv();
+  var pin=t.querySelector('#uPin'),box=pin&&pin.closest('.glass.pad[style*="background:#f7faff"]');
+  if(box){box.querySelector('div[style*="font-weight:700"]').textContent='Enter your PIN once to upload';box.id='uPinBox';if(!UPPIN)box.style.display='none';var emp=t.querySelector('#uEmp');if(emp)emp.closest('div[style*="flex:1"]').style.display='none';}
+  var hs=[].filter.call(t.querySelectorAll('h2'),function(h){return /UPLOAD HISTORY/i.test(h.textContent);});hs.forEach(function(h){var g=h.closest('.glass.pad');if(g)g.remove();});
+  return t.innerHTML;};
+ var ba=api;api=function(action,p){var r=ba(action,p);if(!/^(eoss|ecom|nps|ctu)Upload$/.test(action))return r;
+  return r.catch(function(e){if(!(p&&p.pin)&&/Upload not allowed|PIN|E-Code/i.test(e&&e.message||'')){UPPIN=true;var b=$('uPinBox');if(b){b.style.display='';var i=$('uPin');if(i)i.focus();}throw new Error('Enter your PIN once, then press Upload again.');}throw e;});};})();
 </script>
