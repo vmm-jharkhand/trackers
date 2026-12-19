@@ -314,6 +314,11 @@ function teamPin_(db, core, req) {
   return { emp: up(t.emp), name: t.name };
 }
 // LIVE_KEY is kept in Script Properties (not in this copy)
+// Uploads (19 Dec): the signed-in AM's session is enough; E-Code + PIN still work for older pages
+function upUser_(core, req) {
+  if (!req.pin && req.token) return core.handle({ action: 'me', token: req.token }).user;
+  return core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user;
+}
 var handle_ = function (req) {
   var db = sheetDb(), env = makeEnv(), core = LeaveCore.create(db, env);
   if (req.action === 'login' || req.action === 'changePin') return core.handle(req);
@@ -381,7 +386,7 @@ var handle_ = function (req) {
   }
   if (req.action === 'ctuUpload') {
     var cv;
-    try { cv = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
+    try { cv = upUser_(core, req); }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
     if (String(cv.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     return { ok: true, saved: ctuSave_(req.day || {}, env.now(), cv.name) };
@@ -392,14 +397,14 @@ var handle_ = function (req) {
   }
   if (req.action === 'npsUpload') {
     var nv;
-    try { nv = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
+    try { nv = upUser_(core, req); }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
     if (String(nv.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     return { ok: true, rows: npsSave_(req.rows || [], env.now(), nv.name) };
   }
   if (req.action === 'ecomUpload') {
     var ev;
-    try { ev = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
+    try { ev = upUser_(core, req); }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
     if (String(ev.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     var sn = req.snap || {};
@@ -409,7 +414,7 @@ var handle_ = function (req) {
   }
   if (req.action === 'eossUpload') {
     var v;
-    try { v = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
+    try { v = upUser_(core, req); }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
     if (String(v.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     var at = env.now(), agg = req.agg || {}, meta = req.meta || {}, have = {}, n = 0;
