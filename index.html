@@ -991,7 +991,7 @@ function renderLive(){
   $('tabs').innerHTML=[['ldash','LFL Growth'],['lstores','Store-wise'],['lseg','Segment & Division'],['lssr','Apps SSR'],['lmsr','Apps SSR - MTD'],['lgsr','GM SSR'],['lfsr','FMCG SSR']].map(function(t){return '<button class="tab'+(S.view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
   var sn=lsData();if(!sn){$('view').innerHTML='<div class="glass pad">No sale data yet.</div>';return;}
   if(sn.scoped&&!/^l[sgfm]sr$/.test(S.view)&&!sn.st[sn.scoped]&&!(S.view==='ltgt'&&sn.tga&&sn.tga[sn.scoped])){$('view').innerHTML=lBar(sn)+'<div class="glass pad">Live Sale shows your own store only, and no LFL sale data was found for your store ('+esc(sn.scoped)+').</div>';return;}
-  $('view').innerHTML=({ltgt:lTgt,ldash:lDash,lxdash:function(sn){return lxDash(sn);},lstores:lStores,lseg:lSeg,lssr:lSsr,lmsr:function(sn){return lSsr(sn,'a',1);},lgsr:function(sn){return lSsr(sn,'g');},lfsr:function(sn){return lSsr(sn,'f');}})[S.view](sn);
+  $('view').innerHTML=({ltgt:lTgt,ldash:function(sn){return lgDash(sn);},lxdash:function(sn){return lxDash(sn);},lstores:lStores,lseg:lSeg,lssr:lSsr,lmsr:function(sn){return lSsr(sn,'a',1);},lgsr:function(sn){return lSsr(sn,'g');},lfsr:function(sn){return lSsr(sn,'f');}})[S.view](sn);
 }
 function lBar(sn,extra){
   var vs=S.lvsel||'',demo=(typeof API_URL!=='undefined'&&!API_URL)?'<select aria-label="Demo view as" onchange="lViewAs(this.value)" style="font-size:12.5px">'+[['','Demo · view as: me'],['am','AM (all stores)'],['sm','SM HJ04 (all stores)'],['asm','ASM HJ04 (own store)'],['dm','DM HJ13 (own store)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===vs?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>':'';
@@ -3277,26 +3277,29 @@ function lxSeg(i){S.lxseg=S.lxseg===i?null:i;S.lxexp={};render();}
 function lxExp(i){S.lxexp=S.lxexp||{};S.lxexp[i]=!S.lxexp[i];render();}
 function lxCards(h){return h.replace(/<div class="kpi glass"><span>(APPS|GM|FMCG) SALE<\/span>/g,function(m,n){var i=({APPS:0,GM:1,FMCG:2})[n],on=S.lxseg===i;
   return '<div class="kpi glass lxk'+(on?' on':'')+'" role="button" tabindex="0" onclick="lxSeg('+i+')" title="Tap for division-wise performance"><span>'+n+' SALE <em class="lxar">'+(on?'▾':'▸')+'</em></span>';});}
-function lxDivPanel(sn,s2,D,day,pre,ld){
+function lxDivPanel(sn,s2,D,day,pre,ld,plain){
   var sg=S.lxseg;if(sg==null||!sn.divs)return '';
   var NM=sn.divs,SO=sn.segOf,codes=Object.keys(sn.st),ex=S.lxexp||{},up=function(x){return String(x).toUpperCase().replace(/\s+/g,' ').trim();};
-  var map=D.divs?D.divs.map(function(n){var u=up(n);for(var i=0;i<NM.length;i++)if(up(NM[i])===u)return i;return -1;}):[];
-  var ec={};if(D.dv)for(var i=0;i<D.N;i++){if(D.d[i]!==day)continue;var j=map[D.dv[i]];if(j==null||j<0)continue;var c=D.stores[D.s[i]][0],a=ec[c]||(ec[c]={});a[j]=(a[j]||0)+D.v[i];}
+  var map=D&&D.divs?D.divs.map(function(n){var u=up(n);for(var i=0;i<NM.length;i++)if(up(NM[i])===u)return i;return -1;}):[];
+  var ec={};if(D&&D.dv)for(var i=0;i<D.N;i++){if(D.d[i]!==day)continue;var j=map[D.dv[i]];if(j==null||j<0)continue;var c=D.stores[D.s[i]][0],a=ec[c]||(ec[c]={});a[j]=(a[j]||0)+D.v[i];}
   var cell=function(s,i){var v=(sn.st[s].dv||[])[i]||[0,0],e=pre?0:Math.round(((ec[s]||{})[i]||0)/100),d=Math.min(e,Math.max(v[1],0));return {ty:v[0],ly:v[1]-d,lyo:v[1],d:d};};
   var reg=function(i){var r=(sn.region||[])[i]||[0,0],d=0;codes.forEach(function(s){d+=cell(s,i).d;});d=Math.min(d,Math.max(r[1],0));return {ty:r[0],ly:r[1]-d,lyo:r[1],d:d};};
   var gk=function(x){var g=lGr(x.ty,x.ly);return g==null?(x.ty?1e9:1e8):g;};
-  var row=function(cls,lab,x,click){return '<tr class="'+cls+'"'+(click?' onclick="'+click+'"':'')+'><td>'+lab+'</td><td>'+rs(x.ty)+'</td><td>'+rs(x.ly)+'</td><td>'+(x.d?rs(x.d):'<span class="sub">0</span>')+'</td><td>'+lDifT(x.ty-x.ly,rs)+'</td><td>'+(x.ly?lChip(lGr(x.ty,x.ly)):(x.ty?'<span class="chip" style="background:#57CA08;color:#fff">New</span>':'–'))+'</td></tr>';};
+  var row=function(cls,lab,x,click){return '<tr class="'+cls+'"'+(click?' onclick="'+click+'"':'')+'><td>'+lab+'</td><td>'+rs(x.ty)+'</td><td>'+rs(x.ly)+'</td>'+(plain?'':'<td>'+(x.d?rs(x.d):'<span class="sub">0</span>')+'</td>')+'<td>'+lDifT(x.ty-x.ly,rs)+'</td><td>'+(x.ly?lChip(lGr(x.ty,x.ly)):(x.ty?'<span class="chip" style="background:#57CA08;color:#fff">New</span>':'–'))+'</td></tr>';};
   var ix=NM.map(function(_,i){return i;}).filter(function(i){return SO[i]===sg;}),R={};ix.forEach(function(i){R[i]=reg(i);});
   ix.sort(function(a,b){return gk(R[a])-gk(R[b]);});
   var t=lAgg(s2),T={ty:t.ty[sg],ly:t.ly[sg],d:(t.lyo?t.lyo[sg]:t.ly[sg])-t.ly[sg]};
   var body=row('lsegr',LSEG[sg].toUpperCase()+' TOTAL',T)+ix.map(function(i){var open=!!ex[i],r=row('ldivr'+(open?' open':''),'<span class="ltg">'+(open?'▾':'▸')+'</span>'+esc(NM[i]),R[i],'lxExp('+i+')');
     if(open){var ss=codes.map(function(s){return {s:s,x:cell(s,i)};}).filter(function(o){return o.x.ty||o.x.lyo;}).sort(function(a,b){return gk(a.x)-gk(b.x);});
-      r+=ss.map(function(o){return row('lstr','<b>'+o.s+'</b> '+esc(sn.names[o.s]||''),o.x);}).join('')||'<tr class="lstr"><td colspan="6" class="sub">No sale in this division either year.</td></tr>';}
+      r+=ss.map(function(o){return row('lstr','<b>'+o.s+'</b> '+esc(sn.names[o.s]||''),o.x);}).join('')||'<tr class="lstr"><td colspan="'+(plain?5:6)+'" class="sub">No sale in this division either year.</td></tr>';}
     return r;}).join('');
-  return '<div class="glass pad" style="margin-top:14px"><div class="ldhead"><h2 style="margin:0">'+LSEG[sg].toUpperCase()+' · DIVISION WISE <em>PERFORMANCE</em> <span style="font-size:70%">(W/O E-Com)</span></h2><span class="ldctl nosnap"><button class="btn ghost sm" onclick="lxSeg('+sg+')">✕ Close</button></span></div>'+
-   '<div class="tw"><table class="etab ldt"><thead><tr><th>Division</th><th>TY sale</th><th>LY sale (W/O E-Com)</th><th>LY E-Com taken out</th><th>Difference</th><th>Growth</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
-   '<div class="sub" style="margin-top:8px">Divisions worst to best by growth. Tap a division to see its stores (worst to best). LY = sales portal LY minus the E-Com sale of LY same day ('+fDay(ld)+') in that division'+(pre?'; before 12 PM nothing is taken out':'')+'. Division sale comes from the portal rounded to the nearest ₹1,000, so division rows may not add up exactly to the '+LSEG[sg]+' total.</div></div>';
+  return '<div class="glass pad" style="margin-top:14px"><div class="ldhead"><h2 style="margin:0">'+LSEG[sg].toUpperCase()+' · DIVISION WISE <em>PERFORMANCE</em>'+(plain?'':' <span style="font-size:70%">(W/O E-Com)</span>')+'</h2><span class="ldctl nosnap"><button class="btn ghost sm" onclick="lxSeg('+sg+')">✕ Close</button></span></div>'+
+   '<div class="tw"><table class="etab ldt"><thead><tr><th>Division</th><th>TY sale</th>'+(plain?'<th>LY sale</th>':'<th>LY sale (W/O E-Com)</th><th>LY E-Com taken out</th>')+'<th>Difference</th><th>Growth</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+   '<div class="sub" style="margin-top:8px">Divisions worst to best by growth. Tap a division to see its stores (worst to best). '+(plain?'TY and LY as on the sales portal':'LY = sales portal LY minus the E-Com sale of LY same day ('+fDay(ld)+') in that division'+(pre?'; before 12 PM nothing is taken out':''))+'. Division sale comes from the portal rounded to the nearest ₹1,000, so division rows may not add up exactly to the '+LSEG[sg]+' total.</div></div>';
 }
+// 19 Dec: same Apps/GM/FMCG → division → store drill-down on LFL Growth (no E-Com taken out)
+function lgDash(sn){var h=lxCards(lDash(sn)),dp=lxDivPanel(sn,sn,null,0,true,sn.date,1),sp='<div class="glass pad" style="margin-top:14px"><h2 style="margin:0 0 10px">STORE <em>PERFORMANCE</em>';
+  if(dp&&h.indexOf(sp)>=0)h=h.replace(sp,dp+sp);return h;}
 function lxDash(sn){
   if(!lxOk())return lBar(sn)+'<div class="glass pad">This view is for the AM only.</div>';
   var ld=lxLyDate(sn.date),D=DEC.dec;
