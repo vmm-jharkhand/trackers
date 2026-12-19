@@ -280,7 +280,7 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
 var API_URL = 'https://script.google.com/macros/s/AKfycbwSPywNdYSR_1iM2Y0tnzWtnN9qD2upx8nHpg1pif3qvTwBxiY3qkeIF8QOf9zQamGU/exec';               // Google Apps Script URL (empty = sample mode in this browser)
 var DAILY_TARGET_PCT = 5;
 var STOCK_VERSION = '19dec';
-var DEC_VERSION = '19dec-1';
+var DEC_VERSION = '19dec-2';
 var NPS_VERSION = '6dec-1';
 var CTU_VERSION = '10dec-2';
 var TPA_VERSION = '10dec-1';
@@ -1182,7 +1182,7 @@ var DECSET={dapps:{file:'dec25.enc',tab:'Apps Sale-Dec\'25',ttl:'APPS SALE',seg:
  dfm:{file:'dec25fm.enc',tab:'FMCG Sale-Dec\'25',ttl:'FMCG SALE',seg:'FMCG',pre:[['dv,mc,art,mrp','Division › MC › Article › MRP'],['st,dv,mc,art,mrp','Store › Division › MC › Article › MRP']]},
  dfb:{file:'dec25fb.enc',tab:'FMCG Bulk (Retail & SAP)',ttl:'FMCG BULK',bulk:1,subs:[['date','Date-wise'],['sum','Store-wise'],['piv','Store › Division › MC']],pre:[['st,dv,mc','Store › Division › MC']]},
  dhr:{file:'dec25hr.enc',tab:'Dec\'25 Hourly Sale',ttl:'HOURLY SALE',hourly:1,subs:[['hs','Store-wise Hourly'],['hd','Store Day-wise']],pre:[]},
- dec:{file:'dec25ec.enc',tab:'E-Com Sale-Dec\'25',ttl:'E-COM SALE',ecom:1,subs:[],pre:[]}};
+ dec:{file:'dec25ec.enc',wrap:'dec25ec.key',tab:'E-Com Sale-Dec\'25',ttl:'E-COM SALE',ecom:1,subs:[],pre:[]}};
 Object.keys(DECSET).forEach(function(k){var C=DECSET[k];if(!C.subs){C.subs=C.pre.map(function(x,i){return ['p'+i,x[1]];});C.subs.push(['mat','Date × Store']);}});
 var DEC={},DECERR={},DECLOAD={},DP={day:'',bday:'',st:'',lv:{},open:{},sub:{}};
 var DEC_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1492,8 +1492,11 @@ function loadDec(v){
   var key=S.data&&S.data.key;
   if(!key){DECERR[v]='Dec\'25 data opens only on the live portal after sign-in.';return;}
   DECLOAD[v]=encFetch(DECSET[v].file+'?v='+DEC_VERSION).then(function(r){if(!r.ok)throw new Error('file missing');return r.arrayBuffer();}).then(function(buf){
-    var b=new Uint8Array(buf);
-    return crypto.subtle.importKey('raw',b64bytes(key),'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});
+    var b=new Uint8Array(buf),pk=crypto.subtle.importKey('raw',b64bytes(key),'AES-GCM',false,['decrypt']);
+    // wrap: the file is locked with its own key, which is stored in a small file locked with the portal key
+    var kp=DECSET[v].wrap?Promise.all([pk,encFetch(DECSET[v].wrap+'?v='+DEC_VERSION).then(function(r){if(!r.ok)throw new Error('key file missing');return r.arrayBuffer();})]).then(function(x){var w=new Uint8Array(x[1]);
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:w.slice(0,12)},x[0],w.slice(12));}).then(function(raw){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);}):pk;
+    return kp.then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});
   }).then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){DEC[v]=decPrep(JSON.parse(t));
   }).catch(function(e){DECERR[v]='Could not open Dec\'25 data: '+(e.message||e);}).then(function(){DECLOAD[v]=null;if(S.view===v)render();});
 }
