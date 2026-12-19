@@ -61,8 +61,8 @@ function bb_(q, u) {
     try {
       var R2 = bbRows_(), hit = R2.rows.filter(function (r) { return r.key === key; })[0];
       if (!hit) throw new Error('Not sent yet.');
-      var o = hit.rec; o.st = q.st === 'redo' ? 'redo' : 'ok';
-      R2.sh.getRange(hit.row, 9, 1, 2).setValues([[o.st === 'redo' ? 'Redo asked' : 'Approved', o.st === 'ok' ? 'Y' : 'N']]);
+      var o = hit.rec; o.st = q.st === 'redo' ? 'redo' : 'ok'; o.amRem = String(q.amRem || '').slice(0, 500).trim(); o.amBy = u.name; o.amAt = now_();
+      R2.sh.getRange(hit.row, 9, 1, 2).setValues([[o.st === 'redo' ? 'Disapproved' + (o.amRem ? ': ' + o.amRem : '') : 'Approved' + (o.amRem ? ': ' + o.amRem : ''), o.st === 'ok' ? 'Y' : 'N']]);
       R2.sh.getRange(hit.row, 15).setValue(JSON.stringify(o));
     } finally { lock2.releaseLock(); }
     log_(u, 'bb-' + o.st, key);
