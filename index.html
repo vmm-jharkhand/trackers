@@ -1696,7 +1696,7 @@ function render0(){
   if(/^ctu/.test(S.view)){renderCtu();return;}
   if(/^tpa/.test(S.view)){renderTpa();return;}
   if(S.view==='contacts'){renderContacts();return;}
-  var home=S.view==='home',up=S.view==='upload';$('homeBtn').classList.toggle('hidden',home);$('upBtn').classList.toggle('hidden',!home);
+  var home=S.view==='home',up=S.view==='upload';$('homeBtn').classList.toggle('hidden',home);$('upBtn').classList.add('hidden');   /* Upload button only inside Daily KPI's Trackers (19 Dec) */
   $('trkName').textContent=home?greetTxt():up?'Upload Files':TRK[MODE].name;$('tabs').classList.toggle('hidden',home||up);
   if(home){$('view').innerHTML=vHome();return;}
   if(up){$('view').innerHTML=vUpload();return;}
@@ -2372,7 +2372,7 @@ var KPI_TILE='<button class="tile glass" onclick="openKpi()"><div class="ic" sty
   var trk=g?[].filter.call(g.querySelectorAll('.tile'),kpiIsTrk):[];
   return '<div class="tiles" style="margin-top:4px">'+trk.map(function(b){return b.outerHTML;}).join('')+'</div>';};
  var b0=render0;render0=function(){if(S.view==='kpi'){ZC={};
-   $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Daily KPI\'s Trackers';$('tabs').classList.add('hidden');
+   $('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('trkName').textContent='Daily KPI\'s Trackers';$('tabs').classList.add('hidden');
    $('view').innerHTML=kpiOk()?vKpi():'<div class="glass pad">Coming soon.</div>';return;}
   return b0.apply(this,arguments);};
  var br=render;render=function(){var r=br.apply(this,arguments);document.documentElement.classList.toggle('homev',S.view==='home'||S.view==='kpi');return r;};
