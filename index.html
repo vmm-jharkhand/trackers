@@ -236,7 +236,7 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
 <!-- APP -->
 <div id="appView" class="wrap hidden">
   <div class="top glass">
-    <div class="navcol"><button class="btn ghost sm hidden" id="homeBtn" onclick="goHome()">⌂ Home</button></div><div class="tl"><div class="t"><span id="trkName"></span></div>
+    <div class="navcol"><button class="btn ghost sm hidden" id="homeBtn" onclick="goHome()">⌂ Home</button><button class="btn ghost sm hidden" id="kpiBack" onclick="openKpi()" title="Back to Daily KPI's Trackers">‹ Daily KPI's</button></div><div class="tl"><div class="t"><span id="trkName"></span></div>
     <div class="who"><b id="whoName"></b><span id="whoRole" hidden></span></div></div>
     <div class="acts"><div class="arow">
       <button class="btn ghost sm" onclick="openPin()">Change PIN</button>
@@ -2156,6 +2156,10 @@ function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=ro
   $('lPin').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
   var t=ls('eoss_tok2');if(t){S.token=t;showApp();}
 })();
+</script>
+<script>
+// 19 Dec: "‹ Daily KPI's" back button inside every tracker of Daily KPI's Trackers (Apps EOSS, Zero Sale – FMCG/Apps/GM, Tata Tea Gold)
+(function(){var br=render;render=function(){var r=br.apply(this,arguments);var b=$('kpiBack');if(b){var inT=S.view==='ttg'||(['stores','divs','stock','store','dash','hourly'].indexOf(S.view)>=0&&['eoss','zs','az','gz'].indexOf(MODE)>=0);b.classList.toggle('hidden',!inT);}return r;};})();
 </script>
 </body>
 </html>
