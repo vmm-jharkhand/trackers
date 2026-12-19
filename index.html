@@ -823,7 +823,7 @@ function legendOld(){if(Z())return '<div class="legend"><span><s style="backgrou
 
 /* ---------- views ---------- */
 function goHome(){S.view='home';render();window.scrollTo(0,0);}
-function openTracker(m){useMode(m);var ds=dates();S.date=ds[ds.length-1]||ST.asOn;S.divStore=null;S.view='dash';render();window.scrollTo(0,0);}
+function openTracker(m){useMode(m);var ds=dates();S.date=ds[ds.length-1]||ST.asOn;S.divStore=null;S.view='stores';render();window.scrollTo(0,0);}
 function summary(m){var keep=MODE;useMode(m);var ds=dates(),d=ds[ds.length-1]||ST.asOn,t=totals(rows(d));useMode(keep);return {d:d,t:t};}
 
 function topBottom(rs){
@@ -1708,9 +1708,9 @@ function render0(){
   $('trkName').textContent=home?greetTxt():up?'Upload Files':TRK[MODE].name;$('tabs').classList.toggle('hidden',home||up);
   if(home){$('view').innerHTML=vHome();return;}
   if(up){$('view').innerHTML=vUpload();return;}
-  var tabs=[['dash','Dashboard'],['stores','Store-wise'],['divs','Division-wise']];if(SPLIT())tabs.push(['stock','Stock (PW · W)']);else if(S.view==='stock')S.view='dash';
+  var tabs=[['stores','Store-wise'],['divs','Division-wise']];if(SPLIT())tabs.push(['stock','Stock (PW · W)']);else if(S.view==='stock')S.view='stores';   // Dashboard tab removed (19 Dec): trackers open on Store-wise
   $('tabs').innerHTML=tabs.map(function(t){return '<button class="tab'+(S.view===t[0]||(S.view==='store'&&t[0]==='stores')?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
-  if(S.view==='hourly')S.view='dash';
+  if(S.view==='hourly'||S.view==='dash')S.view='stores';
   $('view').innerHTML=({home:vHome,dash:vDash,stores:vStores,divs:vDivs,upload:vUpload,store:vStore,stock:vStock})[S.view]();
 }
 function dateBar(extra){
