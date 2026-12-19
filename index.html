@@ -531,6 +531,7 @@ function useMode(m){MODE=m;var b=BUILT[m];DAILY_TARGET_PCT=TRK[m].pct;ZC={};if(!
 var ZC={};
 if(typeof EOSS_STOCK!=='undefined')initStock(EOSS_STOCK,'eoss');
 if(typeof ZS_STOCK!=='undefined')initStock(ZS_STOCK,'zs');
+var TTG_ART='1310001965';   // Tata Tea Gold 500g: its sale rides with the zero-sale sale record (ZS_Sales), no back-end change
 var ZX=['gz','az'];   // extra zero-sale lists (GM, Apps) – same working as FMCG
 var Z=function(){return MODE==='zs'||ZX.indexOf(MODE)>=0;};
 function zPre(){return MODE==='gz'?'GM':MODE==='az'?'Apps':'FMCG';}
@@ -1672,8 +1673,7 @@ function vHome0(){
    (BUILT.az?'<button class="tile glass" onclick="openTracker(\'az\')"><div class="ic" style="background:#7B3FA0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZIC+'</svg></div><h3>Apps Zero Sale Tracker</h3><p>Clear the Dec zero-sale Apps article list, store by store. A sold article drops off the list automatically. Daily target: 5% of articles still at zero.</p></button>':
    soon('Apps Zero Sale Tracker','#7B3FA0',ZIC,'Clear the zero-sale Apps article list, store by store. A sold article drops off the list automatically.'))+
    (BUILT.gz?'<button class="tile glass" onclick="openTracker(\'gz\')"><div class="ic" style="background:#2E7D32"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZIC+'</svg></div><h3>GM Zero Sale Tracker</h3><p>Clear the Dec zero-sale GM article list, store by store. A sold article drops off the list automatically. Daily target: 5% of articles still at zero.</p></button>':
-   soon('GM Zero Sale Tracker','#2E7D32',ZIC,'Clear the zero-sale GM article list, store by store. A sold article drops off the list automatically.'))+
-   soon('Tata Tea Gold 500g Tracker','#B8860B','<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5c-.8 1 .8 2 0 3.5M12 2.5c-.8 1 .8 2 0 3.5"/>','Store-wise Tata Tea Gold 500g tracker.')+'</div>';
+   soon('GM Zero Sale Tracker','#2E7D32',ZIC,'Clear the zero-sale GM article list, store by store. A sold article drops off the list automatically.'))+'</div>';
 }
 var TITLES={dash:'Region Dashboard',stores:'Store-wise',hourly:'Hourly Tracker',divs:'Division-wise',upload:'Upload Sale Excel',store:'Store Detail'};
 function go(v,arg){S.view=v;if(v==='store')S.store=arg;render();window.scrollTo(0,0);}
@@ -1909,7 +1909,7 @@ function snapDownload(){var a=document.createElement('a');a.href=SNAP.url;a.down
 
 /* ---------- upload (AM / upload team) ---------- */
 var PENDING=null;
-var UPK=[['sale','Sale file','Zero Sale – Apps, GM and FMCG (and Apps Winter EOSS)','0ANALYSIS sale report (.xls)'],['oms','OMS file','ECOM OMS Tracker','Store_wise ECOM file'],['ctu','CTU file','CTU Tracker','CTU screenshot (.jpg / .png) or CTU score Excel (.xlsx)'],['tpa','3PA file','3PA Tracker','3PA Live Excel (.xlsx)'],['nps','NPS file','NPS Tracker','NPS query-results Excel'],['cts','Contacts file','MGT Contacts','Contact list Excel (Site, Name, Designation, Mobile)']],UPD={};
+var UPK=[['sale','Sale file','Zero Sale – Apps, GM and FMCG, Apps Winter EOSS and Tata Tea Gold 500g','0ANALYSIS sale report (.xls)'],['oms','OMS file','ECOM OMS Tracker','Store_wise ECOM file'],['ctu','CTU file','CTU Tracker','CTU screenshot (.jpg / .png) or CTU score Excel (.xlsx)'],['tpa','3PA file','3PA Tracker','3PA Live Excel (.xlsx)'],['nps','NPS file','NPS Tracker','NPS query-results Excel'],['cts','Contacts file','MGT Contacts','Contact list Excel (Site, Name, Designation, Mobile)']],UPD={};
 var UPLAST={};
 function upMins(at){var m=String(at||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);if(!m)return 1e9;return (Date.now()-(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])-19800000))/60000;}
 function upLastAt(k){var a=UPLAST[k]||'';if(k==='sale'){var u=(S.data&&S.data.uploads)||[];if(u.length&&u[u.length-1].at>a)a=u[u.length-1].at;}
@@ -2074,16 +2074,16 @@ function toISO(s){var m=String(s).match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/
 function parseGrid(grid,file){
   if(isEcomGrid(grid))return parseEcom(grid,file);
   if(isNpsGrid(grid))return parseNps(grid,file);
-  var agg={},vals={},names={},lines=0,matched=0,qty=0,stores={},unknown={},EI=BUILT.eoss.IDX,ZI=BUILT.zs.IDX,XI=ZX.filter(function(m){return BUILT[m];}).map(function(m){return BUILT[m].IDX;}),inX=function(st,art){return XI.some(function(I){return I[st]&&(art==null||I[st][art]);});},zAgg={},zVals={},zSet={},gSet={},aSet={};
+  var agg={},vals={},names={},lines=0,matched=0,qty=0,stores={},unknown={},EI=BUILT.eoss.IDX,ZI=BUILT.zs.IDX,XI=ZX.filter(function(m){return BUILT[m];}).map(function(m){return BUILT[m].IDX;}),inX=function(st,art){return XI.some(function(I){return I[st]&&(art==null||I[st][art]);});},zAgg={},zVals={},zSet={},gSet={},aSet={},ttgQ=0;
   grid.forEach(function(c){
     var d=toISO(c[0]);if(!d)return;
     var st=String(c[1]||'').toUpperCase(),ai=-1;for(var i=2;i<c.length;i++){if(/^\d{9,18}$/.test(c[i])){ai=i;break;}}
     if(ai<0)return;lines++;
     var art=c[ai],q=parseFloat(String(c[ai+2]||'0').replace(/,/g,''))||0,v=parseFloat(String(c[ai+3]||'0').replace(/,/g,''))||0;
-    if(!EI[st]&&!ZI[st]&&!inX(st)){unknown[st]=1;return;}
+    if(!EI[st]&&!ZI[st]&&!inX(st)&&art!==TTG_ART){unknown[st]=1;return;}
     stores[st]=1;
     var isG=!!(BUILT.gz&&BUILT.gz.IDX[st]&&BUILT.gz.IDX[st][art]),isA=!!(BUILT.az&&BUILT.az.IDX[st]&&BUILT.az.IDX[st][art]);if(isG&&q>0)gSet[st+'|'+art]=1;if(isA&&q>0)aSet[st+'|'+art]=1;
-    if((ZI[st]&&ZI[st][art])||isG||isA){zAgg[d]=zAgg[d]||{};zAgg[d][st]=zAgg[d][st]||{};zAgg[d][st][art]=(zAgg[d][st][art]||0)+q;zVals[d]=zVals[d]||{};zVals[d][st]=zVals[d][st]||{};zVals[d][st][art]=(zVals[d][st][art]||0)+v;if(q>0)zSet[st+'|'+art]=1;}
+    if(art===TTG_ART)ttgQ+=q;if((ZI[st]&&ZI[st][art])||isG||isA||art===TTG_ART){zAgg[d]=zAgg[d]||{};zAgg[d][st]=zAgg[d][st]||{};zAgg[d][st][art]=(zAgg[d][st][art]||0)+q;zVals[d]=zVals[d]||{};zVals[d][st]=zVals[d][st]||{};zVals[d][st][art]=(zVals[d][st][art]||0)+v;if(q>0&&art!==TTG_ART)zSet[st+'|'+art]=1;}
     if(!EI[st]||!EI[st][art])return;
     matched++;qty+=q;names[art]=c[ai+1]||'';
     agg[d]=agg[d]||{};agg[d][st]=agg[d][st]||{};agg[d][st][art]=(agg[d][st][art]||0)+q;vals[d]=vals[d]||{};vals[d][st]=(vals[d][st]||0)+v;
@@ -2094,7 +2094,7 @@ function parseGrid(grid,file){
   var gzArts=Object.keys(gSet).length,azArts=Object.keys(aSet).length,zsArts=Object.keys(zSet).filter(function(k){return !gSet[k]&&!aSet[k];}).length;
   if(!lines){$('upPrev').innerHTML='<div class="err">No sale lines found. Is this the 0ANALYSIS sale report?</div>';return;}
   PENDING={agg:agg,zsAgg:zAgg,zsVals:zVals,meta:{vals:vals,file:file,names:names,lines:lines,matched:matched,qty:qty,zsArts:zsArts,stores:Object.keys(stores).length}};
-  $('upPrev').innerHTML='<div class="kpis"><div class="kpi glass"><span>BILL DATE(S)</span><b style="font-size:18px">'+ds.map(fD).join(', ')+'</b></div><div class="kpi glass"><span>STORES IN FILE</span><b>'+Object.keys(stores).length+'</b></div><div class="kpi glass"><span>SALE LINES READ</span><b>'+n0(lines)+'</b></div><div class="kpi glass pk"><span>EOSS LINES / QTY</span><b>'+matched+' / '+n0(qty)+'</b></div><div class="kpi glass pk"><span>FMCG ZERO-SALE ARTICLES SOLD</span><b>'+zsArts+'</b></div>'+(BUILT.gz?'<div class="kpi glass pk"><span>GM ZERO-SALE ARTICLES SOLD</span><b>'+gzArts+'</b></div>':'')+(BUILT.az?'<div class="kpi glass pk"><span>APPS ZERO-SALE ARTICLES SOLD</span><b>'+azArts+'</b></div>':'')+'</div>'+
+  $('upPrev').innerHTML='<div class="kpis"><div class="kpi glass"><span>BILL DATE(S)</span><b style="font-size:18px">'+ds.map(fD).join(', ')+'</b></div><div class="kpi glass"><span>STORES IN FILE</span><b>'+Object.keys(stores).length+'</b></div><div class="kpi glass"><span>SALE LINES READ</span><b>'+n0(lines)+'</b></div><div class="kpi glass pk"><span>EOSS LINES / QTY</span><b>'+matched+' / '+n0(qty)+'</b></div><div class="kpi glass pk"><span>FMCG ZERO-SALE ARTICLES SOLD</span><b>'+zsArts+'</b></div><div class="kpi glass pk"><span>TATA TEA GOLD 500G QTY</span><b>'+n0(ttgQ)+'</b></div>'+(BUILT.gz?'<div class="kpi glass pk"><span>GM ZERO-SALE ARTICLES SOLD</span><b>'+gzArts+'</b></div>':'')+(BUILT.az?'<div class="kpi glass pk"><span>APPS ZERO-SALE ARTICLES SOLD</span><b>'+azArts+'</b></div>':'')+'</div>'+
    (Object.keys(unknown).length?'<div class="sub">Ignored stores not in either list: '+Object.keys(unknown).join(', ')+'</div>':'')+
    (ds.some(function(d){return d<BUILT.eoss.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the EOSS stock date ('+fD(BUILT.eoss.ST.asOn)+').</div>':'')+(ds.some(function(d){return d<BUILT.zs.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the FMCG zero-sale list date ('+fD(BUILT.zs.ST.asOn)+').</div>':'')+'<button class="btn" onclick="confirmUpload()">Update portal for everyone</button> <button class="btn ghost" onclick="PENDING=null;render()">Cancel</button>';
 }
@@ -3659,4 +3659,71 @@ function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
   var cu=t.querySelector('.tile[onclick^="openCu"]');if(cu&&cu.parentNode)cu.parentNode.insertBefore(cu,cu.parentNode.firstChild);   // Communication Update first (19 Dec)
   if(S.sv&&liveOk()){var g=t.querySelector('.tiles');if(g)g.classList.add('sv-tiles');t.insertAdjacentHTML('afterbegin','<div class="sv-band"><b>Store View</b><span>This is the Home screen a store login (SM, ASM, DM) sees. Look only: tiles do not open here.</span><button class="btn sm" style="margin-left:auto" onclick="closeSv()">✕ Exit Store View</button></div>');}
   return t.innerHTML;};})();
+</script>
+<script>
+// ===== TATA TEA GOLD 500G TRACKER (19 Dec, live for everyone) =====
+// Stock & daily target come from Ajay's "Tata Tea Gold" Excel (Plant, Plant Name, Stock_Q, MTD Sale, YD TGT, YD Sale), uploaded on the
+// Upload page and kept in ECOM_Uploads with tag __TTG__ (no back-end change). Day sale comes from the 0ANALYSIS sale file (article 1310001965).
+// Opening stock of a day = Stock_Q minus all sale uploaded from the stock date up to the day before.
+var TTG_TAG='__TTG__',TTP={d:''},TTG_IC='<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5c-.8 1 .8 2 0 3.5M12 2.5c-.8 1 .8 2 0 3.5"/>';
+(function(){var b=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.ttgUp=e.filter(function(x){return x.zname===TTG_TAG;});d.ecom=e.filter(function(x){return x.zname!==TTG_TAG;});return b(d);};})();
+function prevDay(d){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);}
+function ttgBase(){var U=((S.data&&S.data.ttgUp)||[]).filter(function(x){return x.st&&x.st.ttg;}).sort(function(a,b){return String(a.at).localeCompare(String(b.at));});
+  if(!U.length)return null;var u=U[U.length-1],b=u.st.ttg;return {asOn:b.asOn,rows:b.rows,at:u.at,by:u.by,file:u.file};}
+function ttgSaleDay(d){var x=(S.data&&S.data.zs&&S.data.zs.sales&&S.data.zs.sales[d])||null;return x;}
+function ttgSold(d,s){var x=ttgSaleDay(d),y=x&&x[s];return y&&y.arts?(+y.arts[TTG_ART]||0):0;}
+function ttgDates(B){var t=todayStr(),k=[prevDay(B.asOn)];for(var d=B.asOn;d<=t;d=nextDay(d))k.push(d);
+  Object.keys((S.data&&S.data.zs&&S.data.zs.sales)||{}).forEach(function(d){if(d>t&&k.indexOf(d)<0)k.push(d);});return k.sort();}
+// one store row for day d
+function ttgRow(B,r,d){var code=r[0],stock=+r[2]||0,tgt=+r[3]||0,mtd0=+r[4]||0,yd=+r[5]||0,y0=prevDay(B.asOn),o={s:code,name:r[1],tgt:tgt};
+  if(d<B.asOn){o.open=stock+yd;o.sale=yd;o.bal=stock;o.mtd=mtd0;o.has=true;}
+  else{var sold=0,m=d.slice(0,7)===y0.slice(0,7)?mtd0:0;for(var x=B.asOn;x<d;x=nextDay(x)){var q=ttgSold(x,code);sold+=q;if(x.slice(0,7)===d.slice(0,7))m+=q;}
+    o.sale=ttgSold(d,code);o.open=Math.max(0,stock-sold);o.bal=Math.max(0,o.open-o.sale);o.mtd=m+o.sale;o.has=!!ttgSaleDay(d);}
+  o.ach=tgt?o.sale/tgt*100:0;return o;}
+function ttgCol(p){return p>=100?['#57CA08','#102a00']:p>=75?['#6AF50B','#102a00']:p>=50?['#FFD966','#3a2a00']:['#F4705E','#3b0a03'];}
+function ttgChip(p){var c=ttgCol(p);return '<span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+pc(p)+'</span>';}
+function openTtg(){var B=ttgBase();TTP.d=B?(function(){var ds=ttgDates(B),t=todayStr();return ds.indexOf(t)>=0?t:ds[ds.length-1];})():'';S.view='ttg';render();window.scrollTo(0,0);}
+function vTtg(){var B=ttgBase();
+  if(!B)return '<div class="glass pad"><b>Tata Tea Gold 500g stock is not uploaded yet.</b><div class="sub" style="margin-top:6px">'+(upOk()?'Upload the Tata Tea Gold Excel (Plant, Plant Name, Stock_Q, YD TGT) on the Upload page in the <b>Tata Tea Gold file</b> box. The tracker then fills in by itself from every sale file upload.':'It shows here once the stock file is uploaded.')+'</div></div>';
+  var ds=ttgDates(B);if(ds.indexOf(TTP.d)<0)TTP.d=ds.indexOf(todayStr())>=0?todayStr():ds[ds.length-1];var d=TTP.d;
+  var R=B.rows.map(function(r){return ttgRow(B,r,d);}),T={open:0,tgt:0,sale:0,bal:0,mtd:0};R.forEach(function(r){['open','tgt','sale','bal','mtd'].forEach(function(k){T[k]+=r[k];});});T.ach=T.tgt?T.sale/T.tgt*100:0;
+  var met=R.filter(function(r){return r.tgt&&r.sale>=r.tgt;}).length,has=R.some(function(r){return r.has;});
+  R.sort(function(a,b){return a.ach-b.ach||a.s.localeCompare(b.s);});
+  var sel='<select aria-label="Date" onchange="TTP.d=this.value;render()">'+ds.slice(-8).map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+(x<B.asOn?' – from stock file':ttgSaleDay(x)?'':' – no sale upload yet')+'</option>';}).join('')+'</select>';
+  var c=ttgCol(T.ach);
+  var k='<div class="kpis"><div class="kpi glass"><span>OPENING STOCK</span><b>'+n0(T.open)+'</b><span>Previous day\'s sale deducted</span></div><div class="kpi glass"><span>DAY TARGET</span><b>'+n0(T.tgt)+'</b><span>Fixed daily target per store</span></div><div class="kpi glass"><span>DAY SALE QTY</span><b>'+n0(T.sale)+'</b><span>'+(has?met+' of '+R.length+' stores met target':'No sale upload yet')+'</span></div><div class="kpi glass"><span>ACH %</span><b style="color:'+c[0]+'">'+pc(T.ach)+'</b><span>Sale ÷ target</span></div><div class="kpi glass pk"><span>BALANCE STOCK</span><b>'+n0(T.bal)+'</b><span>Opening stock for next day</span></div><div class="kpi glass"><span>MTD SALE QTY</span><b>'+n0(T.mtd)+'</b><span>'+MON[+d.slice(5,7)-1]+' to date</span></div></div>';
+  var body=R.map(function(r){return '<tr><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td><td>'+n0(r.open)+'</td><td>'+n0(r.tgt)+'</td><td><b>'+n0(r.sale)+'</b></td><td>'+ttgChip(r.ach)+'</td><td>'+n0(r.bal)+'</td><td>'+n0(r.mtd)+'</td></tr>';}).join('');
+  return '<div class="toolbar">'+sel+'<span class="sub" style="margin-left:auto">Stock file as on '+fD(B.asOn)+' (uploaded '+esc(fD(String(B.at).slice(0,10))+', '+fT(B.at))+(B.by?' by '+esc(B.by):'')+')</span><span class="snapbtns"><button class="btn ghost sm" onclick="ttgXl()">⬇ Excel</button></span></div>'+k+
+   '<div class="glass pad"><div class="snaphead"><b>TATA TEA GOLD 500G · STORE-WISE</b><span>'+fDay(d)+' · lowest Ach % first</span></div><div class="tw"><table><thead><tr><th>Site</th><th style="text-align:left">Store</th><th>Opening Stock</th><th>Day Target</th><th>Day Sale</th><th>Ach %</th><th>Balance Stock</th><th>MTD Sale</th></tr></thead><tbody>'+body+
+   '</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td><td><b>'+n0(T.open)+'</b></td><td><b>'+n0(T.tgt)+'</b></td><td><b>'+n0(T.sale)+'</b></td><td>'+ttgChip(T.ach)+'</td><td><b>'+n0(T.bal)+'</b></td><td><b>'+n0(T.mtd)+'</b></td></tr></tfoot></table></div>'+
+   '<div class="sub" style="margin-top:8px">Ach %: <span class="chip" style="background:#F4705E;color:#3b0a03">below 50%</span> <span class="chip" style="background:#FFD966;color:#3a2a00">50–75%</span> <span class="chip" style="background:#6AF50B;color:#102a00">75–100%</span> <span class="chip" style="background:#57CA08;color:#102a00">100% and above</span>. Day sale comes from the sale file uploads (article '+TTG_ART+').</div></div>';}
+function ttgXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');xlLoad().then(ttgXl).catch(function(e){toast(e.message||'Excel tools could not load');});return;}var B=ttgBase();if(!B)return;var d=TTP.d;
+  var L=[['Plant','Plant Name','Division','MC','MC Name','Brand','Material','Material Name','Opening Stock','Day TGT','Day Sale','ACH %','Balance Stock','MTD Sale']];
+  B.rows.map(function(r){return ttgRow(B,r,d);}).forEach(function(r){L.push([r.s,r.name,'FOOD','312020312','TEA(P)','TATA GOLD',TTG_ART,'TATA-TEA-GOLD-500G-24PK-BX',r.open,r.tgt,r.sale,r.tgt?Math.round(r.ach*10)/10/100:0,r.bal,r.mtd]);});
+  var ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[6,26,7,11,9,11,12,30,13,9,9,8,13,9].map(function(w){return {wch:w};});for(var i=2;i<=L.length;i++){var cc=ws['L'+i];if(cc)cc.z='0.0%';}
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tata Tea Gold');try{XLSX.writeFile(wb,'Tata_Tea_Gold_500g_'+d.slice(8,10)+'_'+MON[+d.slice(5,7)-1]+'.xlsx');}catch(e){toast('Download not available here');}}
+// tile inside Daily KPI's Trackers (everyone)
+(function(){var bk=window.vKpi;window.vKpi=function(){var h=bk(),B=S.data?ttgBase():null,txt='Store-wise Tata Tea Gold 500g sale against the daily target. Stock refreshes every day with the previous day\'s sale deducted.';
+  var tl='<button class="tile glass" onclick="openTtg()"><div class="ic" style="background:#B8860B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TTG_IC+'</svg></div><h3>Tata Tea Gold 500g Tracker</h3><p>'+txt+'</p></button>';
+  var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
+ var b0=render0;render0=function(){if(S.view==='ttg'&&S.data){ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('trkName').textContent='Tata Tea Gold 500g Tracker';$('tabs').classList.add('hidden');$('view').innerHTML=vTtg();return;}return b0.apply(this,arguments);};})();
+// Upload page: "Tata Tea Gold file" box (stock + daily target), AM only like every upload
+UPK.push(['ttg','Tata Tea Gold file','Tata Tea Gold 500g Tracker','Tata Tea Gold Excel (Plant, Stock_Q, YD TGT)']);
+function ttgRead(f){xlLoad().then(function(){return f.arrayBuffer();}).then(function(buf){if(typeof XLSX==='undefined')throw new Error('Excel reader not loaded – check internet.');var wb=XLSX.read(buf,{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+    var hi=-1,H=[];for(var i=0;i<Math.min(10,g.length);i++){var r=g[i].map(function(x){return String(x).trim().toLowerCase();});if(r.indexOf('plant')>=0&&r.some(function(x){return /stock/.test(x);})){hi=i;H=r;break;}}
+    var col=function(re){for(var j=0;j<H.length;j++)if(re.test(H[j]))return j;return -1;},cP=H.indexOf('plant'),cN=col(/plant name|store name/),cS=col(/stock/),cT=col(/tgt|target/),cM=col(/mtd/),cY=col(/^yd sale|yesterday sale/);
+    if(hi<0||cS<0||cT<0)throw new Error('The Tata Tea Gold file needs Plant, Stock_Q and YD TGT columns.');
+    var num=function(v){return parseFloat(String(v==null?'':v).replace(/,/g,''))||0;},R=[];
+    g.slice(hi+1).forEach(function(r){var st=String(r[cP]||'').toUpperCase().replace(/\s/g,'');if(!/^HJ\d+$/.test(st))return;R.push([st,cN>=0?String(r[cN]||'').trim():st,num(r[cS]),num(r[cT]),cM>=0?num(r[cM]):0,cY>=0?num(r[cY]):0]);});
+    if(!R.length)throw new Error('No store rows (HJxx) found in this file.');UPD.ttg={p:{asOn:todayStr(),rows:R},file:f.name};ttgPrev();upRender();})
+  .catch(function(e){UPD.ttg={err:(e&&e.message)||String(e),file:f.name};upRender();});}
+function ttgPrev(){var P=UPD.ttg.p,s=0,t=0;P.rows.forEach(function(r){s+=r[2];t+=r[3];});
+  UPD.ttg.prev='<div class="sub" style="margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label>Stock is opening stock of <input type="date" value="'+P.asOn+'" onchange="if(/^\\d{4}-\\d{2}-\\d{2}$/.test(this.value)){UPD.ttg.p.asOn=this.value;ttgPrev();upRender();}" style="width:auto"></label><span>'+P.rows.length+' stores · stock '+n0(s)+' · daily target '+n0(t)+'. Sale uploaded from this date on is deducted day by day. Uploading replaces the earlier stock file.</span></div>';}
+(function(){var bp=upPick;upPick=function(k,f){if(k==='ttg'&&f){UPD.ttg={busy:1,file:f.name};upRender();ttgRead(f);return;}return bp(k,f);};
+ var bl=upLastAt;upLastAt=function(k){if(k==='ttg'){var a=UPLAST.ttg||'';((S.data&&S.data.ttgUp)||[]).forEach(function(x){if(x.at>a)a=x.at;});return a;}return bl(k);};
+ var bs=upSend;upSend=function(only){if(!(UPD.ttg&&UPD.ttg.p&&(!only||only.indexOf('ttg')>=0)))return bs(only);
+  var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e||!p){toast('Enter your E-Code and PIN to upload');$('uPin').focus();return;}
+  var P=UPD.ttg.p,rest=UPK.map(function(c){return c[0];}).filter(function(k){return k!=='ttg'&&UPD[k]&&UPD[k].p&&(!only||only.indexOf(k)>=0);});toast('Uploading…');
+  api('ecomUpload',{emp:e,pin:p,snap:{date:'2099-12-30',time:'00:02',file:String(UPD.ttg.file||'Tata Tea Gold').slice(0,100),zname:TTG_TAG,st:{ttg:{asOn:P.asOn,rows:P.rows}}},at:nowStr()})
+   .then(function(){UPLAST.ttg=nowStr();delete UPD.ttg;if(rest.length)return bs(rest);toast('Updated: Tata Tea Gold');return refresh().then(function(){S.view='upload';render();});}).catch(function(err){upRender();handleErr(err);});};})();
 </script>
