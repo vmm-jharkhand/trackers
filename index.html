@@ -3594,5 +3594,7 @@ var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn)\(/;
 function nonAmBlocked(v){return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs'||v==='bb';}
 (function(){var b0=render0;render0=function(){if(S.user&&!liveOk()&&nonAmBlocked(S.view))S.view='home';return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(liveOk())return h;var t=document.createElement('div');t.innerHTML=h;
-  [].forEach.call(t.querySelectorAll('.tile'),function(b){if(!NONAM_TILES.test(b.getAttribute('onclick')||''))b.remove();});return t.innerHTML;};})();
+  [].forEach.call(t.querySelectorAll('.tile'),function(b){if(!NONAM_TILES.test(b.getAttribute('onclick')||''))b.remove();});
+  var cu=t.querySelector('.tile[onclick^="openCu"]');if(cu&&cu.parentNode)cu.parentNode.insertBefore(cu,cu.parentNode.firstChild);   // Communication Update first (19 Dec)
+  return t.innerHTML;};})();
 </script>
