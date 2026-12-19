@@ -706,9 +706,10 @@ function trimDays(d){try{
     d.ecom=d.ecom.filter(function(x){var g=x.zname&&/^__/.test(x.zname)?x.zname:'oms';return !x.date||String(x.date)>='2099'||String(x.date)>=cut[g];});}
   if(d.live&&d.live.days){var c=keepFrom(Object.keys(d.live.days).concat([d.live.date]));if(c)Object.keys(d.live.days).forEach(function(k){if(k<c)delete d.live.days[k];});}
 }catch(e){}return d;}
-// ===== ROLES: Upload only for SM and AM; HC sees Live Sale, NPS and CTU only (HC = role DM with dept HC, or role HC) =====
+// ===== ROLES: Upload and Live Sale only for AM (19 Dec); HC sees NPS and CTU only (HC = role DM with dept HC, or role HC) =====
 function isHC(){var u=S.user||{};return String(u.role||'').toUpperCase()==='HC'||String(u.dept||'').toUpperCase()==='HC';}
-function upOk(){var r=String((S.user||{}).role||'').toUpperCase();return r==='AM'||r==='SM';}
+function upOk(){var r=String((S.user||{}).role||'').toUpperCase();return r==='AM';}   // AM only (19 Dec)
+function liveOk(){return String((S.user||{}).role||'').toUpperCase()==='AM';}   // Live Sale: AM only (19 Dec)
 function hcView(v){return v==='home'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||/^nps/.test(v)||/^ctu/.test(v);}
 function roleClasses(){document.body.classList.toggle('noup',!upOk());document.body.classList.toggle('hc',isHC());}
 // ===== FAST OPEN (live for everyone) =====
@@ -930,7 +931,7 @@ function rs(x){return '₹'+n0(x);}
 function rsL(x){return '₹'+(x/1e5).toFixed(2)+' L';}
 function lRow(v){var ty=v.ty[0]+v.ty[1]+v.ty[2],ly=v.ly[0]+v.ly[1]+v.ly[2];return {ty:ty,ly:ly,g:lGr(ty,ly),sg:[0,1,2].map(function(i){return lGr(v.ty[i],v.ly[i]);}),nob:v.nob,ng:lGr(v.nob[0],v.nob[1]),abv:[v.nob[0]?ty/v.nob[0]:0,v.nob[1]?(v.lyo?v.lyo[0]+v.lyo[1]+v.lyo[2]:ly)/v.nob[1]:0]};}
 function lAgg(sn){var t={ty:[0,0,0],ly:[0,0,0],nob:[0,0]},o=0;Object.keys(sn.st).forEach(function(s){var v=sn.st[s];if(v.lyo){o=o||[0,0,0];for(var j=0;j<3;j++)o[j]+=v.lyo[j];}for(var i=0;i<3;i++){t.ty[i]+=v.ty[i];t.ly[i]+=v.ly[i];}t.nob[0]+=v.nob[0];t.nob[1]+=v.nob[1];});if(o)t.lyo=o;return t;}
-function openLive(){S.view='ltgt';S.ldate='';render();window.scrollTo(0,0);}
+function openLive(){if(!liveOk()){toast('Live Sale is for AM only.');return;}S.view='ltgt';S.ldate='';render();window.scrollTo(0,0);}
 function liveCard(){
   var sn=lsData(),r=sn?lRow(lAgg(sn)):null;
   return '<button class="tile glass" onclick="openLive()"><div class="ic" style="background:#5B3CC4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>Live Sale</h3><p>Store-wise and segment-wise sale vs last year, with NOB and ABV.</p>'+
@@ -3561,4 +3562,8 @@ function bbMark(a,s,st){var d=bbDate(),r=bbRec(d,a,s);if(!r)return;r.st=st;bbSav
  var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var t=bbToday(),n=BB_AREAS.reduce(function(s,a){return s+bbCnt(t,a.id);},0),tot=BB_AREAS.length*CTU_ST.length;
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+BB_AREAS.length+' areas · stores share photos, PPT/PDF + remarks. Today: '+n+'/'+tot+' shared.</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
+// ===== LIVE SALE: AM only (19 Dec) – tile hidden and Live Sale pages closed for SM, ASM, DM and HC =====
+(function(){var b0=render0;render0=function(){if(S.data&&!liveOk()&&/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view))S.view='home';return b0.apply(this,arguments);};
+ var bh=vHome;vHome=function(){var h=bh();if(liveOk())return h;var t=document.createElement('div');t.innerHTML=h;
+  [].forEach.call(t.querySelectorAll('.tile[onclick^="openLive"]'),function(b){b.remove();});return t.innerHTML;};})();
 </script>

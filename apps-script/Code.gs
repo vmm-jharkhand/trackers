@@ -118,7 +118,8 @@ function liveSave_(db, sn, at) {
     }
   });
 }
-// Live Sale: AM and SM get all stores; ASM and DM get only their own store.
+// Live Sale data: AM and SM get all stores; ASM and DM get only their own store (Focus MCs uses it).
+// The Live Sale tab itself is shown to AM only (portal, 19 Dec).
 // Returns the latest day's snapshot, with the previous days (up to 7 dates in all) under .days
 function liveScope_(o, u) {
   var role = String(u.role || '').toUpperCase();
@@ -371,7 +372,7 @@ var handle_ = function (req) {
   if (req.action === 'liveSsr') {
     var su = core.handle({ action: 'me', token: req.token }).user;
     var so = ssrLoad_(String(req.date || ''));
-    // Apps SSR is open to every role (AM, SM, ASM, DM) for all LFL stores.
+    // Apps SSR data stays open to every role: the Focus MCs tile uses it. The Live Sale tab itself is AM only (portal, 19 Dec).
     return so;
   }
   if (req.action === 'ctuLoad') {
@@ -382,6 +383,7 @@ var handle_ = function (req) {
     var cv;
     try { cv = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
+    if (String(cv.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     return { ok: true, saved: ctuSave_(req.day || {}, env.now(), cv.name) };
   }
   if (req.action === 'npsLoad') {
@@ -392,12 +394,14 @@ var handle_ = function (req) {
     var nv;
     try { nv = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
+    if (String(nv.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     return { ok: true, rows: npsSave_(req.rows || [], env.now(), nv.name) };
   }
   if (req.action === 'ecomUpload') {
     var ev;
     try { ev = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
+    if (String(ev.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     var sn = req.snap || {};
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(sn.date)) || !/^\d{2}:\d{2}$/.test(String(sn.time))) throw new Error('ECOM report date/time missing');
     ecomSave_(db, sn, env.now(), ev.name);
@@ -407,6 +411,7 @@ var handle_ = function (req) {
     var v;
     try { v = core.handle({ action: 'login', emp: req.emp, pin: req.pin }).user; }
     catch (e) { throw new Error('Upload not allowed: ' + e.message); }
+    if (String(v.role || '').toUpperCase() !== 'AM') throw new Error('Upload not allowed: only AM can upload files.');
     var at = env.now(), agg = req.agg || {}, meta = req.meta || {}, have = {}, n = 0;
     db.all('EOSS_Sales').forEach(function (r) { have[r.key] = 1; });
     Object.keys(agg).forEach(function (d) {
