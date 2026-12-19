@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Update Live Sale – phone setup</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:18px;background:#f4f7fb;color:#1d2733;line-height:1.45}
+h1{font-size:20px;color:#0068A9;margin:0 0 12px}h2{font-size:16px;margin:18px 0 6px}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:14px}
+textarea{width:100%;box-sizing:border-box;height:90px;font:12px monospace;border:1px solid #c9d3de;border-radius:8px;padding:8px}
+button{width:100%;padding:14px;font-size:17px;font-weight:600;border:0;border-radius:10px;background:#0068A9;color:#fff;margin-top:8px}
+button.ok{background:#1e8e3e}ol{padding-left:20px;margin:6px 0}li{margin:5px 0}.err{color:#d93025;font-weight:600}
+</style></head><body>
+<h1>Update Live Sale from your phone</h1>
+<div class="card" id="cc">
+<b>Step 1. Copy the bookmark code</b>
+<textarea id="bm" readonly></textarea>
+<button id="cp">Copy code</button>
+</div>
+<div class="card">
+<h2>iPhone (Safari)</h2>
+<ol>
+<li>On this page, tap <b>Share</b> (square with up arrow) → <b>Add Bookmark</b>. Name it <b>Update Live Sale</b> → <b>Save</b>.</li>
+<li>Tap the <b>Bookmarks</b> icon (open book) → <b>Edit</b> (bottom) → tap <b>Update Live Sale</b>.</li>
+<li>Tap the <b>address</b> line, tap ⓧ to clear it, press and hold → <b>Paste</b>. It must start with <b>javascript:</b>. Tap <b>Done</b>.</li>
+</ol>
+<h2>Android (Chrome)</h2>
+<ol>
+<li>On this page tap ⋮ → ☆ to bookmark it, then ⋮ → Bookmarks → hold the new bookmark → Edit.</li>
+<li>Name: <b>Update Live Sale</b>. URL: clear it, paste the code. Save.</li>
+</ol>
+<h2>Every time</h2>
+<ol>
+<li>Open <b>sales.vishalmegamart.com:8027</b> and log in.</li>
+<li>iPhone: tap the Bookmarks icon → <b>Update Live Sale</b>. Android: type <b>Update Live Sale</b> in the address bar and tap the bookmark.</li>
+<li>Wait for the green ✅ box (1–2 minutes). Keep the page open.</li>
+</ol>
+</div>
+<script>
+var k=(location.hash.match(/k=([0-9a-f]{32})/)||[])[1],ta=document.getElementById('bm'),b=document.getElementById('cp');
+if(!k){document.getElementById('cc').innerHTML='<p class="err">This link is missing the key. Open the full link Claude sent you.</p>';}
+else{
+ta.value="javascript:(function(){window.__LSK='"+k+"';fetch('https://vmm-jharkhand.github.io/trackers/lsync.js?'+Date.now()).then(function(r){return r.text()}).then(function(t){(0,eval)(t)}).catch(function(e){alert('Could not load: '+e)})})();";
+b.onclick=function(){
+ function done(){b.textContent='Copied ✓';b.className='ok';}
+ function fb(){ta.focus();ta.setSelectionRange(0,ta.value.length);try{document.execCommand('copy');done();}catch(e){b.textContent='Press and hold the box above → Select All → Copy';}}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,fb);else fb();
+};}
+</script></body></html>
