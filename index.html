@@ -3553,6 +3553,12 @@ function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(
 .bb .bb-th .bb-ph{aspect-ratio:1/1;border-radius:6px;overflow:hidden}
 .bb .ok{color:#107c10;font-weight:700}.bb .rd{color:#8a5a00;font-weight:700}.bb .pe{color:#c50f1f;font-weight:700}
 .bb .bb-pend{padding:10px 14px;font-size:13px;color:#616161;background:#fafafa}
+.bb .bb-rv{margin-top:10px;border-top:1px dashed #e0e0e0;padding-top:8px}
+.bb .bb-rvs{font-size:12.5px;color:#424242;margin-bottom:6px}
+.bb .bb-rvr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bb .bb-rvr .bb-in{flex:1 1 220px;width:auto;padding:7px 10px}
+.bb .bb-btn.bb-ok{background:#107c10;border-color:#107c10;color:#fff}
+.bb .bb-btn.bb-dis{background:#c50f1f;border-color:#c50f1f;color:#fff}
 .bb .bb-demo{display:inline-block;background:#fff4ce;color:#8a5a00;border-radius:4px;padding:3px 8px;font-size:12px;font-weight:600}
 @media(max-width:700px){.bb .bb-bar .vw{display:none}.bb .bb-bar .vw+select{margin-left:auto}.bb .bb-slots .bb-ph{aspect-ratio:4/3}.bb .bb-slots{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.bb .bb-slots .bb-sl:last-child{grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.bb .bb-it{padding:14px 12px}.bb .bb-it b{font-size:15px}}
 </style>
@@ -3593,14 +3599,14 @@ function bbFileLink(fl){return fl&&fl.id?'<button onclick="bbDl(\''+esc(fl.id)+'
 function renderBb(){$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Brilliant Basics';$('tabs').classList.add('hidden');
  if(!bbOk()){$('view').innerHTML='<div class="glass pad">Brilliant Basics is not available for this login.</div>';return;}
  var st=bbStore(),h='<div class="bb">';
- if(bbIsAM())h+='<div class="bb-bar"><span class="vw" style="margin-left:auto;font-size:13px;color:#fff">View as</span><select class="bb-in" style="max-width:240px" onchange="S.bbAs=this.value;BB_SHOTS={};BB_GEO={};BB_FILE=null;render()"><option value="">AM (all stores)</option>'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select><button class="bb-btn" onclick="bbFetch();toast(\'Refreshing…\')">↻ Refresh</button></div>';
+ if(bbIsAM())h+='<div class="bb-bar"><span class="vw" style="display:none">View as</span><select class="bb-in" title="View as" style="max-width:240px;margin-left:auto" onchange="S.bbAs=this.value;BB_SHOTS={};BB_GEO={};BB_FILE=null;render()"><option value="">AM (all stores)</option>'+CTU_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>';}).join('')+'</select><button class="bb-btn" onclick="bbFetch();toast(\'Refreshing…\')">↻ Refresh</button></div>';
  if(!BB_SRV){if(!BB_BUSY&&!BB_ERR)bbFetch();$('view').innerHTML=h+'<div class="bb-box"><div class="bb-pend" style="background:#fff;padding:22px;text-align:center">'+(BB_ERR?'Could not load: '+esc(BB_ERR)+'<br><br><button class="bb-btn" onclick="BB_ERR=\'\';bbFetch();render()">Try again</button>':'Loading…')+'</div></div></div>';return;}
  var a=S.bbA&&bbArea(S.bbA);
  h+=!a?bbList(st):st?bbForm(a,st):bbIsAM()?bbAm(a,bbAD(a)):bbBack()+'<div class="bb-box"><div class="bb-pend" style="background:#fff">Your login has no store, so you can only view the areas.</div></div>';
  $('view').innerHTML=h+'</div>';bbPump();}
 function bbList(st){var t=bbToday();
  return (st?'<div style="font-size:13px;color:#424242;margin:0 0 12px;background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:10px 12px;max-width:536px"><b>'+st+' '+esc(bbSn(st))+'</b>. On each area\'s date, work the area, share photos (up to '+BB_N+') or a PPT/PDF, and write remarks.</div>':'')+'<div class="bb-list">'+BB_AREAS.map(function(a,i){var pl,d=bbAD(a);
-  if(st){var r=bbRec(d,a.id,st);pl=!r?(t>d?'<span class="pl" style="color:#c50f1f">Not sent</span>':t===d?'<span class="pl" style="color:#c50f1f">Due today</span>':'<span class="pl" style="color:'+a.c+'">Pending</span>'):r.st==='redo'?'<span class="pl" style="color:#8a5a00">Redo asked</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
+  if(st){var r=bbRec(d,a.id,st);pl=!r?(t>d?'<span class="pl" style="color:#c50f1f">Not sent</span>':t===d?'<span class="pl" style="color:#c50f1f">Due today</span>':'<span class="pl" style="color:'+a.c+'">Pending</span>'):r.st==='redo'?'<span class="pl" style="color:#c50f1f">Disapproved – Submit again</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
   else if(bbIsAM()){var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':a.c)+'">'+n+'/'+CTU_ST.length+' stores</span>';}
   else pl='';
   return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+(a.d?' – '+bbDay(a.d):'')+'</b><small>'+esc(a.s)+' · photos, PPT/PDF + remarks</small></span>'+pl+'</button>';}).join('')+'</div>';}
@@ -3609,9 +3615,9 @@ function bbBack(){return '<div style="margin-bottom:10px"><button class="bb-btn"
 function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbDay(t)+' · '+esc(a.s)+'</small></div>';
  if(r&&r.st!=='redo'&&!S.bbRe){h+='<div class="bb-kp"><span class="ok">'+(r.st==='ok'?'Approved by AM ✓':'Sent ✓ – AM can see it')+'</span><span>'+esc(r.by||'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+'</div>'+
    (r.photos&&r.photos.length?'<div class="bb-slots">'+r.photos.map(function(p,i){return '<div class="bb-sl on">'+bbPh(p,'Photo '+(i+1))+'</div>';}).join('')+'</div>':'<div class="bb-ft" style="padding-top:12px;color:#616161">No photos</div>')+
-   (r.file?'<div class="bb-ft">'+bbFileLink(r.file)+'</div>':'')+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+
+   (r.file?'<div class="bb-ft">'+bbFileLink(r.file)+'</div>':'')+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+(r.amRem?'<div class="bb-ft" style="color:#107c10"><b>AM remarks:</b> “'+esc(r.amRem)+'”</div>':'')+
    (r.st!=='ok'?'<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};BB_FILE=null;render()">Send again</button></div>':'')+'</div>';return h;}
- if(r&&r.st==='redo')h+='<div class="bb-kp"><span class="rd">AM asked to redo – work the area again and send it again.</span></div>';
+ if(r&&r.st==='redo')h+='<div class="bb-kp" style="display:block"><span class="pe">Disapproved by AM – work the area again and submit again.</span>'+(r.amRem?'<div style="margin-top:4px;color:#424242"><b style="font-size:13px">AM remarks:</b> “'+esc(r.amRem)+'”</div>':'')+'</div>';
  else if(bbToday()<t)h+='<div class="bb-kp"><span>This area is for <b style="font-size:14px">'+bbDay(t)+'</b>. You can send it now or on that day.</span></div>';
  var have=0;h+='<div class="bb-slots">';for(var i=0;i<BB_N;i++){var p=BB_SHOTS[i];if(p)have++;
   h+='<div class="bb-sl'+(p?' on':'')+'"><div class="bb-ph"'+(p?' onclick="cuZoom(this)"':'')+'>'+(p?'<img src="'+p+'" alt=""><button class="x" onclick="event.stopPropagation();delete BB_SHOTS['+i+'];render()" aria-label="Remove">✕</button>':CU_CAM)+'<span class="lb">Photo '+(i+1)+'</span></div>'+
@@ -3650,14 +3656,19 @@ function bbAm(a,d){var got=CTU_ST.filter(function(s){return bbRec(d,a.id,s[0]);}
  var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbDay(d)+' · '+esc(a.s)+' · photos (up to '+BB_N+'), PPT/PDF + remarks per store</small></div>'+
   '<div class="bb-kp"><span><b>'+bbCnt(d,a.id)+'</b>of '+CTU_ST.length+' stores sent</span><span><b>'+ok+'</b>approved</span><span><b>'+miss.length+'</b>pending</span></div><div class="bb-gal">';
  got.forEach(function(s){var r=bbRec(d,a.id,s[0]);
-  h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+(r.des?', '+esc(r.des):'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="rd">Redo asked</span>':'<span style="color:#0F6CBD;font-weight:700">New</span>')+
-   '<span style="margin-left:auto;display:flex;gap:6px"><button class="bb-btn p" onclick="bbMark(\''+a.id+'\',\''+s[0]+'\',\'ok\',this)"'+(r.st==='ok'?' disabled':'')+'>Approve</button><button class="bb-btn" onclick="bbMark(\''+a.id+'\',\''+s[0]+'\',\'redo\',this)"'+(r.st==='redo'?' disabled':'')+'>Ask redo</button></span></div>'+
-   (r.photos&&r.photos.length?'<div class="bb-th">'+r.photos.map(function(p,i){return bbPh(p,String(i+1));}).join('')+'</div>':'<div style="font-size:12.5px;color:#616161">No photos</div>')+bbFileLink(r.file)+(r.rem?'<div style="font-size:12.5px;color:#424242;margin-top:6px">“'+esc(r.rem)+'”</div>':'')+'</div>';});
+  h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+(r.des?', '+esc(r.des):'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="pe">Disapproved</span>':'<span style="color:#0F6CBD;font-weight:700">New</span>')+'</div>'+
+   (r.photos&&r.photos.length?'<div class="bb-th">'+r.photos.map(function(p,i){return bbPh(p,String(i+1));}).join('')+'</div>':'<div style="font-size:12.5px;color:#616161">No photos</div>')+bbFileLink(r.file)+(r.rem?'<div style="font-size:12.5px;color:#424242;margin-top:6px">“'+esc(r.rem)+'”</div>':'')+bbReview(a,s[0],r)+'</div>';});
  if(!got.length)h+='<div class="bb-pend" style="background:#fff">No store has sent this area yet.</div>';
  if(miss.length)h+='<div class="bb-pend"><b>Pending ('+miss.length+'):</b> '+miss.map(function(s){return s[0]+' '+esc(s[1]);}).join(' · ')+'</div>';
  return h+'</div></div>';}
-function bbMark(a,s,st,btn){if(btn)btn.disabled=true;cuApi('bbMark',{area:a,date:bbAD(a),store:s,st:st}).then(function(d){var L=BB_SRV.list;for(var j=0;j<L.length;j++)if(L[j].area===a&&L[j].date===d.rec.date&&L[j].store===s)L[j]=d.rec;
-  toast(st==='ok'?s+' approved.':s+' asked to redo – it shows as pending for the store again.');var y=window.scrollY;render();window.scrollTo(0,y);}).catch(function(e){if(btn)btn.disabled=false;toast(e.message||String(e));});}
+// 19 Dec: AM review – Approve / Disapproved – Submit Again, each with optional AM remarks (shown to the store)
+function bbReview(a,st,r){var id='bbAR_'+a.id+'_'+st;
+ return '<div class="bb-rv">'+(r.amRem||r.amBy?'<div class="bb-rvs"><b>AM remarks'+(r.amAt?' ('+bbDay(r.amAt.slice(0,10))+' '+r.amAt.slice(11)+')':'')+':</b> '+(r.amRem?'“'+esc(r.amRem)+'”':'<span style="color:#9e9e9e">none</span>')+'</div>':'')+
+  '<div class="bb-rvr"><input id="'+id+'" class="bb-in" placeholder="AM remarks (optional)" maxlength="500" value="'+esc(r.amRem||'')+'">'+
+  '<button class="bb-btn bb-ok" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'ok\',this)">'+(r.st==='ok'?'✓ Approved':'Approve')+'</button>'+
+  '<button class="bb-btn bb-dis" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'redo\',this)">'+(r.st==='redo'?'✗ Disapproved – Submit Again':'Disapproved – Submit Again')+'</button></div></div>';}
+function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'';if(btn)btn.disabled=true;cuApi('bbMark',{area:a,date:bbAD(a),store:s,st:st,amRem:amRem}).then(function(d){var L=BB_SRV.list;for(var j=0;j<L.length;j++)if(L[j].area===a&&L[j].date===d.rec.date&&L[j].store===s)L[j]=d.rec;
+  toast(st==='ok'?s+' approved.':s+' disapproved – the store has to submit again.');var y=window.scrollY;render();window.scrollTo(0,y);}).catch(function(e){if(btn)btn.disabled=false;toast(e.message||String(e));});}
 (function(){var b0=render0;render0=function(){if(S.view==='bb'){ZC={};renderBb();return;}return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var txt,ms=bbStore();
   if(!BB_SRV){txt=BB_AREAS.length+' areas – share photos, PPT/PDF + remarks on each area\'s date.';if(!BB_BUSY&&!BB_ERR)setTimeout(bbFetch,80);}
