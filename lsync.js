@@ -1,7 +1,7 @@
 /* Live Sale phone update (19 Dec 2026). Run from the "Update Live Sale" bookmark while signed in to the sales portal
    (sales.vishalmegamart.com:8027). The bookmark sets window.__LSK (update key) and evals this file. Same pull as the laptop update. */
 (function(){
-if(!/sales\.vishalmegamart\.com/.test(location.host)){alert('Open the sales portal (sales.vishalmegamart.com:8027), sign in, then tap the bookmark again.');return;}
+if(!/sales\.vishalmegamart\.com/.test(location.host)){alert('This tab is not the sales portal. Opening it now: when its Home page shows, tap the Update Live Sale bookmark again from that same tab.');location.href='https://sales.vishalmegamart.com:8027/Home';return;}
 if(window.__lsBusy){return;}window.__lsBusy=1;
 var box=document.getElementById('__lsBox');if(!box){box=document.createElement('div');box.id='__lsBox';document.body.appendChild(box);}
 box.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;background:#0068A9;color:#fff;font:600 16px/1.4 system-ui,Arial,sans-serif;padding:14px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35)';
