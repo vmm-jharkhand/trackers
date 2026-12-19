@@ -2917,8 +2917,27 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
   att:['Sweet Soan Papdi.png','Sweet and Soanpadi HIGH Stk.xlsx']},
  {id:28,subj:'FC Namkeen Revised Signage',cat:'Signage / POP',recv:'2026-12-18T15:45',due:'2026-12-18T23:59',
   items:[cuI('FC Namkeen signage','','Word "ANY" added to make the offer clear','Replace old signage immediately',['Hindi and English versions attached'])],
-  att:['Hindi.png','English.png']}];
- L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:28,list:L};}
+  att:['Hindi.png','English.png']},
+ {id:29,subj:"FMCG Feature Plan & Deals | 19-24th Dec'26",cat:'Offer change',recv:'2026-12-18T22:06',due:'2026-12-19T12:00',
+  items:[cuI('FMCG feature plans 19–24 Dec (Food & Non Food)','','As per attached feature plan PDFs','Feature plan locations',['Food: 19–20 Dec plan and 21–24 Dec plan','Non Food: 19–20 Dec plan and 21–24 Dec plan','Follow the priority list strictly; move to the next product as per space','If stock of a product is not available, move to the next priority','Article details updated in the All Deals sheet']),
+   cuI('Signage','','Put up English & Hindi signage for each offer','FTP: Central Operations/Monthly Set-up Plan/Dec\'26/FMCG Deals/')],
+  att:["FMCG All Deals 19th to 24th Dec '26.xlsb",'FOOD 19th to 20th FMCG Dec.pdf','FOOD 21st to 24th FMCG Dec.pdf','NON FOOD 19th to 20th FMCG Dec.pdf','NON FOOD 21st to 24th FMCG Dec.pdf']},
+ {id:30,subj:'CDIT Deep Deals || 19th -28th Dec',cat:'Offer change',recv:'2026-12-18T22:08',due:'2026-12-19T12:00',
+  items:[cuI('Bajaj / Prestige / Butterfly Mixer Grinder 500W 3 Jar','MRP ₹4,150+','Deal ₹2,199 (regular ₹2,899), 19–28 Dec','Ground floor big display',['Big display in all stores except HJ22 (stock only 6 pcs)']),
+   cuI('Tandem Electric Kettle 1.5L','MRP ₹1,299','Deal ₹499 (regular ₹529), 19–28 Dec','Ground floor big display',['Big display: HJ04, HJ05, HJ09, HJ10, HJ11, HJ13, HJ16, HJ18, HJ19, HJ20, HJ22, HJ23, HJ25, HJ26, HJ28, HJ30','No big display (low stock): HJ17, HJ21, HJ27, HJ29']),
+   cuI('Note','','Ground floor deals supersede any other ongoing promotion on the same products')],
+  att:["CDIT Big Deals 19th - 28th Dec'26.xlsx",'1.jpg','2.jpg','3.jpg','4.jpg']},
+ {id:31,subj:'Stationery Offers - 19-21st Dec',cat:'Offer change',recv:'2026-12-18T22:29',due:'2026-12-19T12:00',
+  items:[cuI('Note Book pack of 1/2/3 (S_P_PP_LONG BOOK)','MRP ₹93 / ₹98 / ₹100 / ₹143 / ₹149','Get pen set worth ₹30/35 free'),
+   cuI('Pen Jar & Student Combo Pack (S_WI_PENS)','MRP ₹149 / ₹175 / ₹199 / ₹225','Get a pen holder worth ₹49 free'),
+   cuI('Pencil Box (S_WI_PENCIL BOX)','MRP ₹129+','Get a 5 pc eraser set worth ₹49 free'),
+   cuI('Pouch (S_B_POUCH)','All MRP','Buy 1, get 20% off on 2nd'),
+   cuI('Validity','','19–21 Dec 2026')],
+  att:[]},
+ {id:32,subj:'Winter Offer Blanket MRP 2599 Offer Flat 2199',st:['HJ04','HJ05','HJ09','HJ10','HJ11','HJ13','HJ16','HJ17','HJ19','HJ20','HJ21','HJ22','HJ23','HJ27','HJ28','HJ29','HJ30'],cat:'Offer change',recv:'2026-12-18T22:29',due:'2026-12-19T14:00',
+  items:[cuI('Heavy blanket','MRP ₹2,599','Flat ₹2,199','Display & signage',['Store stock list attached'])],
+  att:['Blanket 2599.xlsb','1.jpg','2.jpg']}];
+ L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:32,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6,20];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
