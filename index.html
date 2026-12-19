@@ -238,6 +238,7 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
     <div class="acts"><div class="arow">
       <button class="btn ghost sm" onclick="openPin()">Change PIN</button>
       <button class="btn ghost sm hidden" id="teamBtn" onclick="openTeam()">Team PINs</button>
+      <button class="btn ghost sm hidden" id="siBtn" onclick="openSi()">Sign-ins</button>
       <button class="btn ghost sm" onclick="logout()">Sign out</button>
       </div>
       <div class="arow2"><button class="btn sm upmini" id="upBtn" onclick="go('upload')">⬆ Upload</button><button class="instlink instBtn" onclick="installApp()">📲 Install app</button><button class="instlink hidden" id="ctBtn" onclick="openContacts()">📇 MGT Contacts</button></div></div>
@@ -261,6 +262,13 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
   <input id="tSearch" placeholder="Search E-Code, name or store" oninput="drawTeam()" style="margin-top:10px">
   <div class="err" id="tErr"></div>
   <div id="tList" style="max-height:55vh;overflow:auto;margin-top:6px"></div>
+</div></div>
+
+<div id="siModal" class="modal hidden"><div class="glass" style="max-width:680px;background:#fff">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-weight:900;color:var(--blue);font-size:17px">Sign-in Report · last 7 days</div><div style="display:flex;gap:6px"><button class="btn ghost sm" onclick="siExcel()">⬇ Excel</button><button class="btn ghost sm" onclick="closeSi()">Close</button></div></div>
+  <div class="sub">Day-wise who opened the portal (sign-in or already signed in). AM only. Logging started 19 Dec 2026, ~12 PM.</div>
+  <div class="err" id="siErr"></div>
+  <div id="siBody" style="max-height:65vh;overflow:auto;margin-top:8px"></div>
 </div></div>
 
 <script>
@@ -616,7 +624,7 @@ function doLogin(){
   api('login',{emp:e,pin:p}).then(function(r){S.view='home';S.divStore=null;S.date=null;S.token=r.token;S.user=r.user;ls('eoss_tok2',r.token);ls('dt_usr',JSON.stringify({name:r.user.name,role:r.user.role}));$('lPin').value='';showApp();if(r.mustChange)openPin(true);})
   .catch(function(er){$('lErr').textContent=er.message;}).then(function(){$('lBtn').disabled=false;});
 }
-function logout(){fsClear();try{if(window.caches)caches.delete('daily-tracker-data');}catch(e){}PRE={};STK=null;S.cached=false;staleBar('');ls('dt_usr',null);ls('dt_home',null);closeTeam();$('teamBtn').classList.add('hidden');navReset();S.view='home';S.lview=null;S.lvsel='';S.ldst='';S.token=null;S.data=null;ls('eoss_tok2',null);$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
+function logout(){fsClear();try{if(window.caches)caches.delete('daily-tracker-data');}catch(e){}PRE={};STK=null;S.cached=false;staleBar('');ls('dt_usr',null);ls('dt_home',null);closeTeam();closeSi();$('teamBtn').classList.add('hidden');$('siBtn').classList.add('hidden');navReset();S.view='home';S.lview=null;S.lvsel='';S.ldst='';S.token=null;S.data=null;ls('eoss_tok2',null);$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
 function openPin(force){$('pinModal').classList.remove('hidden');$('pErr').textContent='';['pOld','pNew','pNew2'].forEach(function(i){$(i).value='';});$('pinNote').textContent=force?'First sign-in: please set your own PIN (not 1234).':'';$('pCancel').classList.toggle('hidden',!!force);}
 function closePin(){$('pinModal').classList.add('hidden');}
 function savePin(){if($('pNew').value!==$('pNew2').value){$('pErr').textContent='New PINs do not match.';return;}
@@ -650,6 +658,43 @@ function drawTeam(){var q=$('tSearch').value.trim().toUpperCase();
 function doTeamReset(emp){$('tErr').textContent='';
   api('teamResetPin',{emp:emp}).then(function(r){TEAM.ask=null;TEAM.list.forEach(function(u){if(u.emp===r.emp)u.onDefault=true;});drawTeam();toast('PIN reset to 1234 for '+r.name+' ('+r.emp+')');})
   .catch(function(e){$('tErr').textContent=e.message;});}
+/* ---------- Sign-in Report (AM only) ---------- */
+var SI={d:null,day:null};
+function openSi(){$('siModal').classList.remove('hidden');$('siErr').textContent='';SI.day=null;$('siBody').innerHTML='<div class="sub">Loading…</div>';
+  api('signinReport',{days:7}).then(function(r){SI.d=r;drawSi();})
+  .catch(function(e){$('siBody').innerHTML='';$('siErr').textContent=/unknown action/i.test(e.message)?'Sign-in Report is not switched on yet: the Google Apps Script needs the latest Code.gs.':e.message;});}
+function closeSi(){var m=$('siModal');if(m)m.classList.add('hidden');}
+function siDays(){var r=SI.d,L=[],p=r.to.split('-'),t=new Date(+p[0],+p[1]-1,+p[2]);for(var i=0;i<r.days;i++){var x=new Date(t);x.setDate(t.getDate()-i);L.push(x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2));}return L;}
+function siDay(d){var by={};(SI.d.rows||[]).forEach(function(r){if(r[0]!==d||r[4]==='AM')return;var o=by[r[2]]||(by[r[2]]={emp:r[2],name:r[3],role:r[4],store:r[5],first:r[1],last:r[1],n:0,login:0});o.n++;if(r[6]==='login')o.login++;if(r[1]<o.first)o.first=r[1];if(r[1]>o.last)o.last=r[1];});return by;}
+var SI_ROLES=['SM','ASM','DM','HC'],SI_START='2026-12-19';
+function siTd(v,b){return '<td style="padding:6px 8px;border-bottom:1px solid #e6ebf2;text-align:'+(b?'left':'center')+'">'+v+'</td>';}
+function siTh(v,b){return '<th style="padding:6px 8px;background:#0068A9;color:#fff;position:sticky;top:0;text-align:'+(b?'left':'center')+'">'+v+'</th>';}
+function drawSi(){var r=SI.d,U=r.users||[],tot={};U.forEach(function(u){tot[u.role]=(tot[u.role]||0)+1;});
+  if(SI.day)return drawSiDay(SI.day);
+  var h='<table style="border-collapse:collapse;width:100%;font-size:13px"><tr>'+siTh('Date',1)+siTh('Signed in')+SI_ROLES.map(function(k){return siTh(k+' <span style="font-weight:400;opacity:.8">/'+(tot[k]||0)+'</span>');}).join('')+siTh('Opens')+'</tr>';
+  siDays().forEach(function(d){var by=siDay(d),P=Object.keys(by).map(function(k){return by[k];}),c={},n=0;P.forEach(function(o){c[o.role]=(c[o.role]||0)+1;n+=o.n;});
+    var pct=U.length?Math.round(P.length*100/U.length):0,col=pct>=80?'#1a8f3c':pct>=50?'#c77700':'#c62828';
+    if(d<SI_START){h+='<tr>'+siTd('<b>'+esc(fDay(d))+'</b>',1)+'<td colspan="'+(SI_ROLES.length+2)+'" class="sub" style="padding:6px 8px;border-bottom:1px solid #e6ebf2;text-align:center">not logged (log started 19 Dec)</td></tr>';return;}
+    h+='<tr style="cursor:pointer" onclick="SI.day=\''+d+'\';drawSi()">'+siTd('<b>'+esc(fDay(d))+'</b>',1)+siTd('<b style="color:'+(P.length?col:'#888')+'">'+P.length+' / '+U.length+'</b>'+(P.length?' <span class="sub">('+pct+'%)</span>':''))+SI_ROLES.map(function(k){return siTd(c[k]||0);}).join('')+siTd(n)+'</tr>';});
+  $('siBody').innerHTML=h+'</table><div class="sub" style="margin-top:6px">Tap a day to see who signed in and who did not.</div>';}
+function drawSiDay(d){var r=SI.d,by=siDay(d),U=(r.users||[]).slice().sort(function(a,b){return (a.store+a.role+a.name).localeCompare(b.store+b.role+b.name);});
+  var inn=U.filter(function(u){return by[u.emp];}),out=U.filter(function(u){return !by[u.emp];});
+  var extra=Object.keys(by).filter(function(k){return !U.some(function(u){return u.emp===k;});}).map(function(k){return by[k];});
+  var h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn ghost sm" onclick="SI.day=null;drawSi()">← All days</button><b>'+esc(fDay(d))+'</b></div>';
+  h+='<div style="font-weight:800;color:#1a8f3c;margin:6px 0">Signed in · '+(inn.length+extra.length)+'</div><table style="border-collapse:collapse;width:100%;font-size:13px"><tr>'+siTh('Store',1)+siTh('Name',1)+siTh('Role')+siTh('First')+siTh('Last')+siTh('Opens')+'</tr>';
+  inn.concat(extra).forEach(function(u){var o=by[u.emp];h+='<tr>'+siTd(esc(u.store),1)+siTd(esc(u.name)+' <span class="sub">'+esc(u.emp)+'</span>',1)+siTd(esc(u.role))+siTd(esc(o.first))+siTd(esc(o.last))+siTd(o.n)+'</tr>';});
+  h+='</table><div style="font-weight:800;color:#c62828;margin:12px 0 6px">Not signed in · '+out.length+'</div><table style="border-collapse:collapse;width:100%;font-size:13px"><tr>'+siTh('Store',1)+siTh('Name',1)+siTh('Role')+'</tr>';
+  out.forEach(function(u){h+='<tr>'+siTd(esc(u.store),1)+siTd(esc(u.name)+' <span class="sub">'+esc(u.emp)+'</span>',1)+siTd(esc(u.role))+'</tr>';});
+  $('siBody').innerHTML=h+'</table>';}
+function siExcel(){if(!SI.d)return;var r=SI.d,U=r.users||[],D=siDays();
+  var sum=[['Date','Signed in','Total users','%'].concat(SI_ROLES).concat(['Opens'])];
+  D.filter(function(d){return d>=SI_START;}).forEach(function(d){var by=siDay(d),P=Object.keys(by).map(function(k){return by[k];}),c={},n=0;P.forEach(function(o){c[o.role]=(c[o.role]||0)+1;n+=o.n;});sum.push([fDay(d),P.length,U.length,U.length?Math.round(P.length*100/U.length)+'%':''].concat(SI_ROLES.map(function(k){return c[k]||0;})).concat([n]));});
+  var grid=[['Store','E-Code','Name','Role'].concat(D.slice().reverse().map(function(d){return d.slice(8,10)+' '+MON[+d.slice(5,7)-1];})).concat(['Days signed in'])];
+  var BY={};D.forEach(function(d){BY[d]=siDay(d);});
+  U.slice().sort(function(a,b){return (a.store+a.role+a.name).localeCompare(b.store+b.role+b.name);}).forEach(function(u){var k=0;grid.push([u.store,u.emp,u.name,u.role].concat(D.slice().reverse().map(function(d){var o=BY[d][u.emp];if(o){k++;return o.first;}return '–';})).concat([k]));});
+  var log=[['Date','Time','E-Code','Name','Role','Store','Kind']].concat((r.rows||[]).filter(function(x){return x[4]!=='AM';}));
+  var go=function(){var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Day-wise');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(grid),'Person x Day');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(log),'Log');XLSX.writeFile(wb,'Sign_in_Report_'+r.from+'_to_'+r.to+'.xlsx');};
+  if(window.XLSX)go();else{toast('Loading Excel tools…');xlLoad().then(go).catch(function(e){toast(e.message);});}}
 function setTheme(t){var c=document.documentElement.classList;['th-clean','th-band','th-soft','th-slate','th-navy'].forEach(function(x){c.remove(x);});if(t)c.add(t);}
 function setBand(){try{var t=$('tabs'),tp=document.querySelector('#appView .top'),el=(t&&t.offsetParent&&t.children.length)?t:tp;if(!el)return;var b=el.getBoundingClientRect().bottom+window.scrollY+(el===t?6:22);document.documentElement.style.setProperty('--band',Math.round(b)+'px');}catch(e){}}
 window.addEventListener('resize',setBand);
@@ -672,7 +717,7 @@ function installApp(){
 function closeInst(){var m=$('instModal');if(m)m.remove();}
 
 /* ---------- new-version check ---------- */
-var APP_BUILD='20261211010000';
+var APP_BUILD='20261219120000';
 function checkUpdate(){if(APP_BUILD==='dev'||location.protocol!=='https:')return;try{fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APP_BUILD='([^']+)'/);if(m&&m[1]!==APP_BUILD)showUpdBar();}).catch(function(){});}catch(e){}}
 function showUpdBar(){if($('updBar'))return;var b=document.createElement('div');b.id='updBar';b.innerHTML='<span>A new version of VMM Jharkhand Trackers is available.</span><button onclick="doUpdate()">Update now</button>';document.body.appendChild(b);}
 function doUpdate(){try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update();});});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=='daily-tracker-data')caches.delete(k);});});}catch(e){}setTimeout(function(){location.reload();},300);}
@@ -693,7 +738,7 @@ function applyData(d,cached){
     try{ctHeader();if(ctOk())loadContacts();if(location.hash==='#contacts'&&ctOk()&&S.view!=='contacts'){S.view='contacts';}}catch(e){}ls('dt_usr',JSON.stringify({name:d.user.name,role:d.user.role}));
     $('whoName').textContent=fDay(todayStr());
     $('whoRole').textContent=d.user.role==='AM'?'AM · all stores':((isHC()?'HC':d.user.role)+' · '+d.user.store);
-    $('teamBtn').classList.toggle('hidden',d.user.role!=='AM');
+    $('teamBtn').classList.toggle('hidden',d.user.role!=='AM');$('siBtn').classList.toggle('hidden',d.user.role!=='AM');
     useMode(MODE);ZC={};var ds=dates();if(!S.date||ds.indexOf(S.date)<0)S.date=ds[ds.length-1]||ST.asOn;
     render();try{if(S.view==='home'&&!cached){ls('dt_home',$('view').innerHTML);}}catch(e){}$('view').classList.remove('booting');
 }
@@ -1620,12 +1665,7 @@ function vHome0(){
    (BUILT.az?'<button class="tile glass" onclick="openTracker(\'az\')"><div class="ic" style="background:#7B3FA0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZIC+'</svg></div><h3>Apps Zero Sale Tracker</h3><p>Clear the Dec zero-sale Apps article list, store by store. A sold article drops off the list automatically. Daily target: 5% of articles still at zero.</p></button>':
    soon('Apps Zero Sale Tracker','#7B3FA0',ZIC,'Clear the zero-sale Apps article list, store by store. A sold article drops off the list automatically.'))+
    (BUILT.gz?'<button class="tile glass" onclick="openTracker(\'gz\')"><div class="ic" style="background:#2E7D32"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZIC+'</svg></div><h3>GM Zero Sale Tracker</h3><p>Clear the Dec zero-sale GM article list, store by store. A sold article drops off the list automatically. Daily target: 5% of articles still at zero.</p></button>':
-   soon('GM Zero Sale Tracker','#2E7D32',ZIC,'Clear the zero-sale GM article list, store by store. A sold article drops off the list automatically.'))+
-   (ctuDemoOk()?'<button class="tile glass" onclick="openCtu()"><div class="ic" style="background:#C0392B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V5h10v6M9 8h6M7 15h2M11 15h2M15 15h2M7 18h10"/></svg></div><h3>CTU</h3><p>Cash Till Utilization – tills open vs needed, store by store and hour by hour, with the last 3 days on record.</p></button>':'')+
-   ecomCard()+
-   (npsDemoOk()?'<button class="tile glass" onclick="openNps()"><div class="ic" style="background:#B8860B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg></div><h3>NPS Tracker</h3><p>Customer Net Promoter Score store by store – month to date and day, worst to best.</p></button>':
-   soon('NPS','#B8860B','<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z"/>','Customer Net Promoter Score, store by store.'))+
-   (tpaOk()?'<button class="tile glass" onclick="openTpa()"><div class="ic" style="background:#455A64"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 11l2 2 4-4"/></svg></div><h3>3PA</h3><p>3rd Party Attendance – housekeeping, security and promoters available vs required, store by store, with the last 3 days.</p></button>':'')+'</div>';
+   soon('GM Zero Sale Tracker','#2E7D32',ZIC,'Clear the zero-sale GM article list, store by store. A sold article drops off the list automatically.'))+'</div>';
 }
 var TITLES={dash:'Region Dashboard',stores:'Store-wise',hourly:'Hourly Tracker',divs:'Division-wise',upload:'Upload Sale Excel',store:'Store Detail'};
 function go(v,arg){S.view=v;if(v==='store')S.store=arg;render();window.scrollTo(0,0);}
@@ -2095,28 +2135,13 @@ function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=ro
 </body>
 </html>
 <style>
-/* Tracker owners ("Driven by" colour band) – DEMO: AM only until approved */
+/* Colour band at the bottom of a tile (used by Training tiles) */
 .drv{align-self:stretch;margin:auto -17px -16px;padding:9px 17px;font-size:13px;font-weight:700;color:#fff;line-height:1.3}
 .tile:has(.drv){overflow:hidden}
 .tile .drvgap{height:12px;flex:none}
 @media(max-width:600px){.drv{margin:auto -11px -11px;padding:8px 11px;font-size:11.5px}}
 </style>
-<script>
-// Tracker owners – DEMO: shown to AM only until approved.
-var DRV={"openTracker('eoss')":['Rakesh','Ranchi-3','HJ13'],"openTracker('zs')":['Mazhar','Hazaribagh','HJ23'],"openTracker('az')":['Brajesh','Ranchi-2','HJ04'],"openTracker('gz')":['Abhishek','Ranchi-7','HJ30'],
- "openCtu()":['Sanjeev','Daltongunj','HJ19'],"openEcom()":['Sandip','Dhanbad-3','HJ10'],"openNps()":['Somnath','Jawaharnagar','HJ21'],"openTpa()":['Pradeep','Deoghar','HJ11']};
-function drvOk(){return !!(S.user&&S.user.role==='AM');}
-(function(){var base=vHome;vHome=function(){var h=base();if(!drvOk())return h;
-  var t=document.createElement('div');t.innerHTML=h;
-  t.querySelectorAll('.tile').forEach(function(b){var o=DRV[b.getAttribute('onclick')];if(!o)return;var ic=b.querySelector('.ic'),col=ic?ic.style.background:'#0068A9';
-    var g=document.createElement('div');g.className='drvgap';b.appendChild(g);
-    var d=document.createElement('div');d.className='drv';d.style.background=col;
-    d.textContent='Driven by '+o[0]+' (SM, '+o[1]+')';b.appendChild(d);});
-  return t.innerHTML;};})();
-</script>
-<script>drvOk=function(){return !!S.user;};   // Tracker owners: live for everyone (10 Dec)
-</script>
-<script>UPK=UPK.filter(function(c){return c[0]!=='cts';});   // Contacts file box removed from the Upload page (10 Dec)
+<script>UPK=UPK.filter(function(c){return ['cts','oms','ctu','tpa','nps'].indexOf(c[0])<0;});   // Upload page: Contacts box removed (10 Dec); OMS, CTU, 3PA and NPS boxes removed (19 Dec)
 </script>
 <script>CTU_VERSION='11dec-1';NPS_VERSION='11dec-1';   // CTU score to 10 Dec, NPS 10 Dec (11 Dec)
 </script>
@@ -2273,8 +2298,7 @@ function warmUp(){var L=S.data&&S.data.live,sig=(L?L.date+'|'+L.time:'')+'|'+(S.
   var hc=isHC(),q=[];
   if(L&&L.date){q.push(function(){var k=L.date+'|'+L.time;if(k in SSRC)return;SSRC[k]=null;return api('liveSsr',{date:L.date}).then(function(r){SSRC[k]=r||{none:1};if(/^l[sgfm]sr$/.test(S.view))render();},function(){delete SSRC[k];if(/^l[sgfm]sr$/.test(S.view))render();});});
     q.push(function(){if('MTD' in SSRC)return;SSRC.MTD=null;return api('liveSsrMtd',{date:L.date}).then(function(r){SSRC.MTD=r||{none:1};if(/^l[sgfm]sr$/.test(S.view))render();},function(){delete SSRC.MTD;if(/^l[sgfm]sr$/.test(S.view))render();});});}
-  q.push(function(){loadCtu();return CTULOAD;});q.push(function(){loadNps();return NPSLOAD;});
-  if(!hc){q.push(function(){if(ctOk())loadContacts();return CTLOAD;});q.push(function(){loadTpa();return TPALOAD;});
+  if(!hc){q.push(function(){if(ctOk())loadContacts();return CTLOAD;});
     Object.keys(DECSET).forEach(function(v){q.push(function(){loadDec(v);return DECLOAD[v];});});}
   var idle=window.requestIdleCallback||function(f){return setTimeout(f,200);};
   var next=function(){if(!q.length)return;idle(function(){var p;try{p=q.shift()();}catch(e){}Promise.resolve(p).catch(function(){}).then(next);});};
@@ -2332,9 +2356,10 @@ function vDecMty(D,C,st){
 <script>
 // Home: SM-driven trackers grouped under one "Daily KPI's Trackers" tile – DEMO: AM only until approved (12 Dec)
 function kpiOk(){return !!(S.user&&S.user.role==='AM');}
-function kpiIsTrk(b){return !!DRV[b.getAttribute('onclick')||''];}
+var KPI_TRK=["openTracker('eoss')","openTracker('zs')","openTracker('az')","openTracker('gz')"];   // 19 Dec: only Apps EOSS + Zero Sale (FMCG, Apps, GM) kept; no "Driven by" band
+function kpiIsTrk(b){return KPI_TRK.indexOf(b.getAttribute('onclick')||'')>=0;}
 function openKpi(){S.view='kpi';render();window.scrollTo(0,0);}
-var KPI_TILE='<button class="tile glass" onclick="openKpi()"><div class="ic" style="background:#283593"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="6" y="12" width="3" height="6"/><rect x="11" y="8" width="3" height="10"/><rect x="16" y="5" width="3" height="13"/></svg></div><h3>Daily KPI\'s Trackers</h3><p>Apps EOSS, Zero Sale (FMCG, Apps, GM), CTU, ECOM OMS, NPS and 3PA – each tracker driven by its SM.</p></button>';
+var KPI_TILE='<button class="tile glass" onclick="openKpi()"><div class="ic" style="background:#283593"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="6" y="12" width="3" height="6"/><rect x="11" y="8" width="3" height="10"/><rect x="16" y="5" width="3" height="13"/></svg></div><h3>Daily KPI\'s Trackers</h3><p>Apps Winter EOSS and Zero Sale – Apps, GM and FMCG.</p></button>';
 (function(){
  var bh=vHome;
  vHome=function(){var h=bh();if(!kpiOk())return h;
