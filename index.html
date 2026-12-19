@@ -2807,7 +2807,9 @@ sgnOk=function(){return !!S.user&&!isHC();};
 <script>
 // Communication Update – DEMO (AM only). Central Ops communications; stores confirm back with photos. Data lives on this device until the backend is updated.
 function cuOk(){return !!(S.user&&S.user.role==='AM');}
-var CU_KEY='cu_demo3',CU=null,CU_SHOTS={},CU_NIS={},CU_XTRA=2,CU_MAXG=10;
+var CU_KEY='cu_demo3',CU=null,CU_SHOTS={},CU_NIS={},CU_XTRA=2,CU_MAXG=10,CU_XTRA_FP=10;
+// Extra photo slots per communication: c.xtra if set, 10 for the FMCG Feature Plan and CDIT (Deep) Deals mails, else 2
+function cuXtra(c){return c&&c.xtra?c.xtra:(c&&/feature\s*plan|CDIT\s+(deep\s+)?deals/i.test(c.subj||'')?CU_XTRA_FP:CU_XTRA);}
 function cuNow(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
 function cuI(n,m,o,at,sub){var x={n:n};if(m)x.m=m;if(o)x.o=o;if(at)x.at=at;if(sub)x.sub=sub;return x;}
 function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Support (Retail)',L=[
@@ -3062,8 +3064,9 @@ function cuSmOpen(c,s){var t=cuSt(c,s),f=c.conf[s],ro=(t==='ok'||t==='late'||t==
    :'<div class="cu-itn">'+esc(x.n)+'</div>'+x.items.map(function(it,j){return '<div class="cu-li'+(NI[k+'_'+j]?' cu-off':'')+'"><span>• '+esc(it.n)+(it.meta?' – '+esc(it.meta):'')+'</span>'+ck(j)+'</div>';}).join('');
   var right=!rq[i]?'<div class="cu-ph" style="cursor:default"><small>Not needed</small></div>':ro?cuPh(src,''):cuShotBox(k,'Done',src);
   h+='<div class="cu-it'+(x.g?' cu-sub':'')+'"><div>'+left+'</div>'+right+'</div>';});
- h+='</div><div style="border-top:1px solid var(--cl);margin-top:6px;padding-top:10px;font-weight:600">Extra pictures (optional)</div><div style="display:grid;grid-template-columns:repeat(2,120px);gap:10px;margin-top:8px">';
- for(var j=0;j<CU_XTRA;j++){var k2='x'+j,s2=ro?(f.extra||[])[j]:CU_SHOTS[k2];h+=ro?(s2?cuPh(s2,'Extra '+(j+1)):'<div class="cu-ph" style="cursor:default"><small>No extra</small></div>'):cuShotBox(k2,'Extra '+(j+1),s2);}
+ var XM=cuXtra(c),XN=ro?Math.max(CU_XTRA,(f.extra||[]).length):XM,XH=0;for(var j=0;j<XM;j++)if(!ro&&CU_SHOTS['x'+j])XH++;
+ h+='</div><div style="border-top:1px solid var(--cl);margin-top:6px;padding-top:10px;font-weight:600">Extra pictures (optional)'+(XM>CU_XTRA&&!ro?' <span style="font-weight:400;font-size:12.5px;color:#616161">– up to '+XM+' · '+XH+' added</span>':'')+'</div><div style="display:grid;grid-template-columns:repeat(2,120px);gap:10px;margin-top:8px">';
+ for(var j=0;j<XN;j++){var k2='x'+j,s2=ro?(f.extra||[])[j]:CU_SHOTS[k2];if(ro&&j>=CU_XTRA&&!s2)continue;h+=ro?(s2?cuPh(s2,'Extra '+(j+1)):'<div class="cu-ph" style="cursor:default"><small>No extra</small></div>'):cuShotBox(k2,'Extra '+(j+1),s2);}
  h+='</div>'+(na?'</div>':'');
  if(ro)return h+'<div style="margin-top:12px" class="cu-ok">✓ Confirmed '+cuT(f.at)+(t==='late'?' (late)':'')+' by '+esc(f.by||'')+(f.des?', '+esc(f.des):'')+'</div>'+(f.rem?'<div style="margin-top:4px">Remarks: '+esc(f.rem)+'</div>':'')+'</div>';
  var C0=cuCnt(c),NS=C0.need,n=C0.have,rem=(S.cuRem||'').trim(),ok=na||(n===NS&&rem);
@@ -3077,7 +3080,7 @@ function cuConfirm(id,s){var c=cuGet(id);if(!c)return;var rq=cuReq(c,CU_NIS),SLs
  if(S.cuNA){var o0=c.conf[s];c.conf[s]={at:cuNow(),by:me.name,des:me.des,nap:true,photos:[],extra:[],rem:rem,st:'ok',appr:false};if(!cuSave()){if(o0)c.conf[s]=o0;else delete c.conf[s];return;}CU_SHOTS={};S.cuRem='';S.cuNA=false;S.cuOpen=null;toast('Marked not applicable for your store.');render();window.scrollTo(0,0);return;}
  SLs.forEach(function(x,i){x.items.forEach(function(it,j){var kk='i'+i+'_'+j;if(CU_NIS[kk]){nisk[kk]=1;nisn.push(it.n);}});});
  if(ps.some(function(x,i){return rq[i]&&!x;})){toast('Take all the required pictures first.');return;}if(!rem){toast('Enter the remarks.');return;}
- var ex=[];for(var j=0;j<CU_XTRA;j++)ex.push(CU_SHOTS['x'+j]||null);
+ var ex=[];for(var j=0,XM=cuXtra(c);j<XM;j++)ex.push(CU_SHOTS['x'+j]||null);
  var old=c.conf[s];c.conf[s]={at:cuNow(),by:me.name,des:me.des,photos:ps,extra:ex,rem:rem,st:'ok',appr:false,nisk:nisk,nisn:nisn};
  if(!cuSave()){if(old)c.conf[s]=old;else delete c.conf[s];return;}CU_SHOTS={};CU_NIS={};S.cuRem='';S.cuOpen=null;toast('Confirmed – AM can see your photos now.');render();window.scrollTo(0,0);}
 function openCu(){S.view='cu';S.cut=cuMyStore()?'sm':'list';render();window.scrollTo(0,0);}
@@ -3160,7 +3163,7 @@ function cuConfirm(id,s){var c=cuGet(id);if(!c)return;var rq=cuReq(c,CU_NIS),SLs
  if(S.cuNA){p.nap=true;}else{
   SLs.forEach(function(x,i){x.items.forEach(function(it,j){var kk='i'+i+'_'+j;if(CU_NIS[kk]){nisk[kk]=1;nisn.push(it.n);}});});
   if(ps.some(function(x,i){return rq[i]&&!x;})){toast('Take all the required pictures first.');return;}if(!rem){toast('Enter the remarks.');return;}
-  var ex=[],xg=[];for(var j=0;j<CU_XTRA;j++){ex.push(CU_SHOTS['x'+j]||null);xg.push(CU_SHOTS['x'+j]?(CU_GEO['x'+j]||null):null);}
+  var ex=[],xg=[];for(var j=0,XM=cuXtra(c);j<XM;j++){ex.push(CU_SHOTS['x'+j]||null);xg.push(CU_SHOTS['x'+j]?(CU_GEO['x'+j]||null):null);}
   p.photos=ps;p.geo=geo;p.extra=ex;p.xgeo=xg;p.nisk=nisk;p.nisn=nisn;}
  var b=$('cuCfm'),n=(p.photos||[]).filter(Boolean).length+(p.extra||[]).filter(Boolean).length;if(b){b.disabled=true;b.textContent=n?'Sending '+n+' photo'+(n>1?'s':'')+'… please wait':'Sending…';}
  cuApi('cuConfirm',p).then(function(d){CU_SRV.conf[String(id)]=CU_SRV.conf[String(id)]||{};CU_SRV.conf[String(id)][s]=d.rec;
