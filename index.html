@@ -3762,6 +3762,7 @@ function ttgPrev(){var P=UPD.ttg.p,s=0,t=0;P.rows.forEach(function(r){s+=r[2];t+
 // ===== UPLOAD PAGE (19 Dec): no E-Code/PIN box, no upload history, no separate Tata Tea Gold box =====
 // Uploads go with the signed-in AM's session (back end upUser_). Until the back end has that, the PIN box shows once on a refused upload.
 UPK=UPK.filter(function(c){return c[0]!=='ttg';});delete UPD.ttg;
+(function(){var bu=upSlots;upSlots=function(){var h=bu(),i=h.lastIndexOf('<div style="margin-top:12px;display:flex');return i>0&&/Upload all chosen files/.test(h.slice(i))?h.slice(0,i):h;};})();   // only the Sale box is left: no "Upload all" button (19 Dec)
 var UPPIN=false;
 (function(){var bv=vUpload;vUpload=function(){var t=document.createElement('div');t.innerHTML=bv();
   var pin=t.querySelector('#uPin'),box=pin&&pin.closest('.glass.pad[style*="background:#f7faff"]');
