@@ -2133,6 +2133,13 @@ function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=ro
 </script>
 </body>
 </html>
+<style>
+/* Colour band at the bottom of a tile (used by Training tiles) */
+.drv{align-self:stretch;margin:auto -17px -16px;padding:9px 17px;font-size:13px;font-weight:700;color:#fff;line-height:1.3}
+.tile:has(.drv){overflow:hidden}
+.tile .drvgap{height:12px;flex:none}
+@media(max-width:600px){.drv{margin:auto -11px -11px;padding:8px 11px;font-size:11.5px}}
+</style>
 <script>UPK=UPK.filter(function(c){return ['cts','oms','ctu','tpa','nps'].indexOf(c[0])<0;});   // Upload page: Contacts box removed (10 Dec); OMS, CTU, 3PA and NPS boxes removed (19 Dec)
 </script>
 <script>CTU_VERSION='11dec-1';NPS_VERSION='11dec-1';   // CTU score to 10 Dec, NPS 10 Dec (11 Dec)
