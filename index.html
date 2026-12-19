@@ -280,7 +280,7 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
 var API_URL = 'https://script.google.com/macros/s/AKfycbwSPywNdYSR_1iM2Y0tnzWtnN9qD2upx8nHpg1pif3qvTwBxiY3qkeIF8QOf9zQamGU/exec';               // Google Apps Script URL (empty = sample mode in this browser)
 var DAILY_TARGET_PCT = 5;
 var STOCK_VERSION = '12dec';
-var DEC_VERSION = '5dec-1';
+var DEC_VERSION = '19dec-1';
 var NPS_VERSION = '6dec-1';
 var CTU_VERSION = '10dec-2';
 var TPA_VERSION = '10dec-1';
@@ -1605,7 +1605,7 @@ function decEcAgg(D,st,dy,qty){var NG=D.segs.length,by={},dt={},T=[];for(var j=0
   return {by:by,dt:dt,ST:SS,DT:DD};}
 function vDecEc(v,D,sc){
   var st=sc?(sc in D.code?D.code[sc]:-2):(DP.est===undefined||DP.est===''?-1:+DP.est);if(st===-2)return '<div class="glass pad">Your store ('+esc(sc)+') had no E-Com sale in Dec\'25.</div>';
-  var dy=DP.eday===undefined||DP.eday===''?-1:+DP.eday,qty=DP.emet==='q',A=decEcAgg(D,st,dy,qty),G=D.segs;
+  var dy=DP.eday===undefined||DP.eday===''?-1:+DP.eday,qty=DP.emet==='q'&&!D.noq,A=decEcAgg(D,st,dy,qty),G=D.segs;
   var sum=function(a){return a.reduce(function(x,y){return x+y;},0);},cell=function(x){return '<td>'+(Math.round(x)?n0(x):'')+'</td>';},gh=G.map(function(g){return '<th>'+g+'</th>';}).join('')+'<th>Grand Total</th>';
   var row=function(lab,a,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'>'+lab+a.map(cell).join('')+'<td><b>'+n0(sum(a))+'</b></td></tr>';};
   var sk=Object.keys(A.by).map(Number).sort(function(a,b){return D.stores[a][0].localeCompare(D.stores[b][0]);});
@@ -1614,20 +1614,20 @@ function vDecEc(v,D,sc){
   var t2='<table class="dpv ect"><thead><tr><th class="l">Date</th>'+gh+'</tr></thead><tbody>'+dk.map(function(d){var we=/Sat|Sun/.test(decWd(d));return row('<td class="l"'+(we?' style="font-weight:800"':'')+'>'+('0'+d).slice(-2)+'-12-2025 <span class="sub">'+decWd(d)+'</span></td>',A.dt[d],d===dy?'ecsel':'');}).join('')+'</tbody><tfoot>'+row('<td class="l">Grand Total</td>',A.DT)+'</tfoot></table>';
   var days='<option value=""'+(dy<0?' selected':'')+'>(All)</option>';for(var d=1;d<=31;d++)days+='<option value="'+d+'"'+(d===dy?' selected':'')+'>'+('0'+d).slice(-2)+'-12-2025 ('+decWd(d)+')</option>';
   var stSel=sc?'<b>'+esc(D.stores[st][0]+' '+D.stores[st][1])+'</b>':'<select aria-label="Store" onchange="DP.est=this.value;render()"><option value="">All stores ('+D.stores.length+')</option>'+D.stores.map(function(s,i){return '<option value="'+i+'"'+(i===st?' selected':'')+'>'+esc(s[0]+' '+s[1])+'</option>';}).join('')+'</select>';
-  var mSel='<select aria-label="Measure" onchange="DP.emet=this.value;render()"><option value="v"'+(qty?'':' selected')+'>Sale Value (Gross) ₹</option><option value="q"'+(qty?' selected':'')+'>Qty</option></select>';
+  var mSel='<select aria-label="Measure" onchange="DP.emet=this.value;render()"><option value="v"'+(qty?'':' selected')+'>Sale Value (Gross) ₹</option><option value="q"'+(qty?' selected':'')+'>Qty</option></select>';if(D.noq)mSel='<b>Sale Value (Gross) ₹</b>';
   var dl=(dy<0?'December 2025 (all days)':('0'+dy).slice(-2)+'-12-2025 ('+decWd(dy)+')'),sl=st>=0?D.stores[st][0]+' '+D.stores[st][1]:'all '+D.stores.length+' stores';
   return '<div class="glass pad" style="margin-bottom:12px"><div class="dpf"><label>Date<select aria-label="Date" onchange="DP.eday=this.value;render()">'+days+'</select></label><label>Store'+stSel+'</label><label>Show'+mSel+'</label></div></div>'+
    '<div class="glass pad" id="snapArea"><div class="toolbar"><b>E-COM SALE DEC\'25 · '+(qty?'QTY':'SALE VALUE (GROSS)')+'</b><span class="nosnap" style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost sm" onclick="decEcXlsx()">⬇ Download Excel</button></span></div>'+
    '<div class="ecg"><div id="ecSite" class="ecbox"><div class="ech"><span class="snaponly">E-COM SALE DEC\'25 · '+(qty?'QTY':'SALE VALUE (GROSS)')+' · </span>SITE-WISE · '+dl+'<button class="btn sm nosnap" onclick="snapshot(\'ecSite\',\'ECom-Site-wise'+(dy<0?'':'-'+('0'+dy).slice(-2)+'-12-2025')+'\')">📷 Snapshot</button></div><div class="tw dpw">'+t1+'</div></div>'+
    '<div id="ecDate" class="ecbox"><div class="ech"><span class="snaponly">E-COM SALE DEC\'25 · '+(qty?'QTY':'SALE VALUE (GROSS)')+' · </span>DATE-WISE · '+esc(sl)+'<button class="btn sm nosnap" onclick="snapshot(\'ecDate\',\'ECom-Date-wise'+(st<0?'':'-'+D.stores[st][0])+'\')">📷 Snapshot</button></div><div class="tw dpw">'+t2+'</div></div></div>'+
-   '<div class="sub" style="margin-top:8px">E-Com sale (gross), December 2025, '+D.stores.length+' stores, segments APP / FMCG / GM. Site-wise follows the Date filter; Date-wise follows the Store filter. Saturdays and Sundays in bold.</div></div>';
+   '<div class="sub" style="margin-top:8px">E-Com sale (gross), December 2025, '+D.stores.length+' stores, segments '+esc(G.join(' / '))+'. Site-wise follows the Date filter; Date-wise follows the Store filter. Saturdays and Sundays in bold.</div></div>';
 }
 function decEcXlsx(){var D=DEC.dec;if(!D)return;if(typeof XLSX==='undefined'){toast('Excel writer not loaded – check internet.');return;}
   var G=D.segs,r2=function(x){return Math.round(x*100)/100;},wb=XLSX.utils.book_new(),add=function(n,L,w){var ws=XLSX.utils.aoa_to_sheet(L,{cellDates:true});ws['!cols']=w.map(function(x){return {wch:x};});XLSX.utils.book_append_sheet(wb,ws,n);return ws;};
   var A=decEcAgg(D,-1,-1,false),sum=function(a){return r2(a.reduce(function(x,y){return x+y;},0));};
   var L1=[['Sum of Sale Value (Gross)'],['Site','Site Name'].concat(G,['Grand Total'])];Object.keys(A.by).map(Number).sort(function(a,b){return D.stores[a][0].localeCompare(D.stores[b][0]);}).forEach(function(k){L1.push([D.stores[k][0],D.stores[k][1]].concat(A.by[k].map(r2),[sum(A.by[k])]));});L1.push(['Grand Total',''].concat(A.ST.map(r2),[sum(A.ST)]));
   var L2=[['Sum of Sale Value (Gross)'],['Date'].concat(G,['Grand Total'])];Object.keys(A.dt).map(Number).sort(function(a,b){return a-b;}).forEach(function(d){L2.push([new Date(2025,11,d)].concat(A.dt[d].map(r2),[sum(A.dt[d])]));});L2.push(['Grand Total'].concat(A.DT.map(r2),[sum(A.DT)]));
-  var L3=[['Store Code','Store Name','Date','Segment','Division','Qty','Sale Value (Gross)']];for(var i=0;i<D.N;i++)L3.push([D.stores[D.s[i]][0],D.stores[D.s[i]][1],new Date(2025,11,D.d[i]),G[D.g[i]],D.divs[D.dv[i]],D.q[i],D.v[i]/100]);
+  var L3=[['Store Code','Store Name','Date','Segment','Division'].concat(D.noq?[]:['Qty'],['Sale Value (Gross)'])];for(var i=0;i<D.N;i++)L3.push([D.stores[D.s[i]][0],D.stores[D.s[i]][1],new Date(2025,11,D.d[i]),G[D.g[i]],D.divs[D.dv[i]]].concat(D.noq?[]:[D.q[i]],[D.v[i]/100]));
   add('Site-wise',L1,[8,28,12,12,12,14]);var w2=add('Date-wise',L2,[12,12,12,12,14]);var w3=add('Data',L3,[11,28,12,9,20,7,17]);
   [[w2,2,L2.length-1],[w3,2,L3.length]].forEach(function(x){var ws=x[0];for(var r=x[1];r<=x[2];r++){var c=ws[(ws===w3?'C':'A')+r];if(c&&c.t==='d')c.z='dd-mm-yyyy';}});
   try{XLSX.writeFile(wb,'E-Com_Sale_Dec25.xlsx');}catch(e){toast('Download not available here');}}
@@ -3272,6 +3272,31 @@ var LXW=0;
 function lxOk(){return !!(S.user&&String(S.user.role||'').toUpperCase()==='AM');}   // AM only (14 Dec)
 function lxLyDate(d){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()-364);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());}
 function lxSegIx(g){g=String(g).toUpperCase();return /^AP/.test(g)?0:/^GM/.test(g)?1:/^FM/.test(g)?2:-1;}
+// 19 Dec: tap the Apps / GM / FMCG card to see division-wise performance (W/O E-Com); tap a division to see its stores
+function lxSeg(i){S.lxseg=S.lxseg===i?null:i;S.lxexp={};render();}
+function lxExp(i){S.lxexp=S.lxexp||{};S.lxexp[i]=!S.lxexp[i];render();}
+function lxCards(h){return h.replace(/<div class="kpi glass"><span>(APPS|GM|FMCG) SALE<\/span>/g,function(m,n){var i=({APPS:0,GM:1,FMCG:2})[n],on=S.lxseg===i;
+  return '<div class="kpi glass lxk'+(on?' on':'')+'" role="button" tabindex="0" onclick="lxSeg('+i+')" title="Tap for division-wise performance"><span>'+n+' SALE <em class="lxar">'+(on?'▾':'▸')+'</em></span>';});}
+function lxDivPanel(sn,s2,D,day,pre,ld){
+  var sg=S.lxseg;if(sg==null||!sn.divs)return '';
+  var NM=sn.divs,SO=sn.segOf,codes=Object.keys(sn.st),ex=S.lxexp||{},up=function(x){return String(x).toUpperCase().replace(/\s+/g,' ').trim();};
+  var map=D.divs?D.divs.map(function(n){var u=up(n);for(var i=0;i<NM.length;i++)if(up(NM[i])===u)return i;return -1;}):[];
+  var ec={};if(D.dv)for(var i=0;i<D.N;i++){if(D.d[i]!==day)continue;var j=map[D.dv[i]];if(j==null||j<0)continue;var c=D.stores[D.s[i]][0],a=ec[c]||(ec[c]={});a[j]=(a[j]||0)+D.v[i];}
+  var cell=function(s,i){var v=(sn.st[s].dv||[])[i]||[0,0],e=pre?0:Math.round(((ec[s]||{})[i]||0)/100),d=Math.min(e,Math.max(v[1],0));return {ty:v[0],ly:v[1]-d,lyo:v[1],d:d};};
+  var reg=function(i){var r=(sn.region||[])[i]||[0,0],d=0;codes.forEach(function(s){d+=cell(s,i).d;});d=Math.min(d,Math.max(r[1],0));return {ty:r[0],ly:r[1]-d,lyo:r[1],d:d};};
+  var gk=function(x){var g=lGr(x.ty,x.ly);return g==null?(x.ty?1e9:1e8):g;};
+  var row=function(cls,lab,x,click){return '<tr class="'+cls+'"'+(click?' onclick="'+click+'"':'')+'><td>'+lab+'</td><td>'+rs(x.ty)+'</td><td>'+rs(x.ly)+'</td><td>'+(x.d?rs(x.d):'<span class="sub">0</span>')+'</td><td>'+lDifT(x.ty-x.ly,rs)+'</td><td>'+(x.ly?lChip(lGr(x.ty,x.ly)):(x.ty?'<span class="chip" style="background:#57CA08;color:#fff">New</span>':'–'))+'</td></tr>';};
+  var ix=NM.map(function(_,i){return i;}).filter(function(i){return SO[i]===sg;}),R={};ix.forEach(function(i){R[i]=reg(i);});
+  ix.sort(function(a,b){return gk(R[a])-gk(R[b]);});
+  var t=lAgg(s2),T={ty:t.ty[sg],ly:t.ly[sg],d:(t.lyo?t.lyo[sg]:t.ly[sg])-t.ly[sg]};
+  var body=row('lsegr',LSEG[sg].toUpperCase()+' TOTAL',T)+ix.map(function(i){var open=!!ex[i],r=row('ldivr'+(open?' open':''),'<span class="ltg">'+(open?'▾':'▸')+'</span>'+esc(NM[i]),R[i],'lxExp('+i+')');
+    if(open){var ss=codes.map(function(s){return {s:s,x:cell(s,i)};}).filter(function(o){return o.x.ty||o.x.lyo;}).sort(function(a,b){return gk(a.x)-gk(b.x);});
+      r+=ss.map(function(o){return row('lstr','<b>'+o.s+'</b> '+esc(sn.names[o.s]||''),o.x);}).join('')||'<tr class="lstr"><td colspan="6" class="sub">No sale in this division either year.</td></tr>';}
+    return r;}).join('');
+  return '<div class="glass pad" style="margin-top:14px"><div class="ldhead"><h2 style="margin:0">'+LSEG[sg].toUpperCase()+' · DIVISION WISE <em>PERFORMANCE</em> <span style="font-size:70%">(W/O E-Com)</span></h2><span class="ldctl nosnap"><button class="btn ghost sm" onclick="lxSeg('+sg+')">✕ Close</button></span></div>'+
+   '<div class="tw"><table class="etab ldt"><thead><tr><th>Division</th><th>TY sale</th><th>LY sale (W/O E-Com)</th><th>LY E-Com taken out</th><th>Difference</th><th>Growth</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+   '<div class="sub" style="margin-top:8px">Divisions worst to best by growth. Tap a division to see its stores (worst to best). LY = sales portal LY minus the E-Com sale of LY same day ('+fDay(ld)+') in that division'+(pre?'; before 12 PM nothing is taken out':'')+'. Division sale comes from the portal rounded to the nearest ₹1,000, so division rows may not add up exactly to the '+LSEG[sg]+' total.</div></div>';
+}
 function lxDash(sn){
   if(!lxOk())return lBar(sn)+'<div class="glass pad">This view is for the AM only.</div>';
   var ld=lxLyDate(sn.date),D=DEC.dec;
@@ -3285,13 +3310,16 @@ function lxDash(sn){
   var st={},T=[0,0,0];Object.keys(sn.st).forEach(function(s){var v=sn.st[s],e=(ec[s]||[0,0,0]).map(function(x){return Math.round(x/100);});
     st[s]={ty:v.ty,ly:v.ly.map(function(x,k){var d=pre?0:Math.min(e[k],Math.max(x,0));T[k]+=d;return x-d;}),lyo:v.ly,nob:v.nob,dv:v.dv};});
   var s2={};for(var k in sn)s2[k]=sn[k];s2.st=st;
-  var h=lDash(s2).replace("snapshot('lsSnap','LFL-Growth')","snapshot('lsSnap','LFL-WO-ECom')").replace('LIVE SALE · LFL GROWTH · ','LIVE SALE · LFL <span style="font-size:75%">(W/O E-COM)</span> · ').replace(/onclick="go\('lstores'\)"/g,'');
+  var h=lxCards(lDash(s2)),dp=lxDivPanel(sn,s2,D,day,pre,ld),sp='<div class="glass pad" style="margin-top:14px"><h2 style="margin:0 0 10px">STORE <em>PERFORMANCE</em>';
+  if(dp&&h.indexOf(sp)>=0)h=h.replace(sp,dp+sp);
+  h=h.replace("snapshot('lsSnap','LFL-Growth')","snapshot('lsSnap','LFL-WO-ECom')").replace('LIVE SALE · LFL GROWTH · ','LIVE SALE · LFL <span style="font-size:75%">(W/O E-COM)</span> · ').replace(/onclick="go\('lstores'\)"/g,'');
   if(pre)return h+'<div class="sub" style="margin-top:8px">Before 12 PM the sales portal\'s LY sale does not yet include LY E-Com, so nothing is deducted. From 12 PM the E-Com sale of LY same day ('+fDay(ld)+') is taken out of LY, store-wise and segment-wise.</div>';
   return h+'<div class="sub" style="margin-top:8px">LY sale here excludes the E-Com sale of LY same day ('+fDay(ld)+'), store-wise and segment-wise: Apps '+rs(T[0])+' · GM '+rs(T[1])+' · FMCG '+rs(T[2])+' · Total '+rs(T[0]+T[1]+T[2])+' deducted (never more than the LY sale; LFL stores'+(sn.scoped?', your store':'')+'). TY sale is as on the sales portal. NOB and ABV are the portal\'s figures (E-Com not removed).</div>';
 }
 </script>
 <style>
 /* Visit Checklist (15 Dec) – plain, professional look: greys + portal blue only */
+.kpi.lxk{cursor:pointer;transition:box-shadow .15s}.kpi.lxk:hover{box-shadow:0 0 0 2px #0068A9 inset}.kpi.lxk.on{box-shadow:0 0 0 2px #0068A9 inset;background:#eef5fb}.kpi.lxk .lxar{font-style:normal;color:#0068A9}
 .vc .vc-hd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;padding:12px 14px;border-bottom:1px solid var(--cl);font-size:13px}
 .vc .vc-hd label{display:block;font-size:11.5px;color:var(--cm);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
 .vc .vc-hd .v{font-weight:600;color:#242424;font-size:14px}
