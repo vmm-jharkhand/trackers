@@ -119,6 +119,9 @@ html.th-navy .toolbar>.sub,html.th-navy .wrap>.sub{color:#c8d2e0}
 .thpick{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.thpick select{width:auto;padding:4px 6px;font-size:12px}
 .inst-btn{background:#fff;color:#0068A9;border:1.5px solid #0068A9;border-radius:24px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
 html.standalone .instBtn{display:none!important}
+.instBtn{display:none!important}   /* 19 Dec: Install app removed for everyone */
+.sv-band{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF4D6;border:1px solid #F2C94C;border-radius:12px;padding:10px 14px;margin:4px 0 10px;font-size:14px}
+.sv-tiles .tile{pointer-events:none}
 #instModal{z-index:70}#instModal ol{margin:8px 0 0;padding-left:20px;line-height:1.7;font-size:14px}
 .navcol{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-right:8px}.navbtns{display:flex;gap:4px}.navbtns .navb{flex:1}.navb{min-width:36px;height:28px;padding:0 8px!important;font-size:22px!important;line-height:1;font-weight:700}.navb:disabled{opacity:.35;cursor:default}
 .sortth{cursor:pointer;user-select:none;white-space:nowrap}.sortth .ar{font-size:10px;color:#8aa0b6;margin-left:3px}.sortth.on{color:#0068A9}.sortth.on .ar{color:#C2006F}.sortth:hover{background:#e2eef8}
@@ -239,6 +242,7 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
       <button class="btn ghost sm" onclick="openPin()">Change PIN</button>
       <button class="btn ghost sm hidden" id="teamBtn" onclick="openTeam()">Team PINs</button>
       <button class="btn ghost sm hidden" id="siBtn" onclick="openSi()">Sign-ins</button>
+      <button class="btn ghost sm hidden" id="svBtn" onclick="openSv()">Store View</button>
       <button class="btn ghost sm" onclick="logout()">Sign out</button>
       </div>
       <div class="arow2"><button class="btn sm upmini" id="upBtn" onclick="go('upload')">⬆ Upload</button><button class="instlink instBtn" onclick="installApp()">📲 Install app</button><button class="instlink hidden" id="ctBtn" onclick="openContacts()">📇 MGT Contacts</button></div></div>
@@ -738,7 +742,7 @@ function applyData(d,cached){
     try{ctHeader();if(ctOk())loadContacts();if(location.hash==='#contacts'&&ctOk()&&S.view!=='contacts'){S.view='contacts';}}catch(e){}ls('dt_usr',JSON.stringify({name:d.user.name,role:d.user.role}));
     $('whoName').textContent=fDay(todayStr());
     $('whoRole').textContent=d.user.role==='AM'?'AM · all stores':((isHC()?'HC':d.user.role)+' · '+d.user.store);
-    $('teamBtn').classList.toggle('hidden',d.user.role!=='AM');$('siBtn').classList.toggle('hidden',d.user.role!=='AM');
+    $('teamBtn').classList.toggle('hidden',d.user.role!=='AM');$('siBtn').classList.toggle('hidden',d.user.role!=='AM');$('svBtn').classList.toggle('hidden',d.user.role!=='AM');
     useMode(MODE);ZC={};var ds=dates();if(!S.date||ds.indexOf(S.date)<0)S.date=ds[ds.length-1]||ST.asOn;
     render();try{if(S.view==='home'&&!cached){ls('dt_home',$('view').innerHTML);}}catch(e){}$('view').classList.remove('booting');
 }
@@ -2314,6 +2318,8 @@ trnOk=function(){return !!S.user&&!isHC();};
 // Saved-data bar now reads only "Last updated by <name> (<date, time>)" (11 Dec)
 staleBar=function(t){var b=$('staleBar');if(!t){if(b)b.remove();return;}var lb=lastBy().replace(/^ · last/,'Last');if(!lb)lb=t.replace(/ · updating…$/,'');else if(/^Offline/.test(t))lb='Offline · '+lb;
   if(!b){b=document.createElement('div');b.id='staleBar';var v=$('view');v.parentNode.insertBefore(b,v);}b.textContent=lb;};
+// 19 Dec: "Last updated by ..." line removed; the bar now shows only when the phone is offline
+(function(){var sb=staleBar;staleBar=function(t){if(t&&!/^Offline/.test(t))t='';return sb(t);};})();
 </script>
 <style>
 .sgnwrap{border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e3e8f0}
@@ -3592,9 +3598,13 @@ function bbMark(a,s,st){var d=bbDate(),r=bbRec(d,a,s);if(!r)return;r.st=st;bbSav
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
 var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn)\(/;
 function nonAmBlocked(v){return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs'||v==='bb';}
-(function(){var b0=render0;render0=function(){if(S.user&&!liveOk()&&nonAmBlocked(S.view))S.view='home';return b0.apply(this,arguments);};
- var bh=vHome;vHome=function(){var h=bh();if(liveOk())return h;var t=document.createElement('div');t.innerHTML=h;
+// Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
+function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
+function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
+(function(){var b0=render0;render0=function(){if(S.view!=='home')S.sv=false;if(S.user&&!liveOk()&&nonAmBlocked(S.view))S.view='home';return b0.apply(this,arguments);};
+ var bh=vHome;vHome=function(){var h=bh();if(liveOk()&&!S.sv)return h;var t=document.createElement('div');t.innerHTML=h;
   [].forEach.call(t.querySelectorAll('.tile'),function(b){if(!NONAM_TILES.test(b.getAttribute('onclick')||''))b.remove();});
   var cu=t.querySelector('.tile[onclick^="openCu"]');if(cu&&cu.parentNode)cu.parentNode.insertBefore(cu,cu.parentNode.firstChild);   // Communication Update first (19 Dec)
+  if(S.sv&&liveOk()){var g=t.querySelector('.tiles');if(g)g.classList.add('sv-tiles');t.insertAdjacentHTML('afterbegin','<div class="sv-band"><b>Store View</b><span>This is the Home screen a store login (SM, ASM, DM) sees. Look only: tiles do not open here.</span><button class="btn sm" style="margin-left:auto" onclick="closeSv()">✕ Exit Store View</button></div>');}
   return t.innerHTML;};})();
 </script>
