@@ -980,7 +980,7 @@ function rs(x){return '₹'+n0(x);}
 function rsL(x){return '₹'+(x/1e5).toFixed(2)+' L';}
 function lRow(v){var ty=v.ty[0]+v.ty[1]+v.ty[2],ly=v.ly[0]+v.ly[1]+v.ly[2];return {ty:ty,ly:ly,g:lGr(ty,ly),sg:[0,1,2].map(function(i){return lGr(v.ty[i],v.ly[i]);}),nob:v.nob,ng:lGr(v.nob[0],v.nob[1]),abv:[v.nob[0]?ty/v.nob[0]:0,v.nob[1]?(v.lyo?v.lyo[0]+v.lyo[1]+v.lyo[2]:ly)/v.nob[1]:0]};}
 function lAgg(sn){var t={ty:[0,0,0],ly:[0,0,0],nob:[0,0]},o=0;Object.keys(sn.st).forEach(function(s){var v=sn.st[s];if(v.lyo){o=o||[0,0,0];for(var j=0;j<3;j++)o[j]+=v.lyo[j];}for(var i=0;i<3;i++){t.ty[i]+=v.ty[i];t.ly[i]+=v.ly[i];}t.nob[0]+=v.nob[0];t.nob[1]+=v.nob[1];});if(o)t.lyo=o;return t;}
-function openLive(){if(!liveOk()){toast('Live Sale is for AM only.');return;}S.view='ltgt';S.ldate='';render();window.scrollTo(0,0);}
+function openLive(){if(!liveOk()){toast('Live Sale is for AM only.');return;}S.view='ldash';S.ldate='';render();window.scrollTo(0,0);}
 function liveCard(){
   var sn=lsData(),r=sn?lRow(lAgg(sn)):null;
   return '<button class="tile glass" onclick="openLive()"><div class="ic" style="background:#5B3CC4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>Live Sale</h3><p>Store-wise and segment-wise sale vs last year, with NOB and ABV.</p>'+
@@ -988,7 +988,7 @@ function liveCard(){
 }
 function renderLive(){
   $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Live Sale';$('tabs').classList.remove('hidden');
-  $('tabs').innerHTML=[['ltgt','Tar vs Ach'],['ldash','LFL Growth'],['lstores','Store-wise'],['lseg','Segment & Division'],['lssr','Apps SSR'],['lmsr','Apps SSR - MTD'],['lgsr','GM SSR'],['lfsr','FMCG SSR']].map(function(t){return '<button class="tab'+(S.view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
+  $('tabs').innerHTML=[['ldash','LFL Growth'],['lstores','Store-wise'],['lseg','Segment & Division'],['lssr','Apps SSR'],['lmsr','Apps SSR - MTD'],['lgsr','GM SSR'],['lfsr','FMCG SSR']].map(function(t){return '<button class="tab'+(S.view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
   var sn=lsData();if(!sn){$('view').innerHTML='<div class="glass pad">No sale data yet.</div>';return;}
   if(sn.scoped&&!/^l[sgfm]sr$/.test(S.view)&&!sn.st[sn.scoped]&&!(S.view==='ltgt'&&sn.tga&&sn.tga[sn.scoped])){$('view').innerHTML=lBar(sn)+'<div class="glass pad">Live Sale shows your own store only, and no LFL sale data was found for your store ('+esc(sn.scoped)+').</div>';return;}
   $('view').innerHTML=({ltgt:lTgt,ldash:lDash,lxdash:function(sn){return lxDash(sn);},lstores:lStores,lseg:lSeg,lssr:lSsr,lmsr:function(sn){return lSsr(sn,'a',1);},lgsr:function(sn){return lSsr(sn,'g');},lfsr:function(sn){return lSsr(sn,'f');}})[S.view](sn);
@@ -2705,7 +2705,7 @@ function lSegTg(){var on=S.view==='lseg';return '<span class="segtg" style="marg
    [].forEach.call(tb.querySelectorAll('button'),function(b){var oc=b.getAttribute('onclick')||'';if(/go\('lseg'\)/.test(oc))b.remove();if(S.view==='lseg'&&/go\('lstores'\)/.test(oc))b.classList.add('on');});
    if(lxOk()){var lb=tb.querySelector('button[onclick="go(\'ldash\')"]'),xh='<button class="tab'+(S.view==='lxdash'?' on':'')+'" onclick="go(\'lxdash\')">LFL <span style="font-size:75%">(W/O E-Com)</span></button>';if(lb)lb.insertAdjacentHTML('afterend',xh);else tb.insertAdjacentHTML('beforeend',xh);}
    if(decOkL())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec()">Dec\'25 Reports</button>');
-   if(S.view==='lstores'||S.view==='lseg'){var tl=document.querySelector('#view .toolbar');if(tl&&!tl.querySelector('.segtg')){var sel=tl.querySelector('select[aria-label^="Date"]')||tl.querySelector('.chip');var w=document.createElement('span');w.innerHTML=lSegTg();var n=w.firstChild;if(sel&&sel.nextSibling)tl.insertBefore(n,sel.nextSibling);else if(sel)tl.appendChild(n);else tl.insertBefore(n,tl.firstChild);}}
+   // 19 Dec: Tar vs Ach tab and the Segment & Division sub-tab removed from Live Sale.
    return r;};
  var bd=renderDec;renderDec=function(){var r=bd.apply(this,arguments);$('tabs').insertAdjacentHTML('afterbegin','<button class="tab" onclick="openLive()">‹ Live Sale</button>');return r;};
  var bh=vHome;vHome=function(){var h=bh();return h.replace(/<button class="tile glass" onclick="openDec\(\)">[\s\S]*?<\/button>/,'');};
