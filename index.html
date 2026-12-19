@@ -751,7 +751,7 @@ function trimDays(d){try{
     d.ecom=d.ecom.filter(function(x){var g=x.zname&&/^__/.test(x.zname)?x.zname:'oms';return !x.date||String(x.date)>='2099'||String(x.date)>=cut[g];});}
   if(d.live&&d.live.days){var c=keepFrom(Object.keys(d.live.days).concat([d.live.date]));if(c)Object.keys(d.live.days).forEach(function(k){if(k<c)delete d.live.days[k];});}
 }catch(e){}return d;}
-// ===== ROLES: Upload and Live Sale only for AM (19 Dec); HC sees NPS and CTU only (HC = role DM with dept HC, or role HC) =====
+// ===== ROLES: Upload and Live Sale only for AM (19 Dec); non-AM home is limited at the end of the file (19 Dec). Older: HC sees NPS and CTU only (HC = role DM with dept HC, or role HC) =====
 function isHC(){var u=S.user||{};return String(u.role||'').toUpperCase()==='HC'||String(u.dept||'').toUpperCase()==='HC';}
 function upOk(){var r=String((S.user||{}).role||'').toUpperCase();return r==='AM';}   // AM only (19 Dec)
 function liveOk(){return String((S.user||{}).role||'').toUpperCase()==='AM';}   // Live Sale: AM only (19 Dec)
@@ -3587,8 +3587,12 @@ function bbMark(a,s,st){var d=bbDate(),r=bbRec(d,a,s);if(!r)return;r.st=st;bbSav
  var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var t=bbToday(),n=BB_AREAS.reduce(function(s,a){return s+bbCnt(t,a.id);},0),tot=BB_AREAS.length*CTU_ST.length;
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+BB_AREAS.length+' areas · stores share photos, PPT/PDF + remarks. Today: '+n+'/'+tot+' shared.</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
-// ===== LIVE SALE: AM only (19 Dec) – tile hidden and Live Sale pages closed for SM, ASM, DM and HC =====
-(function(){var b0=render0;render0=function(){if(S.data&&!liveOk()&&/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(S.view))S.view='home';return b0.apply(this,arguments);};
+// ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
+// and Signage Printing; Live Sale, Upload, Dec'25, CTU, NPS, 3PA, ECOM, Focus MCs and Brilliant Basics are AM only =====
+isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
+var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn)\(/;
+function nonAmBlocked(v){return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs'||v==='bb';}
+(function(){var b0=render0;render0=function(){if(S.user&&!liveOk()&&nonAmBlocked(S.view))S.view='home';return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(liveOk())return h;var t=document.createElement('div');t.innerHTML=h;
-  [].forEach.call(t.querySelectorAll('.tile[onclick^="openLive"]'),function(b){b.remove();});return t.innerHTML;};})();
+  [].forEach.call(t.querySelectorAll('.tile'),function(b){if(!NONAM_TILES.test(b.getAttribute('onclick')||''))b.remove();});return t.innerHTML;};})();
 </script>
