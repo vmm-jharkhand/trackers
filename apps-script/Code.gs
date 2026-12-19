@@ -657,3 +657,55 @@ var LeaveCore = (function () {
 
   return { create: create, DEFAULT_PIN: DEFAULT_PIN, sha256: sha256, STAFF_ROLES: STAFF_ROLES, LEAVE_TYPES: LEAVE_TYPES };
 })();
+/* ================= SIGN-IN LOG (19 Dec 2026) =================
+ * Every sign-in (login) and every portal open (eossLoad, at most once per 30 min per person)
+ * is saved to the "SignIns" tab: date, time, E-Code, name, role, store, kind (login / open).
+ * AM reads it with action signinReport (default last 7 days) for the day-wise Sign-in Report.
+ */
+var SIGNIN_COLS = ['date', 'time', 'emp', 'name', 'role', 'store', 'kind'];
+function siSheet_() {
+  var ss = openSheet_(), sh = ss.getSheetByName('SignIns');
+  if (!sh) {
+    sh = ss.insertSheet('SignIns');
+    sh.getRange(1, 1, sh.getMaxRows(), SIGNIN_COLS.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, SIGNIN_COLS.length).setValues([SIGNIN_COLS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function siLog_(u, kind) {
+  if (!u || !u.emp) return;
+  var emp = String(u.emp).trim().toUpperCase(), c = CacheService.getScriptCache(), ck = 'si_' + emp;
+  if (kind === 'open' && c.get(ck)) return;
+  var now = new Date(), role = String(u.dept || '').toUpperCase() === 'HC' ? 'HC' : String(u.role || '').toUpperCase();
+  siSheet_().appendRow([Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd'), Utilities.formatDate(now, TIMEZONE, 'HH:mm'),
+    emp, u.name || '', role, String(u.store || '').toUpperCase(), kind]);
+  c.put(ck, '1', 1800);
+}
+function siReport_(req) {
+  var db = sheetDb(), env = makeEnv(), core = LeaveCore.create(db, env);
+  var me = core.handle({ action: 'me', token: req.token }).user;
+  if (String(me.role).toUpperCase() !== 'AM') throw new Error('Only AM can see the sign-in report.');
+  var days = Math.min(Math.max(+req.days || 7, 1), 31);
+  var from = Utilities.formatDate(new Date(Date.now() - (days - 1) * 86400000), TIMEZONE, 'yyyy-MM-dd');
+  var sh = siSheet_(), n = sh.getLastRow(), rows = [];
+  if (n > 1) rows = sh.getRange(2, 1, n - 1, SIGNIN_COLS.length).getDisplayValues().filter(function (r) { return r[0] >= from; });
+  var users = db.all('Users').filter(function (x) {
+    return String(x.active || 'Y').toUpperCase() !== 'N' && String(x.role).toUpperCase() !== 'AM';
+  }).map(function (x) {
+    return { emp: String(x.emp).trim().toUpperCase(), name: x.name, store: String(x.store).toUpperCase(),
+             role: String(x.dept || '').toUpperCase() === 'HC' ? 'HC' : String(x.role).toUpperCase() };
+  });
+  return { from: from, to: env.today(), days: days, rows: rows, users: users };
+}
+var handleSi0_ = handle_;
+handle_ = function (req) {
+  var a = req && req.action;
+  if (a === 'signinReport') return siReport_(req);
+  var out = handleSi0_(req);
+  try {
+    if (a === 'login' && out && out.user) siLog_(out.user, 'login');
+    else if (a === 'eossLoad' && out && out.user) siLog_(out.user, 'open');
+  } catch (e) {}
+  return out;
+};
