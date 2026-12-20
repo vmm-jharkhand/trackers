@@ -994,11 +994,16 @@ function renderLive(){
   if(sn.scoped&&!/^l[sgfm]sr$/.test(S.view)&&!sn.st[sn.scoped]&&!(S.view==='ltgt'&&sn.tga&&sn.tga[sn.scoped])){$('view').innerHTML=lBar(sn)+'<div class="glass pad">Live Sale shows your own store only, and no LFL sale data was found for your store ('+esc(sn.scoped)+').</div>';return;}
   $('view').innerHTML=({ltgt:lTgt,ldash:function(sn){return lgDash(sn);},lxdash:function(sn){return lxDash(sn);},lstores:lStores,lseg:lSeg,lssr:lSsr,lmsr:function(sn){return lSsr(sn,'a',1);},lgsr:function(sn){return lSsr(sn,'g');},lfsr:function(sn){return lSsr(sn,'f');}})[S.view](sn);
 }
+// 20 Dec: Live Sale Refresh is a round button like the mobile home one; the icon keeps turning until the refresh is done
+var LREF=0;
+function lRefresh(){if(LREF)return;LREF=1;[].forEach.call(document.querySelectorAll('.lref'),function(b){b.classList.add('spin');});
+  var done=function(){LREF=0;[].forEach.call(document.querySelectorAll('.lref'),function(b){b.classList.remove('spin');});};
+  try{Promise.resolve(refresh()).then(done,done);}catch(e){done();}}
 function lBar(sn,extra){
   var vs=S.lvsel||'',demo=(typeof API_URL!=='undefined'&&!API_URL)?'<select aria-label="Demo view as" onchange="lViewAs(this.value)" style="font-size:12.5px">'+[['','Demo · view as: me'],['am','AM (all stores)'],['sm','SM HJ04 (all stores)'],['asm','ASM HJ04 (own store)'],['dm','DM HJ13 (own store)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===vs?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>':'';
   var sc=(sn.scoped&&!/^l[sgfm]sr$/.test(S.view))?'<span class="chip" style="background:#fff4e5;color:#8a4b00">Your store only: '+esc(sn.scoped)+(sn.names[sn.scoped]?' '+esc(sn.names[sn.scoped]):'')+'</span>':'';
   if(sn.scoped&&!/^l[sgfm]sr$/.test(S.view)&&!sn.st[sn.scoped]&&!(S.view==='ltgt'&&sn.tga&&sn.tga[sn.scoped]))return '<div class="toolbar">'+demo+'</div>';
-  return '<div class="toolbar">'+demo+sc+''+(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#e8f0fe;color:#0068A9">● LIVE</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+(lFull(sn)?'FULL DAY':'PREVIOUS DAY')+'</span>')+(function(){var ds=lDates();return ds.length>1?'<select aria-label="Date" onchange="S.ldate=this.value;S.ldst=\'\';S.lexp={};render()">'+ds.slice().reverse().map(function(d){return '<option value="'+d+'"'+(d===sn.date?' selected':'')+'>'+fDay(d)+'</option>';}).join('')+'</select>':'<b>'+fDay(sn.date)+'</b>';})()+'<span class="sub" style="margin-left:auto">'+(S.view==='ltgt'&&sn.tga?'All stores · day target':'LFL stores · vs LY same day')+' · '+(lFull(sn)?'full day':'last updated '+fT('0000-00-00 '+sn.time))+' from sales portal</span>'+'<span class="snapbtns"><button class="btn ghost sm" onclick="refresh()">↻ Refresh</button>'+(extra||'')+'</span></div>';
+  return '<div class="toolbar">'+demo+sc+''+(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#e8f0fe;color:#0068A9">● LIVE</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+(lFull(sn)?'FULL DAY':'PREVIOUS DAY')+'</span>')+(function(){var ds=lDates();return ds.length>1?'<select aria-label="Date" onchange="S.ldate=this.value;S.ldst=\'\';S.lexp={};render()">'+ds.slice().reverse().map(function(d){return '<option value="'+d+'"'+(d===sn.date?' selected':'')+'>'+fDay(d)+'</option>';}).join('')+'</select>':'<b>'+fDay(sn.date)+'</b>';})()+'<span class="sub" style="margin-left:auto">'+(S.view==='ltgt'&&sn.tga?'All stores · day target':'LFL stores · vs LY same day')+' · '+(lFull(sn)?'full day':'last updated '+fT('0000-00-00 '+sn.time))+' from sales portal</span>'+'<span class="snapbtns"><button class="lref'+(LREF?' spin':'')+'" onclick="lRefresh()" aria-label="Refresh" title="Refresh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></i><b>Refresh</b></button>'+(extra||'')+'</span></div>';
 }
 function lKpis(sn){
   var t=lAgg(sn),r=lRow(t);
@@ -3348,6 +3353,12 @@ function lxDash(sn){
 }
 </script>
 <style>
+/* 20 Dec: round Live Sale Refresh */
+.lref{display:inline-flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0 2px;cursor:pointer;font-family:inherit;vertical-align:middle}
+.lref i{width:36px;height:36px;border-radius:50%;background:#0068A9;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,60,120,.35);font-style:normal}
+.lref i svg{width:19px;height:19px}.lref b{font-size:9.5px;color:#0068A9;font-weight:800;line-height:1}
+.lref.spin i svg{animation:mrefspin .8s linear infinite}.lref.spin{cursor:progress}
+@keyframes mrefspin{to{transform:rotate(360deg)}}
 /* Visit Checklist (15 Dec) – plain, professional look: greys + portal blue only */
 .kpi.lxk{cursor:pointer;transition:box-shadow .15s}.kpi.lxk:hover{box-shadow:0 0 0 2px #0068A9 inset}.kpi.lxk.on{box-shadow:0 0 0 2px #0068A9 inset;background:#eef5fb}.kpi.lxk .lxar{font-style:normal;color:#0068A9}
 .vc .vc-hd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;padding:12px 14px;border-bottom:1px solid var(--cl);font-size:13px}
