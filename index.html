@@ -1098,9 +1098,11 @@ function lSsr(sn,mode,mtd){
    '<div class="glass pad srcard"><h2>STORE <em>› '+(mode==='a'?'MC TYPE':'DIVISION')+' › MC</em><small>stores sorted by Gr%, worst first</small></h2><div class="srctl">'+(o.scoped?'':'<button onclick="srAll(\'s\',1)">Expand all stores</button><button onclick="srAll(\'s\',0)">Collapse all</button>')+sopt+'</div><div class="tw">'+ps+'</div></div></div>'+
    '<div class="sub" style="margin-top:6px">'+MD.lab+' divisions, LFL stores, from the sales portal MC export'+(mode==='a'?'; MC Type from the MC Code vs MC Type list':'')+'. Diff = TY_V − LY_V. '+(mtd?'Month to date, '+fD(o.from)+' – '+fD(o.through)+' (full days only; today\'s live sale is not included). Each morning yesterday\'s final full-day sale is added.':past?'':'Today\'s figures are partial until store close.')+'</div></div>';
 }
+// 20 Dec: store cards coloured like the Vishal live sale portal: red below 0%, light green 0% to 9.99%, dark green 10% and above
+function lVBand(g){var p=g==null?100:Math.round(g*10000)/100;return p>=10?['#548235','#fff']:p>=0?['#8BC34A','#111']:['#C62828','#fff'];}
 function lDash(sn){
   var codes=Object.keys(sn.st).sort();
-  var tiles=codes.map(function(s){var r=lRow(sn.st[s]),b=LBAND[lBand(r.g)];
+  var tiles=codes.map(function(s){var r=lRow(sn.st[s]),b=lVBand(r.g);
     function gi(lab,g){return '<span><small>'+lab+'</small><b>'+gp(g)+'</b></span>';}
     return '<button class="ct et" style="background:'+b[0]+';color:'+b[1]+'" onclick="go(\'lstores\')"><span class="r1"><span class="p">'+gp(r.g)+'</span></span><span class="nm">'+s+' '+esc(sn.names[s]||'')+'</span>'+
      '<span class="lsv">'+rs(r.ty)+' <i>vs '+rs(r.ly)+'</i></span>'+
