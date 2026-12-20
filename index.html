@@ -3758,6 +3758,8 @@ function ttgXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');x
   var ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[6,26,7,11,9,11,12,30,13,9,9,8,13,9].map(function(w){return {wch:w};});for(var i=2;i<=L.length;i++){var cc=ws['L'+i];if(cc)cc.z='0.0%';}
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tata Tea Gold');try{XLSX.writeFile(wb,'Tata_Tea_Gold_500g_'+d.slice(8,10)+'_'+MON[+d.slice(5,7)-1]+'.xlsx');}catch(e){toast('Download not available here');}}
 // tile inside Daily KPI's Trackers (everyone)
+(function(){var bc=snapCaption;snapCaption=function(){if(S.view!=='ttg')return bc.apply(this,arguments);var n=new Date(),h=n.getHours(),m=n.getMinutes(),d=TTP.d||todayStr();   // 20 Dec: own snapshot title
+  return 'Tata Tea Gold 500g · '+fD(d)+(d===todayStr()?' · Sale till '+((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM'):'');};})();
 (function(){var bk=window.vKpi;window.vKpi=function(){ttgLoadBuilt();var h=bk(),B=S.data?ttgBase():null,txt='Store-wise Tata Tea Gold 500g sale against the daily target. Stock refreshes every day with the previous day\'s sale deducted.';
   var tl='<button class="tile glass" onclick="openTtg()"><div class="ic" style="background:#B8860B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TTG_IC+'</svg></div><h3>Tata Tea Gold 500g Tracker</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
