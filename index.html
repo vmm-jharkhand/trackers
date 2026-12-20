@@ -1109,10 +1109,11 @@ function lDash(sn){
   var IC={tg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>',
    cart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4H2V2h4.6l.9 2H21l-3.4 8H8.1l-.9 2H19v2H4l2.2-4.3L5.2 4z"/></svg>',
    usr:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="7" r="4.5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg>'};
-  function box(ic,bg,unit,items){return '<div class="vkb glass"><div class="vkh"><i style="background:'+bg+'">'+ic+'</i><small>('+unit+')</small></div><div class="vki">'+items.map(function(x){return '<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></div>';}
+  function row(items){return '<div class="vki">'+items.map(function(x){return '<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div>';}
+  function box(ic,bg,unit,items,items2){return '<div class="vkb glass'+(items2?' v2':'')+'"><div class="vkh"><i style="background:'+bg+'">'+ic+'</i><small>('+unit+')</small></div>'+row(items)+(items2?row(items2):'')+'</div>';}
   var kp='<div class="vkpis">'+box(IC.tg,'#F57C00','In %',[['Ach. Target',pc(ach)],['Sales Growth',pc(r.g)],['NOB Growth',pc(r.ng)]])+
    box(IC.cart,'#FFA000','In lacs',[['Target',tg?vLac(tg):'–'],['Sale',vLac(r.ty)],['Ly-Sale',vLac(r.ly)]])+
-   box(IC.usr,'#0B5394','Value',[['ABV',r.abv[0].toFixed(2)],['Ly-ABV',r.abv[1].toFixed(2)]])+'</div>';
+   box(IC.usr,'#0B5394','Value',[['NOB',n0(r.nob[0])],['Ly-NOB',n0(r.nob[1])],['NOB Growth',pc(r.ng)]],[['ABV',r.abv[0].toFixed(2)],['Ly-ABV',r.abv[1].toFixed(2)],['ABV Growth',pc(lGr(r.abv[0],r.abv[1]))]])+'</div>';
   var mx=Math.max.apply(null,t.ty.concat(t.ly).concat([1])),SN=['APP','GM','FM'];
   var bars=[0,1,2].map(function(i){var g=r.sg[i],on=S.lxseg===i,h=function(v){return Math.max(0,v/mx*100).toFixed(1)+'%';};
     return '<div class="vsg'+(on?' on':'')+'" role="button" tabindex="0" onclick="lxSeg('+i+')" title="Tap for division-wise performance"><span class="vgl" style="background:'+(g==null?'#9aa':g<0?'#F4A6A0':'#A8D08D')+'">'+gp(g)+'</span>'+
@@ -3365,7 +3366,7 @@ function lxDash(sn){
 /* 20 Dec: Vishal-style LFL dashboards */
 .vdash .vkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .vkb{background:#fff!important;border-radius:4px!important;padding:12px 10px 16px}.vkh{display:flex;justify-content:center;align-items:center;gap:14px}.vkh i{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}.vkh small{color:#2E75B6;font-size:12.5px}
-.vki{display:flex;justify-content:space-around;margin-top:14px;text-align:center}.vki b{display:block;color:#2E75B6;font-weight:400;font-size:22px}.vki span{display:block;color:#2E75B6;font-size:14.5px;margin-top:8px}
+.vki{display:flex;justify-content:space-around;margin-top:14px;text-align:center}.vki b{display:block;color:#2E75B6;font-weight:400;font-size:22px}.vkb.v2 .vki{margin-top:8px}.vkb.v2 .vki b{font-size:18px}.vkb.v2 .vki span{margin-top:3px;font-size:13px}.vkb.v2 .vki>div{flex:1}.vki span{display:block;color:#2E75B6;font-size:14.5px;margin-top:8px}
 .vdash .vrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .vch{background:#fff!important;border-radius:4px!important;padding:12px 14px}.vct{text-align:center;font-weight:700;color:#555;font-size:13px;letter-spacing:.04em}.vct small{font-weight:400;color:#888}
 .vbars{display:flex;gap:10px;height:300px;margin-top:8px;border-bottom:1px solid #ddd}.vsg{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:6px;padding:4px 2px 0}.vsg:hover,.vsg.on{background:#eef5fb;box-shadow:0 0 0 2px #0068A9 inset}
