@@ -54,7 +54,7 @@
     tpl = findTpl(div, type);
     if (!tpl) { info.innerHTML = '<span class="badge draft">No template</span> No template saved for this division and type yet. Please ask the admin.'; $('#c3').classList.add('off'); $('#c4').classList.add('off'); return; }
     info.innerHTML = (tpl.approved ? '<span class="badge ok">Approved template</span> ' : '<span class="badge draft">Draft template – not yet approved</span> ');
-    // offer types (e.g. Group 2: SEL = Buy X Get Y Free / Value Off / % Off; A5, A4 = Flat Price / Value Off / Buy X Get Y Free / % Off)
+    // offer types (e.g. Group 2: SEL = Buy X Get Y Free / Value Off / % Off; GM and FMCG A5, A4 = Flat Price / Value Off / Buy X Get Y Free / % Off)
     const vs = tpl.variants || null; $('#offWrap').style.display = vs && vs.length > 1 ? '' : 'none';
     const ex = !!tpl.extra; $('#cditWrap').style.display = ex ? '' : 'none'; $('#pnLbl').textContent = ex ? 'Product Description' : 'Product Name';
     ta.placeholder = tpl.noPh ? '' : tpl.ph ? tpl.ph : ex ? 'e.g. PRESTIGE COOKWARESET' : 'e.g. ROUND NECK T-SHIRT';
