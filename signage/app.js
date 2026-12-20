@@ -54,7 +54,7 @@
     tpl = findTpl(div, type);
     if (!tpl) { info.innerHTML = '<span class="badge draft">No template</span> No template saved for this division and type yet. Please ask the admin.'; $('#c3').classList.add('off'); $('#c4').classList.add('off'); return; }
     info.innerHTML = (tpl.approved ? '<span class="badge ok">Approved template</span> ' : '<span class="badge draft">Draft template – not yet approved</span> ');
-    // offer types (e.g. Group 2: SEL = Buy X Get Y Free / Value Off / % Off; A5, A4 = Flat Price / Value Off)
+    // offer types (e.g. Group 2: SEL = Buy X Get Y Free / Value Off / % Off; A5, A4 = Flat Price / Value Off / Buy X Get Y Free / % Off)
     const vs = tpl.variants || null; $('#offWrap').style.display = vs && vs.length > 1 ? '' : 'none';
     const ex = !!tpl.extra; $('#cditWrap').style.display = ex ? '' : 'none'; $('#pnLbl').textContent = ex ? 'Product Description' : 'Product Name';
     ta.placeholder = tpl.noPh ? '' : tpl.ph ? tpl.ph : ex ? 'e.g. PRESTIGE COOKWARESET' : 'e.g. ROUND NECK T-SHIRT';
@@ -161,6 +161,13 @@
     pages.forEach(p => area.appendChild(p)); fitAll(area);
     let st = $('#pageStyle'); if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
     st.textContent = `@page{size:${tpl.page.w}pt ${tpl.page.h}pt;margin:0}`;
+    // Save as PDF file name = division short name + signage type, e.g. "HH A5"
+    const SHORT = { mens: 'MENS', ladies: 'LADIES', kids: 'KIDS', footwear: 'FW', lifestyle: 'LS', household: 'HH', homefurn: 'HF', sportstoys: 'S&T', travel: 'TA', stationery: 'STAT', cdit: 'CDIT', food: 'FOOD', nonfood: 'NF', staple: 'STAPLE' };
+    const fname = ((SHORT[divSel] || (divSel || '').toUpperCase()) + ' ' + tpl.type).trim();
+    const docs = [document]; try { if (window.parent !== window && window.parent.document) docs.push(window.parent.document); } catch (e) {}
+    const old = docs.map(d => d.title); docs.forEach(d => d.title = fname);
+    const back = () => { docs.forEach((d, i) => d.title = old[i]); window.removeEventListener('afterprint', back); };
+    window.addEventListener('afterprint', back); setTimeout(back, 60000);
     setTimeout(() => window.print(), 80);
   }
 

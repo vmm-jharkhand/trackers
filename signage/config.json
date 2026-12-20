@@ -3293,7 +3293,7 @@
     "h": 842
    },
    "background": null,
-   "note": "Copied from GM A-5 PDF: ₹ price 170 pt, name 25 pt, MRP 25 pt struck through (Value Off). Flat Price = price + name only.",
+   "note": "Copied from GM A-5 PDF: ₹ price 170 pt, name 25 pt, MRP 25 pt struck through (Value Off). Flat Price = price + name only. Buy X Get Y Free / % Off (BUY 1 GET 20% OFF) added 20 Dec 2026, same wording as GM SEL.",
    "variants": [
     {
      "id": "flat",
@@ -3390,6 +3390,168 @@
            "f": "mrp"
           }
          ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bxgx",
+     "label": "Buy X Get Y Free",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET "
+        },
+        {
+         "k": "f",
+         "f": "gy"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "FREE"
+        }
+       ]
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pct",
+     "label": "% Off",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ]
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
         }
        ]
       }
@@ -3409,7 +3571,7 @@
     "h": 842
    },
    "background": null,
-   "note": "A4 artwork not received yet – using the A5 layout.",
+   "note": "A4 artwork not received yet – using the A5 layout. Buy X Get Y Free / % Off (BUY 1 GET 20% OFF) added 20 Dec 2026, same wording as GM SEL.",
    "variants": [
     {
      "id": "flat",
@@ -3506,6 +3668,168 @@
            "f": "mrp"
           }
          ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bxgx",
+     "label": "Buy X Get Y Free",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET "
+        },
+        {
+         "k": "f",
+         "f": "gy"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "FREE"
+        }
+       ]
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pct",
+     "label": "% Off",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ]
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
         }
        ]
       }
