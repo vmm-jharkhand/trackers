@@ -1099,7 +1099,7 @@ function lSsr(sn,mode,mtd){
    '<div class="sub" style="margin-top:6px">'+MD.lab+' divisions, LFL stores, from the sales portal MC export'+(mode==='a'?'; MC Type from the MC Code vs MC Type list':'')+'. Diff = TY_V − LY_V. '+(mtd?'Month to date, '+fD(o.from)+' – '+fD(o.through)+' (full days only; today\'s live sale is not included). Each morning yesterday\'s final full-day sale is added.':past?'':'Today\'s figures are partial until store close.')+'</div></div>';
 }
 // 20 Dec: store cards coloured like the Vishal live sale portal: red below 0%, light green 0% to 9.99%, dark green 10% and above
-function lVBand(g){var p=g==null?100:Math.round(g*10000)/100;return p>=10?['#548235','#fff']:p>=0?['#8BC34A','#111']:['#C62828','#fff'];}
+function lVBand(g){var p=g==null?100:Math.round(g*10000)/100;return p>=10?['#548235','#000']:p>=0?['#8BC34A','#000']:['#C62828','#000'];}
 function lDash(sn){
   var codes=Object.keys(sn.st).sort();
   var tiles=codes.map(function(s){var r=lRow(sn.st[s]),b=lVBand(r.g);
