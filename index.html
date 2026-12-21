@@ -3582,6 +3582,7 @@ function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(
 .bb .bb-rvr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bb .bb-rvr .bb-in{flex:1 1 220px;width:auto;padding:7px 10px}
 .bb .bb-btn.bb-ok{background:#107c10;border-color:#107c10;color:#fff}
+.bb .bb-btn.bb-fade{opacity:.3}.bb .bb-btn.bb-fade:hover{opacity:.6}
 .bb .bb-btn.bb-dis{background:#c50f1f;border-color:#c50f1f;color:#fff}
 .bb .bb-demo{display:inline-block;background:#fff4ce;color:#8a5a00;border-radius:4px;padding:3px 8px;font-size:12px;font-weight:600}
 @media(max-width:700px){.bb .bb-bar .vw{display:none}.bb .bb-bar .vw+select{margin-left:auto}.bb .bb-slots .bb-ph{aspect-ratio:4/3}.bb .bb-slots{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.bb .bb-slots .bb-sl:last-child{grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.bb .bb-it{padding:14px 12px}.bb .bb-it b{font-size:15px}}
@@ -3592,8 +3593,8 @@ function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(
 // Saved on the Communication Update backend (sheet tab "BB", Drive folder BB-<area>; actions bbLoad / bbSave / bbMark; files read with cuPhoto).
 var BB_AREAS=[
  {id:'ki',n:'KI-Baby World',s:'Kids & Infant – Baby World section',c:'#0068A9',d:'2026-12-21'},
- {id:'hyg',n:'PPT Confirmation – Hygiene Standard',s:'Hygiene standards as per the PPT',c:'#2E7D32',d:'2026-12-22'},
- {id:'ops',n:'PPT Confirmation – Ops Excellence',s:'Ops excellence points as per the PPT',c:'#C2006F',d:'2026-12-23'}];
+ {id:'hyg',n:'PPT Confirmation – Hygiene Standard',s:'Hygiene standards as per the PPT',c:'#2E7D32',d:'2026-12-22',ppt:1},
+ {id:'ops',n:'PPT Confirmation – Ops Excellence',s:'Ops excellence points as per the PPT',c:'#C2006F',d:'2026-12-23',ppt:1}];
 var BB_N=5,BB_SRV=null,BB_BUSY=false,BB_ERR='',BB_SHOTS={},BB_GEO={},BB_FILE=null,BB_FMAX=10*1024*1024,BB_IQ=[],BB_IN=0;
 function bbOk(){return !!S.user;}
 function bbIsAM(){return !!(S.user&&S.user.role==='AM');}
@@ -3633,7 +3634,7 @@ function bbList(st){var t=bbToday();
   if(st){var r=bbRec(d,a.id,st);pl=!r?(t>d?'<span class="pl" style="color:#c50f1f">Not sent</span>':t===d?'<span class="pl" style="color:#c50f1f">Due today</span>':'<span class="pl" style="color:'+a.c+'">Pending</span>'):r.st==='redo'?'<span class="pl" style="color:#c50f1f">Disapproved – Submit again</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
   else if(bbIsAM()){var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':a.c)+'">'+n+'/'+CTU_ST.length+' stores</span>';}
   else pl='';
-  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+(a.d?' – '+bbDay(a.d):'')+'</b><small>'+esc(a.s)+' · photos, PPT/PDF + remarks</small></span>'+pl+'</button>';}).join('')+'</div>';}
+  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+(a.d?' – '+bbDay(a.d):'')+'</b><small>'+esc(a.s)+' · '+(a.ppt?'PPT/PDF + remarks':'photos, PPT/PDF + remarks')+'</small></span>'+pl+'</button>';}).join('')+'</div>';}
 function bbBack(){return '<div style="margin-bottom:10px"><button class="bb-btn" onclick="bbGo(null)">‹ All areas</button></div>';}
 // ---- store view: 5 photo slots (Take with camera or Upload from gallery), optional PPT/PDF, mandatory remarks
 function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbDay(t)+' · '+esc(a.s)+'</small></div>';
@@ -3643,17 +3644,17 @@ function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="b
    (r.st!=='ok'?'<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};BB_FILE=null;render()">Send again</button></div>':'')+'</div>';return h;}
  if(r&&r.st==='redo')h+='<div class="bb-kp" style="display:block"><span class="pe">Disapproved by AM – work the area again and submit again.</span>'+(r.amRem?'<div style="margin-top:4px;color:#424242"><b style="font-size:13px">AM remarks:</b> “'+esc(r.amRem)+'”</div>':'')+'</div>';
  else if(bbToday()<t)h+='<div class="bb-kp"><span>This area is for <b style="font-size:14px">'+bbDay(t)+'</b>. You can send it now or on that day.</span></div>';
- var have=0;h+='<div class="bb-slots">';for(var i=0;i<BB_N;i++){var p=BB_SHOTS[i];if(p)have++;
+ var have=0;S.bbPpt=!!a.ppt;h+=a.ppt?'<div style="padding:12px 14px 0">':'<div class="bb-slots">';for(var i=0;i<(a.ppt?0:BB_N);i++){var p=BB_SHOTS[i];if(p)have++;
   h+='<div class="bb-sl'+(p?' on':'')+'"><div class="bb-ph"'+(p?' onclick="cuZoom(this)"':'')+'>'+(p?'<img src="'+p+'" alt=""><button class="x" onclick="event.stopPropagation();delete BB_SHOTS['+i+'];render()" aria-label="Remove">✕</button>':CU_CAM)+'<span class="lb">Photo '+(i+1)+'</span></div>'+
    '<div class="bb-act"><label>📷 Take<input type="file" accept="image/*" capture="environment" onchange="bbShot(this,'+i+',0)"></label><label>🖼 Upload<input type="file" accept="image/*" onchange="bbShot(this,'+i+',1)"></label></div></div>';}
  h+='</div><div class="bb-ft">'+bbFileBox()+'<label style="display:block;font-size:13px;font-weight:700;margin:0 0 4px">Remarks <span style="color:#c50f1f">*</span></label><textarea placeholder="What was done in this area (required)" oninput="S.bbRem=this.value;bbBtn('+have+')">'+esc(S.bbRem||'')+'</textarea>'+
   '<button class="bb-send" id="bbSend" onclick="bbSend(\''+a.id+'\',\''+st+'\')"></button>'+
   (S.bbRe?'<div style="margin-top:8px"><button class="bb-btn" onclick="S.bbRe=0;BB_SHOTS={};BB_FILE=null;render()">Cancel</button></div>':'')+'</div></div>';
  setTimeout(function(){bbBtn(have);},0);return h;}
-function bbBtn(have){var b=$('bbSend');if(!b||b.dataset.busy)return;var rm=!!(S.bbRem||'').trim();b.disabled=!rm;
+function bbBtn(have){var b=$('bbSend');if(!b||b.dataset.busy)return;var rm=!!(S.bbRem||'').trim(),nf=S.bbPpt&&!BB_FILE;b.disabled=!rm||nf;
  var bits=[];if(have)bits.push(have+' photo'+(have>1?'s':''));if(BB_FILE)bits.push('PPT/PDF');
- b.textContent=!rm?'Enter remarks to send':'Send'+(bits.length?' ('+bits.join(' + ')+')':'');}
-function bbFileBox(){return '<div style="margin:0 0 12px"><div style="font-size:13px;font-weight:700;margin:0 0 4px">PPT / PDF <span style="font-weight:400;color:#616161">(optional)</span></div>'+
+ b.textContent=nf?'Attach the PPT or PDF to send':!rm?'Enter remarks to send':'Send'+(bits.length?' ('+bits.join(' + ')+')':'');}
+function bbFileBox(){return '<div style="margin:0 0 12px"><div style="font-size:13px;font-weight:700;margin:0 0 4px">PPT / PDF '+(S.bbPpt?'<span style="color:#c50f1f">*</span>':'<span style="font-weight:400;color:#616161">(optional)</span>')+'</div>'+
  (BB_FILE?'<div style="display:flex;align-items:center;gap:8px;border:1px solid #d1d1d1;border-radius:6px;padding:8px 10px;background:#fff"><span style="font-size:18px">📄</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(BB_FILE.name)+' <span style="color:#616161;font-size:12px">· '+bbKb(BB_FILE.size)+'</span></span><button class="bb-btn" onclick="BB_FILE=null;render()">Remove</button></div>'
  :'<label class="bb-btn" style="display:inline-block;cursor:pointer;color:#0F6CBD">📎 Attach PPT or PDF<input type="file" style="display:none" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" onchange="bbFile(this)"></label>')+'</div>';}
 function bbFile(inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
@@ -3668,7 +3669,7 @@ function bbShot(inp,i,gal){var f=inp.files&&inp.files[0];inp.value='';if(!f)retu
   BB_SHOTS[i]=cv.toDataURL('image/jpeg',0.62);BB_GEO[i]=g?{lat:g.lat,lng:g.lng}:null;var y=window.scrollY;render();window.scrollTo(0,y);};
   im.onerror=function(){toast('Could not read that photo.');};im.src=fr.result;};fr.readAsDataURL(f);});}
 function bbSend(a,st){var ps=[],gs=[],ks=[];for(var i=0;i<BB_N;i++){if(BB_SHOTS[i]){ps.push(BB_SHOTS[i]);gs.push(BB_GEO[i]||null);ks.push(i);}}
- var rem=(S.bbRem||'').trim();if(!rem){toast('Enter the remarks.');return;}
+ var rem=(S.bbRem||'').trim();if(S.bbPpt&&!BB_FILE){toast('Attach the PPT or PDF.');return;}if(!rem){toast('Enter the remarks.');return;}
  var b=$('bbSend');if(b){b.disabled=true;b.dataset.busy=1;b.textContent='Sending… please wait';}
  cuApi('bbSave',{area:a,date:bbAD(a),store:st,photos:ps,geo:gs,file:BB_FILE?{name:BB_FILE.name,d:BB_FILE.d}:null,rem:rem,des:cuMe().des}).then(function(d){
   var L=BB_SRV.list,r=d.rec;for(var j=L.length-1;j>=0;j--)if(L[j].area===r.area&&L[j].date===r.date&&L[j].store===r.store)L.splice(j,1);L.push(r);
@@ -3677,7 +3678,7 @@ function bbSend(a,st){var ps=[],gs=[],ks=[];for(var i=0;i<BB_N;i++){if(BB_SHOTS[
  .catch(function(e){toast('Not sent: '+(e.message||e)+' – please try again.');if(b){delete b.dataset.busy;b.disabled=false;bbBtn(ps.length);}});}
 // ---- AM view: store-wise for the area on its date
 function bbAm(a,d){var got=CTU_ST.filter(function(s){return bbRec(d,a.id,s[0]);}),ok=got.filter(function(s){return bbRec(d,a.id,s[0]).st==='ok';}).length,miss=CTU_ST.filter(function(s){var r=bbRec(d,a.id,s[0]);return !r||r.st==='redo';});
- var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbDay(d)+' · '+esc(a.s)+' · photos (up to '+BB_N+'), PPT/PDF + remarks per store</small></div>'+
+ var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbDay(d)+' · '+esc(a.s)+' · '+(a.ppt?'PPT/PDF':'photos (up to '+BB_N+'), PPT/PDF')+' + remarks per store</small></div>'+
   '<div class="bb-kp"><span><b>'+bbCnt(d,a.id)+'</b>of '+CTU_ST.length+' stores sent</span><span><b>'+ok+'</b>approved</span><span><b>'+miss.length+'</b>pending</span></div><div class="bb-gal">';
  got.forEach(function(s){var r=bbRec(d,a.id,s[0]);
   h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+(r.des?', '+esc(r.des):'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="pe">Disapproved</span>':'<span style="color:#0F6CBD;font-weight:700">New</span>')+'</div>'+
@@ -3689,8 +3690,8 @@ function bbAm(a,d){var got=CTU_ST.filter(function(s){return bbRec(d,a.id,s[0]);}
 function bbReview(a,st,r){var id='bbAR_'+a.id+'_'+st;
  return '<div class="bb-rv">'+(r.amRem||r.amBy?'<div class="bb-rvs"><b>AM remarks'+(r.amAt?' ('+bbDay(r.amAt.slice(0,10))+' '+r.amAt.slice(11)+')':'')+':</b> '+(r.amRem?'“'+esc(r.amRem)+'”':'<span style="color:#9e9e9e">none</span>')+'</div>':'')+
   '<div class="bb-rvr"><input id="'+id+'" class="bb-in" placeholder="AM remarks (optional)" maxlength="500" value="'+esc(r.amRem||'')+'">'+
-  '<button class="bb-btn bb-ok" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'ok\',this)">'+(r.st==='ok'?'✓ Approved':'Approve')+'</button>'+
-  '<button class="bb-btn bb-dis" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'redo\',this)">'+(r.st==='redo'?'✗ Disapproved – Submit Again':'Disapproved – Submit Again')+'</button></div></div>';}
+  '<button class="bb-btn bb-ok'+(r.st==='redo'?' bb-fade':'')+'" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'ok\',this)">'+(r.st==='ok'?'✓ Approved':'Approve')+'</button>'+
+  '<button class="bb-btn bb-dis'+(r.st==='ok'?' bb-fade':'')+'" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'redo\',this)">'+(r.st==='redo'?'✗ Disapproved – Submit Again':'Disapproved – Submit Again')+'</button></div></div>';}
 function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'';if(btn)btn.disabled=true;cuApi('bbMark',{area:a,date:bbAD(a),store:s,st:st,amRem:amRem}).then(function(d){var L=BB_SRV.list;for(var j=0;j<L.length;j++)if(L[j].area===a&&L[j].date===d.rec.date&&L[j].store===s)L[j]=d.rec;
   toast(st==='ok'?s+' approved.':s+' disapproved – the store has to submit again.');var y=window.scrollY;render();window.scrollTo(0,y);}).catch(function(e){if(btn)btn.disabled=false;toast(e.message||String(e));});}
 (function(){var b0=render0;render0=function(){if(S.view==='bb'){ZC={};renderBb();return;}return b0.apply(this,arguments);};
