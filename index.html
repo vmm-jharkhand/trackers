@@ -3685,7 +3685,7 @@ function bbSend(a,st){var ps=[],gs=[],ks=[];for(var i=0;i<BB_N;i++){if(BB_SHOTS[
   BB_SHOTS={};BB_GEO={};BB_FILE=null;S.bbRem='';S.bbRe=0;toast('Sent – AM can see it now.');render();window.scrollTo(0,0);})
  .catch(function(e){toast('Not sent: '+(e.message||e)+' – please try again.');if(b){delete b.dataset.busy;b.disabled=false;bbBtn(ps.length);}});}
 // ---- AM view: store-wise for the area on its date
-function bbAm(a,d){var got=CTU_ST.filter(function(s){return bbRec(d,a.id,s[0]);}),ok=got.filter(function(s){return bbRec(d,a.id,s[0]).st==='ok';}).length,miss=CTU_ST.filter(function(s){var r=bbRec(d,a.id,s[0]);return !r||r.st==='redo';});
+function bbAm(a,d){var got=CTU_ST.filter(function(s){return bbRec(d,a.id,s[0]);}).sort(function(x,y){var p=bbRec(d,a.id,x[0]).at||'',q=bbRec(d,a.id,y[0]).at||'';return p<q?1:p>q?-1:0;}),ok=got.filter(function(s){return bbRec(d,a.id,s[0]).st==='ok';}).length,miss=CTU_ST.filter(function(s){var r=bbRec(d,a.id,s[0]);return !r||r.st==='redo';});
  var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbDay(d)+' · '+esc(a.s)+' · '+(a.ppt?'PPT/PDF':'photos (up to '+BB_N+'), PPT/PDF')+' + remarks per store</small></div>'+
   '<div class="bb-kp"><span><b>'+bbCnt(d,a.id)+'</b>of '+CTU_ST.length+' stores sent</span><span><b>'+ok+'</b>approved</span><span><b>'+miss.length+'</b>pending</span></div><div class="bb-gal">';
  got.forEach(function(s){var r=bbRec(d,a.id,s[0]);
