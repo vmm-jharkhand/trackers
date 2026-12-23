@@ -28,6 +28,7 @@
   function mk(cls, css) { const d = document.createElement('div'); d.className = 'sg-el ' + cls; Object.assign(d.style, css); return d; }
 
   function buildElement(el, item, opts, cfg) {
+    const hi = item && item.lang === 'hi', HF = hi ? ",'VMM Hindi'" : '', WS = hi ? '.12em' : '';   // Hindi signage: Hindi letters come from the Hindi font, numbers and MRP stay Helvetica
     const fam = (cfg && (cfg.fonts || []).find(f => f.id === el.font))?.family || 'HN Cn';
     if (el.t === 'rule') {
       const th = el.th || 1;
@@ -40,9 +41,9 @@
     }
     if (el.t === 'line') {   // one text line built from parts: {k:'lit',v} {k:'rs'} {k:'f',f:'mrp'} {k:'strk',parts:[…],l,r,t,h}; part s = size, r = rise, mr = gap after (pt)
       const base = Math.max(el.size, ...(el.parts || []).map(p => p.s || 0));
-      const d = mk('line', { left: el.x + 'pt', width: el.w + 'pt', textAlign: el.align || 'center', whiteSpace: 'nowrap', lineHeight: 1, fontFamily: `'${fam}'` });
+      const d = mk('line', { left: el.x + 'pt', width: el.w + 'pt', textAlign: el.align || 'center', whiteSpace: 'nowrap', lineHeight: 1, fontFamily: `'${fam}'${HF}`, wordSpacing: WS });
       const val = f => { if (f === 'price.i' || f === 'price.d') { const p = cleanNum(item.price).split('.'); return f === 'price.i' ? p[0] : (p[1] ? '.' + (p[1] + '00').slice(0, 2) : ''); }   // price split: rupees / paise (paise printed smaller)
-        const v = item[f]; return /^(mrp|price|price2|bx|gy|pct)$/.test(f) ? cleanNum(v) : String(v || '').trim().toUpperCase(); };
+        const v = item[f]; return /^(mrp|price|price2|bx|gy|pct)$/.test(f) ? cleanNum(v) : hi ? String(v || '').trim() : String(v || '').trim().toUpperCase(); };
       const part = p => { const sz = p.s || el.size, st = `position:relative;${p.mr ? 'margin-right:' + p.mr + 'pt;' : ''}`, at = `data-s="${sz}"${p.r ? ` data-r="${p.r}"` : ''}${(p.b || (el.bold && p.b !== 0)) ? ' data-b="1"' : ''} style="${st}"`;
         if (p.k === 'rs') return `<span class="rs" ${at}>\`</span>`;
         if (p.k === 'f') return `<span ${at}>${esc(val(p.f))}</span>`;
@@ -62,13 +63,13 @@
       return d;
     }
     // name
-    const d = mk('name', { left: el.x + 'pt', width: el.w + 'pt', textAlign: el.align || 'center', fontFamily: `'${fam}',Arial,sans-serif`, wordBreak: 'normal', overflowWrap: 'anywhere' });
+    const d = mk('name', { left: el.x + 'pt', width: el.w + 'pt', textAlign: el.align || 'center', fontFamily: `'${fam}'${HF},Arial,sans-serif`, wordSpacing: WS, wordBreak: 'normal', overflowWrap: 'anywhere' });
     let txt = String(item.name || '').trim().replace(/[ \t]+/g, ' ');
-    if (el.case === 'upper') txt = txt.toUpperCase(); else if (el.case === 'lower') txt = txt.toLowerCase();
+    if (hi) { /* keep 900g, 1kg as typed */ } else if (el.case === 'upper') txt = txt.toUpperCase(); else if (el.case === 'lower') txt = txt.toLowerCase();
     if (opts.spell) {
       d.innerHTML = txt.split('\n').map(line => { let out = '', last = 0; line.replace(/[A-Za-z][A-Za-z']*/g, (w, i) => { out += esc(line.slice(last, i)) + (opts.spell.isWrong(w) ? `<span class="miss">${esc(w)}</span>` : esc(w)); last = i + w.length; return w; }); return out + esc(line.slice(last)); }).join('<br>');
     } else d.innerHTML = txt.split('\n').map(esc).join('<br>');
-    const lh = el.lineHeight || 1.1, maxLines = el.lines || 1;
+    const lh = Math.max(el.lineHeight || 1.1, hi ? 1.15 : 0), maxLines = el.lines || 1;
     d._fit = () => { let s = el.size; const min = el.minSize || 8;
       const place = () => { d.style.fontSize = s + 'pt'; d.style.lineHeight = lh; d.style.top = (el.baseline - ((lh - 1) / 2 + ASC) * s) + 'pt'; };
       place();

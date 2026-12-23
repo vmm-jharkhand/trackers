@@ -70,3 +70,8 @@ button.b:disabled{opacity:.4;cursor:not-allowed}
   .sg-page:last-child{page-break-after:auto;break-after:auto}
   .sg-el .miss{text-decoration:none!important}
 }
+
+/* Hindi signage (AM demo) */
+.hiBox{margin-top:12px;padding:11px 12px;border:1px solid #f0c9d8;background:#fff7fa;border-radius:8px;font-size:13px}
+.hiBox textarea,.hiBox input{font-size:17px;line-height:1.4}.hiBox textarea{resize:vertical}
+.hiBox .chk{margin-top:8px;background:#fff1d6;border:1px solid #f0d49a;border-radius:8px;padding:7px 9px;color:#6b4500}
