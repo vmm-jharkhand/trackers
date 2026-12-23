@@ -27,9 +27,14 @@
   if (/[?&]hi=1(&|$)/.test(location.search)) $('#cLang').style.display = '';
   $$('#langSeg button').forEach(b => b.onclick = async () => {
     lang = b.dataset.l; $$('#langSeg button').forEach(x => x.classList.toggle('on', x === b));
-    if (lang === 'hi') { try { await Promise.all([VMMHindi.loadFont(), VMMHindi.load('hi-words.txt')]); } catch (e) { toast('Hindi font or word list did not load. Check the internet and try again.'); } }
-    toHindi(true); pickTpl();
+    if (lang === 'hi') { try { await Promise.all([useFont($('#hfont').value), VMMHindi.load('hi-words.txt')]); } catch (e) { toast('Hindi font or word list did not load. Check the internet and try again.'); } }
+    $('#hfWrap').style.display = lang === 'hi' ? '' : 'none'; toHindi(true); pickTpl();
   });
+  async function useFont(want) {
+    const got = await VMMHindi.loadFont(want), miss = want === 'kokila' && got !== 'kokila'; $('#hfont').value = got;
+    $('#hfMsg').innerHTML = miss ? '<b>Kokila is not installed on this computer</b>, so the built-in font is used. To add it: Windows Settings → System → Optional features → View features → <b>Devanagari Supplemental Fonts</b>. Then close and reopen the browser.' : '';
+  }
+  $('#hfont').onchange = async () => { try { await useFont($('#hfont').value); } catch (e) { toast('The Hindi font did not load.'); } live(); };
   function toHindi(force) {   // refill a Hindi box only when its English changed, so corrections stay
     $('#hiWrap').style.display = lang === 'hi' ? '' : 'none'; if (lang !== 'hi') return;
     HF.forEach(([en, h]) => { const v = $(en).value, s = hiState[h] || {}; if (s.en === v && !(force && !s.edited)) return;
