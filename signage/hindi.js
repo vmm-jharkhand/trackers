@@ -68,7 +68,7 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
   }
   async function loadFont(want) {   // want: 'kokila' or 'std'; returns the one in use
     const use = want !== 'std' && await findKokila() ? 'kokila' : 'std';
-    if (use === 'std' && !fonts.std) fonts.std = await new FontFace('VMM Hindi', "url('fonts/hindi.woff2')", FD).load();
+    if (use === 'std' && !fonts.std) fonts.std = await new FontFace('VMM Hindi', "url('fonts/hindi.woff2?v=2')", FD).load();
     if (font !== fonts[use]) { if (font) document.fonts.delete(font); font = fonts[use]; document.fonts.add(font); }
     return use;
   }
