@@ -50,9 +50,27 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
   const UNIT = { G: 'g', GM: 'g', GMS: 'g', GRAM: 'g', GRAMS: 'g', KG: 'kg', KGS: 'kg', ML: 'ml', L: 'L', LTR: 'L', LTRS: 'L', LT: 'L', LITRE: 'L', LITER: 'L', W: 'W', WATT: 'W', WATTS: 'W', V: 'V', CM: 'cm', MM: 'mm', MTR: 'm', GSM: 'GSM', TC: 'TC', MAH: 'mAh', GB: 'GB' };
   const DEV = /[\u0900-\u097F]/;
   let extra = null, font = null;   // extra = hi-words.txt: { WORD: हिंदी }
-  function loadFont() {
-    if (!font) { font = new FontFace('VMM Hindi', "url('fonts/hindi.woff2')", { unicodeRange: 'U+0900-097F,U+200C-200D,U+25CC' }); document.fonts.add(font); }
-    return font.load();
+  /* Hindi letters: Kokila when it is installed on the computer (it is a Windows / Office font, so it may not be put on the website),
+     otherwise the built-in font. Both are brought to the same letter height as the artwork, 0.533 of the point size. */
+  const FD = { unicodeRange: 'U+0900-097F,U+200C-200D,U+25CC' }, LETTER = 0.533, fonts = {};
+  let kokila = null;   // null = not looked yet
+  async function findKokila() {
+    if (kokila) return true;
+    try {
+      const src = "local('Kokila'), local('Kokila Regular')", probe = await new FontFace('Kokila Probe', src).load(); document.fonts.add(probe);
+      const c = document.createElement('canvas').getContext('2d'); c.font = "200px 'Kokila Probe'";
+      const h = c.measureText('\u0915').actualBoundingBoxAscent / 200; document.fonts.delete(probe);
+      if (!(h > 0.1)) throw 0;
+      fonts.kokila = await new FontFace('VMM Hindi', src, Object.assign({ sizeAdjust: (LETTER / h * 100).toFixed(1) + '%' }, FD)).load();
+      kokila = true;
+    } catch (e) { kokila = false; }
+    return kokila;
+  }
+  async function loadFont(want) {   // want: 'kokila' or 'std'; returns the one in use
+    const use = want !== 'std' && await findKokila() ? 'kokila' : 'std';
+    if (use === 'std' && !fonts.std) fonts.std = await new FontFace('VMM Hindi', "url('fonts/hindi.woff2')", FD).load();
+    if (font !== fonts[use]) { if (font) document.fonts.delete(font); font = fonts[use]; document.fonts.add(font); }
+    return use;
   }
   function load(url) {
     if (extra) return Promise.resolve();
@@ -168,5 +186,5 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
     return tpl.type === 'A4' ? Object.assign({}, tpl, { elements: els.map(grow), page: { w: 842, h: 595 } }) : Object.assign({}, tpl, { elements: els });
   }
 
-  g.VMMHindi = { load, loadFont, translate, template, hasHindi: s => DEV.test(s) };
+  g.VMMHindi = { load, loadFont, findKokila, translate, template, hasHindi: s => DEV.test(s) };
 })(window);
