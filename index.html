@@ -3060,8 +3060,21 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
    cuI('Liquidation display','','Bring out the listed products and display at a prominent location with liquidation price','Prominent location',['Valid 23–31 Dec 2026','e.g. Usha Dry Iron 1000W ₹549 · Usha Aurora Iron ₹599 · Bajaj DX9 Iron ₹499','Orient Induction 1600W ₹1,999 / 2100W ₹2,099 · Prestige Astra IC ₹999 · Bajaj IC 1200W ₹1,499 / 1900W ₹2,299 · Prestige PIC20 Neo ₹1,499','Orient Infrared Cooktop ₹2,199 · Bajaj Ninja MG 750W ₹1,999 · Usha Colt MG ₹999 · Morphy MG ₹899','Morphy OTG 10L ₹1,999 / 20L ₹2,999 · Eureka Forbes VC ₹1,999 / Jazz ₹3,499','Aquaguard RO+UV SS ₹9,999 / RO+UV ₹6,499 / UV+HMR ₹6,999','Usha Immersion Rod ₹299 · Prestige 2.5L SS PC ₹999 · Prestige Rice Cookers ₹999','Prestige Kadhai ₹799 · Roti Tawa ₹299 · Eclipse extension ₹149','LED bulbs: Philips 18W ₹199 · Bajaj 14W ₹49 · Philips 8.5W ₹49']),
    cuI('Staff briefing','','Inform store staff about the liquidation and sell out all units'),
    cuI('Damaged units','','Shift damaged/unsaleable units to 0002 location on priority')],
-  att:["CDIT NON PL Liquidation - Eff 23rd Dec'26.xlsx"]}];
- L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:43,list:L};}
+  att:["CDIT NON PL Liquidation - Eff 23rd Dec'26.xlsx"]},
+ {id:44,subj:'Offer - HH_Steel Lunch Box',cat:'Offer change',recv:'2026-12-22T21:24',due:'2026-12-23T12:00',
+  items:[cuI('Steel Lunch Box (S_Lunch Box)','MRP ₹159','Buy 2 @ ₹149 each','Display & signage'),
+   cuI('Steel Lunch Box (S_Lunch Box)','MRP ₹399','Buy 2 @ ₹299 each','Display & signage',['Valid 23–31 Dec 2026','Signage PDF attached'])],
+  att:['Steel Lunch Box.pdf']},
+ {id:45,subj:'Christmas Special Offers – Footwear & Lifestyle | All India',cat:'Offer change',recv:'2026-12-22T21:26',due:'2026-12-23T14:00',
+  items:[cuI("FW shoes (ladies, men's & kids)",'','Buy any 2, get 30% off on 2nd pair','Footwear section'),
+   cuI('Winter slippers','MRP ₹299 & above','Buy any 2, get 40% off on 2nd pair','Footwear section',['Replaces the 30% winter slipper offer from 23 Dec']),
+   cuI('LS belts','','Buy any 2, get 30% off on 2nd piece','Lifestyle section'),
+   cuI("Women's bags & fashion bags",'MRP ₹299 & above','Buy any 2, get 30% off on 2nd piece','Lifestyle section'),
+   cuI('Winter scarf','MRP ₹179','40% off on 2nd piece','Lifestyle section'),
+   cuI('Earmuff','MRP ₹199','Buy 1 Get 1 free','Lifestyle section'),
+   cuI('Execution','','Valid 23–31 Dec 2026; brief store team, 100% signage, promote to customers','',['Signage for these offers comes 23 Dec by 12 noon'])],
+  att:[]}];
+ L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:45,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6,20];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
