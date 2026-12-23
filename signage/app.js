@@ -93,7 +93,6 @@
       if (!v) { setFields(''); $('#c3').classList.add('off'); $('#c4').classList.add('off'); clearPreview(); return; }
       tpl = Object.assign({}, tpl, { slots: v.slots, elements: v.elements, variants: null, extra: tpl.extra });
     }
-    if (lang === 'hi') tpl = VMMHindi.template(tpl);
     setFields(vs ? variant : ''); drawCheck();
     $('#c3').classList.remove('off'); $('#c4').classList.remove('off');
     clearPreview();
@@ -140,7 +139,8 @@
     if (tpl.extra && !$('#spec').value.trim()) return 'Enter the product specification.';
     if (lang === 'hi' && !$('#hname').value.trim()) return 'Enter the product name in Hindi.';
     if (lang === 'hi' && tpl.extra && !$('#hspec').value.trim()) return 'Enter the specification in Hindi.';
-    const p = VMM.cleanNum($('#mrp').value); if (!p || isNaN(+p) || +p <= 0) return variant === 'flat' ? 'Enter a valid price.' : 'Enter a valid MRP.';
+    let p = VMM.cleanNum($('#mrp').value); if (lang === 'hi' && (variant === 'bxgx' || variant === 'pct')) p = p.replace(/\+$/, '');   // "328+" as in the Hindi artwork
+    if (!p || isNaN(+p) || +p <= 0) return variant === 'flat' ? 'Enter a valid price.' : 'Enter a valid MRP.';
     const p2 = VMM.cleanNum($('#mrp2').value); if (!variant && p2 && (isNaN(+p2) || +p2 <= 0)) return 'Second price is not a number.';
     const num = id => { const v = VMM.cleanNum($('#' + id).value); return v && !isNaN(+v) && +v > 0; };
     if (variant === 'vo') { if (!num('oprice')) return 'Enter the offer price.'; if (+VMM.cleanNum($('#oprice').value) >= +VMM.cleanNum($('#mrp').value)) return 'Offer price must be less than MRP.'; }
@@ -150,12 +150,13 @@
     const q = parseInt($('#qty').value); if (!q || q < 1) return 'Number of signages must be 1 or more.';
     return '';
   }
+  const printTpl = () => lang === 'hi' ? VMMHindi.template(tpl, item()) : tpl;
   function render() {
     const err = validate(); $('#msg').textContent = err; if (err) { $('#print').disabled = true; return false; }
-    const qty = parseInt($('#qty').value), pages = buildPages(tpl, item(), qty, { spell: lang === 'hi' ? null : speller }, cfg);
+    const qty = parseInt($('#qty').value), T = printTpl(), pages = buildPages(T, item(), qty, { spell: lang === 'hi' ? null : speller }, cfg);
     const wrap = $('#pvWrap'); wrap.innerHTML = '';
     const showN = Math.min(pages.length, 4);
-    const avail = Math.max(240, wrap.clientWidth - 30), pw = tpl.page.w * PX, ph = tpl.page.h * PX;
+    const avail = Math.max(240, wrap.clientWidth - 30), pw = T.page.w * PX, ph = T.page.h * PX;
     const s = Math.min(avail / pw, 1, 720 / ph * (tpl.type === 'SEL' ? 1 : 1.25));
     for (let i = 0; i < showN; i++) {
       const outer = document.createElement('div'); outer.className = 'pvPage'; outer.style.width = pw * s + 'px'; outer.style.height = ph * s + 'px';
@@ -191,10 +192,10 @@
   async function doPrint() {
     await installFonts(cfg);
     const area = $('#printArea'); area.innerHTML = '';
-    const pages = buildPages(tpl, item(), parseInt($('#qty').value), { noGuides: false }, cfg);
+    const T = printTpl(), pages = buildPages(T, item(), parseInt($('#qty').value), { noGuides: false }, cfg);
     pages.forEach(p => area.appendChild(p)); fitAll(area);
     let st = $('#pageStyle'); if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
-    st.textContent = `@page{size:${tpl.page.w}pt ${tpl.page.h}pt;margin:0}`;
+    st.textContent = `@page{size:${T.page.w}pt ${T.page.h}pt;margin:0}`;
     // Save as PDF file name = division short name + signage type, e.g. "HH A5"
     const SHORT = { mens: 'MENS', ladies: 'LADIES', kids: 'KIDS', footwear: 'FW', lifestyle: 'LS', household: 'HH', homefurn: 'HF', sportstoys: 'S&T', travel: 'TA', stationery: 'STAT', cdit: 'CDIT', food: 'FOOD', nonfood: 'NF', staple: 'STAPLE' };
     const fname = ((SHORT[divSel] || (divSel || '').toUpperCase()) + ' ' + tpl.type + (lang === 'hi' ? ' HINDI' : '')).trim();

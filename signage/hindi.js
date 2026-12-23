@@ -127,22 +127,45 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
     return { text: t, check };
   }
 
-  /* English template → same template with Hindi offer wording (positions, sizes, lines, prices unchanged) */
-  function template(tpl) {
-    const swap = el => {
-      if (el.t === 'line') { const lits = (el.parts || []).filter(p => p.k === 'lit').map(p => p.v).join('|'), f = k => ({ k: 'f', f: k }), l = v => ({ k: 'lit', v });
-        let parts = null;
-        if (/^BUY /.test(lits)) parts = [l('खरीदें कोई भी '), f('bx')];
-        else if (lits === 'FREE') parts = [l('पाएं '), f('gy'), l(' मुफ्त')];
-        else if (/% OFF/.test(lits)) parts = [l('पाएं '), f('pct'), l('% की छूट')];
-        if (parts) {   // Hindi vowel signs hang below the letters: big offers sit a little higher (baselines as in the Hindi artwork); SEL offers stay clear of the divider
-          const o = { parts, bold: false };
-          if (el.w > 400) Object.assign(o, { x: 44, w: 508, baseline: el.baseline > 150 ? el.baseline - 11 : el.baseline - 3 }); else Object.assign(o, { x: el.x - 4, w: el.w - 2 });
-          return Object.assign({}, el, o); } }
-      if (el.t === 'name' && el.w === 115) return Object.assign({}, el, { x: el.x + 3, w: 98 });   // 12-per-sheet SEL: keep the name clear of the next price
-      return el; };
-    const els = a => a && a.map(swap);
-    return Object.assign({}, tpl, { elements: els(tpl.elements), slots: tpl.slots && tpl.slots.map(els) });
+  /* English template → same template with Hindi offer wording.
+     Sizes for A5/A4 are the ones Ajay gave on 23 Dec 2026 for A4 landscape: offer 125 pt with 116 pt line spacing, name and MRP 32 pt,
+     terms 9 pt, line 2.25 pt thick and 211 mm wide. They are kept here at A5 size (÷ √2); A4 is the A5 sign enlarged √2 on a landscape page. */
+  const R2 = Math.SQRT2, OFFER = 125 / R2, NAME = 32 / R2, TERMS = 9 / R2;
+  const f = k => ({ k: 'f', f: k }), l = v => ({ k: 'lit', v });
+  const litsOf = el => el.t === 'line' ? (el.parts || []).filter(p => p.k === 'lit').map(p => p.v).join('|') : '';
+  function offerParts(el, item) {
+    const t = litsOf(el);
+    if (/^BUY /.test(t)) return [l(cleanQty(item) === '1' ? 'खरीदें कोई ' : 'खरीदें कोई भी '), f('bx')];   // as in the artwork: कोई 1, कोई भी 2, कोई भी 3
+    if (t === 'FREE') return [l('पाएं '), f('gy'), l(' मुफ्त')];
+    if (/% OFF/.test(t)) return [l('पाएं '), f('pct'), l('% की छूट')];
+    return null;
+  }
+  const cleanQty = item => String((item && item.bx) || '').trim();
+  function sel(el, item) {
+    const parts = offerParts(el, item);
+    if (parts) return Object.assign({}, el, { parts, bold: false, x: el.x - 4, w: el.w - 2 });   // clear of the divider
+    if (el.t === 'name' && el.w === 115) return Object.assign({}, el, { x: el.x + 3, w: 98 });   // 12 per sheet: keep the name clear of the next price
+    return el;
+  }
+  function a5(els, item) {
+    const offer = els.some(el => offerParts(el, item)), terms = els.some(el => /MRP/.test(litsOf(el)));   // terms line on every sign with an offer
+    const out = els.map(el => {
+      const parts = offerParts(el, item);
+      if (parts) return Object.assign({}, el, { parts, bold: false, x: 28, w: 539, size: OFFER, baseline: /^BUY /.test(litsOf(el)) ? 118 : 200 });
+      if (el.t === 'rule' && offer) return Object.assign({}, el, { x1: 86, x2: 509, y1: 233, y2: 233, th: 2.25 / R2 });
+      if (el.t === 'name' && el.size === 25) return Object.assign({}, el, { size: NAME }, offer ? { baseline: 261 } : {});
+      if (/MRP/.test(litsOf(el))) return Object.assign({}, el, { size: NAME, parts: el.parts.map(p => p.k === 'lit' ? l('MRP ') : p) }, offer ? { baseline: 286 } : { baseline: 299 });
+      return el;
+    });
+    if (terms) out.push({ t: 'line', x: 382, w: 200, align: 'right', baseline: 353, size: TERMS, parts: [l('*नियम एवं शर्तें लागू')] });
+    return out;
+  }
+  const NUM = ['x', 'w', 'x1', 'x2', 'y1', 'y2', 'th', 'baseline', 'size', 'minSize', 's', 'r', 'mr'];
+  function grow(o) { const n = Object.assign({}, o); NUM.forEach(k => { if (typeof n[k] === 'number') n[k] *= R2; }); if (n.parts) n.parts = n.parts.map(grow); return n; }
+  function template(tpl, item) {
+    if (tpl.slots) return Object.assign({}, tpl, { slots: tpl.slots.map(a => a.map(el => sel(el, item))) });
+    const els = a5(tpl.elements || [], item);
+    return tpl.type === 'A4' ? Object.assign({}, tpl, { elements: els.map(grow), page: { w: 842, h: 595 } }) : Object.assign({}, tpl, { elements: els });
   }
 
   g.VMMHindi = { load, loadFont, translate, template, hasHindi: s => DEV.test(s) };
