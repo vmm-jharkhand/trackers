@@ -118,17 +118,26 @@ function liveSave_(db, sn, at) {
     }
   });
 }
-// Live Sale data: AM and SM get all stores; ASM and DM get only their own store (Focus MCs uses it).
-// The Live Sale tab itself is shown to AM only (portal, 19 Dec).
+// Live Sale data: AM gets all stores; everyone else (SM, ASM, DM) gets only their own store (23 Dec).
 // Returns the latest day's snapshot, with the previous days (up to 7 dates in all) under .days
 function liveScope_(o, u) {
   var role = String(u.role || '').toUpperCase();
-  if (role === 'ASM' || role === 'DM') {
+  if (role !== 'AM') {
     var s = String(u.store || '').toUpperCase(), st = {}, nm = {};
     if (o.st && o.st[s]) { st[s] = o.st[s]; nm[s] = (o.names || {})[s] || ''; }
     o.st = st; o.names = nm; o.region = st[s] ? st[s].dv : null; o.scoped = s;
     if (o.tga) { var tg = {}, tn = {}; if (o.tga[s]) { tg[s] = o.tga[s]; tn[s] = (o.tnames || {})[s] || ''; } o.tga = tg; o.tnames = tn; }
   }
+  return o;
+}
+// Apps / GM / FMCG SSR and SSR - MTD: AM gets all stores; everyone else only their own store's rows (23 Dec)
+function ssrScope_(o, u) {
+  if (!o || String((u && u.role) || '').toUpperCase() === 'AM') return o;
+  var s = String((u && u.store) || '').toUpperCase(), ix = -1;
+  (o.stores || []).forEach(function (x, i) { if (String(x[0]).toUpperCase() === s) ix = i; });
+  o.rows = ix < 0 ? [] : (o.rows || []).filter(function (r) { return r[0] === ix; }).map(function (r) { var c = r.slice(); c[0] = 0; return c; });
+  o.stores = ix < 0 ? [] : [o.stores[ix]];
+  o.scoped = s;
   return o;
 }
 function liveFor_(db, u) {
@@ -363,8 +372,8 @@ var handle_ = function (req) {
     return { ok: true, stores: Object.keys(ls.st).length, ssrRows: ssrRows, mtd: mtd };
   }
   if (req.action === 'liveSsrMtd') {
-    core.handle({ action: 'me', token: req.token });
-    return mtdView_();
+    var mu = core.handle({ action: 'me', token: req.token }).user;
+    return ssrScope_(mtdView_(), mu);
   }
   if (req.action === 'ssrMtdBase') {
     var mk = PropertiesService.getScriptProperties().getProperty('LIVE_KEY');
@@ -377,8 +386,7 @@ var handle_ = function (req) {
   if (req.action === 'liveSsr') {
     var su = core.handle({ action: 'me', token: req.token }).user;
     var so = ssrLoad_(String(req.date || ''));
-    // Apps SSR data stays open to every role: the Focus MCs tile uses it. The Live Sale tab itself is AM only (portal, 19 Dec).
-    return so;
+    return ssrScope_(so, su);
   }
   if (req.action === 'ctuLoad') {
     core.handle({ action: 'me', token: req.token });
