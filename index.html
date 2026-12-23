@@ -3750,6 +3750,8 @@ function bbAm(a,d){var got=CTU_ST.filter(function(s){return bbRec(d,a.id,s[0]);}
   h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+(r.des?', '+esc(r.des):'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="pe">Disapproved</span>':'<span style="color:#0F6CBD;font-weight:700">New</span>')+'</div>'+
    (r.photos&&r.photos.length?'<div class="bb-th">'+r.photos.map(function(p,i){return bbPh(p,String(i+1));}).join('')+'</div>':'<div style="font-size:12.5px;color:#616161">No photos</div>')+bbFileLink(r.file)+(r.rem?'<div style="font-size:12.5px;color:#424242;margin-top:6px">“'+esc(r.rem)+'”</div>':'')+bbReview(a,s[0],r)+'</div>';});
  if(!got.length)h+='<div class="bb-pend" style="background:#fff">No store has sent this area yet.</div>';
+ var nw=got.filter(function(s){return !bbRec(d,a.id,s[0]).st;});
+ if(nw.length)h+='<div class="bb-pend" style="background:#fff;text-align:center;padding:14px"><button class="bb-btn bb-ok" style="padding:10px 22px;font-size:14.5px" onclick="bbApproveAll(\''+a.id+'\',this)">✓ Approve all ('+nw.length+' new)</button><div style="font-size:12px;color:#616161;margin-top:6px">Approves every store still waiting for your review, with the AM remarks typed above. Disapproved and pending stores are not touched.</div></div>';
  if(miss.length)h+='<div class="bb-pend"><b>Pending ('+miss.length+'):</b> '+miss.map(function(s){return s[0]+' '+esc(s[1]);}).join(' · ')+'</div>';
  return h+'</div></div>';}
 // 19 Dec: AM review – Approve / Disapproved – Submit Again, each with optional AM remarks (shown to the store)
@@ -3758,6 +3760,12 @@ function bbReview(a,st,r){var id='bbAR_'+a.id+'_'+st;
   '<div class="bb-rvr"><input id="'+id+'" class="bb-in" placeholder="AM remarks (optional)" maxlength="500" value="'+esc(r.amRem||'')+'">'+
   '<button class="bb-btn bb-ok'+(r.st==='redo'?' bb-fade':'')+'" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'ok\',this)">'+(r.st==='ok'?'✓ Approved':'Approve')+'</button>'+
   '<button class="bb-btn bb-dis'+(r.st==='ok'?' bb-fade':'')+'" onclick="bbMark(\''+a.id+'\',\''+st+'\',\'redo\',this)">'+(r.st==='redo'?'✗ Disapproved – Submit Again':'Disapproved – Submit Again')+'</button></div></div>';}
+// 23 Dec: Approve all – every sent store still waiting for review in this area, one by one, with its typed AM remarks
+function bbApproveAll(a,btn){var d=bbAD(a),L=CTU_ST.filter(function(s){var r=bbRec(d,a,s[0]);return r&&!r.st;}).map(function(s){return s[0];});if(!L.length)return;
+ if(!confirm('Approve all '+L.length+' stores waiting for review?'))return;btn.disabled=true;var ok=0,bad=0,i=0;
+ (function next(){if(i>=L.length){toast(ok+' approved'+(bad?', '+bad+' failed – try again':'')+'.');var y=window.scrollY;render();window.scrollTo(0,y);return;}
+  var s=L[i++],ri=$('bbAR_'+a+'_'+s);btn.textContent='Approving '+i+' of '+L.length+'…';
+  cuApi('bbMark',{area:a,date:d,store:s,st:'ok',amRem:ri?ri.value.trim():''}).then(function(x){ok++;var R=BB_SRV.list;for(var j=0;j<R.length;j++)if(R[j].area===a&&R[j].date===x.rec.date&&R[j].store===s)R[j]=x.rec;}).catch(function(){bad++;}).then(next);})();}
 function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'';if(btn)btn.disabled=true;cuApi('bbMark',{area:a,date:bbAD(a),store:s,st:st,amRem:amRem}).then(function(d){var L=BB_SRV.list;for(var j=0;j<L.length;j++)if(L[j].area===a&&L[j].date===d.rec.date&&L[j].store===s)L[j]=d.rec;
   toast(st==='ok'?s+' approved.':s+' disapproved – the store has to submit again.');var y=window.scrollY;render();window.scrollTo(0,y);}).catch(function(e){if(btn)btn.disabled=false;toast(e.message||String(e));});}
 (function(){var b0=render0;render0=function(){if(S.view==='bb'){ZC={};renderBb();return;}return b0.apply(this,arguments);};
