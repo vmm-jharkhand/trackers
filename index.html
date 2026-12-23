@@ -2373,7 +2373,7 @@ function renderSgn(){
   if($('sgnFrame'))return;
   $('view').innerHTML='<div class="toolbar"><span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span><span class="sub">Choose division and type, enter product name and MRP, then Generate and Print.</span>'+
    '<span class="snapbtns" style="margin-left:auto"><a class="btn ghost sm" href="signage/admin.html" target="_blank" rel="noopener">⚙ Templates (admin)</a></span></div>'+
-   '<div class="sgnwrap"><iframe id="sgnFrame" src="signage/index.html?embed=1" title="Signage Printing"></iframe></div>';}
+   '<div class="sgnwrap"><iframe id="sgnFrame" src="signage/index.html?embed=1'+(S.user.role==='AM'?'&hi=1':'')+'" title="Signage Printing"></iframe></div>';}
 (function(){var b0=render0;render0=function(){if(S.view==='sgn'){ZC={};renderSgn();return;}return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(!sgnOk())return h;
   var t='<button class="tile glass" onclick="openSgn()"><div class="ic" style="background:#D84315"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></div><h3>Signage Printing</h3><p>Make price signages (SEL, A5, A4) with the approved templates and print them.</p></button>';

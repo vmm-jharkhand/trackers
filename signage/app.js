@@ -21,7 +21,32 @@
     speller.load('words.txt', cfg.dictionary).then(() => { checkSpelling(); if (generated) render(); }).catch(() => $('#okline').textContent = 'Spell checker dictionary not loaded.');
   }
 
-  /* ---------- team PIN ---------- */
+  /* ---------- language: English / Hindi (demo: the portal opens this page with hi=1 for AM only) ---------- */
+  let lang = 'en';
+  const HF = [['#pname', '#hname'], ['#spec', '#hspec'], ['#warr', '#hwarr']], hiState = {};   // English box → Hindi box
+  if (/[?&]hi=1(&|$)/.test(location.search)) $('#cLang').style.display = '';
+  $$('#langSeg button').forEach(b => b.onclick = async () => {
+    lang = b.dataset.l; $$('#langSeg button').forEach(x => x.classList.toggle('on', x === b));
+    if (lang === 'hi') { try { await Promise.all([VMMHindi.loadFont(), VMMHindi.load('hi-words.txt')]); } catch (e) { toast('Hindi font or word list did not load. Check the internet and try again.'); } }
+    toHindi(true); pickTpl();
+  });
+  function toHindi(force) {   // refill a Hindi box only when its English changed, so corrections stay
+    $('#hiWrap').style.display = lang === 'hi' ? '' : 'none'; if (lang !== 'hi') return;
+    HF.forEach(([en, h]) => { const v = $(en).value, s = hiState[h] || {}; if (s.en === v && !(force && !s.edited)) return;
+      const r = VMMHindi.translate(v); $(h).value = r.text; hiState[h] = { en: v, check: r.check, edited: false }; });
+    drawCheck();
+  }
+  const unchecked = () => lang !== 'hi' ? [] : HF.filter(([, h]) => h === '#hname' || (tpl && tpl.extra)).reduce((a, [, h]) => { const s = hiState[h]; return s && !s.edited ? a.concat(s.check) : a; }, []);
+  function drawCheck() {
+    $('#hiExtra').style.display = tpl && tpl.extra ? '' : 'none';
+    const c = unchecked();
+    $('#hiCheck').innerHTML = c.length ? '<div class="chk"><b>Please check:</b> not in the checked Hindi list, written by sound – ' + c.map(x => `${esc(x[0])} → <b>${esc(x[1])}</b>`).join(', ') + '</div>' : '';
+  }
+  HF.forEach(([en, h]) => {
+    $(en).addEventListener('input', () => { toHindi(); live(); });
+    $(h).addEventListener('input', () => { (hiState[h] = hiState[h] || { en: $(en).value, check: [] }).edited = true; drawCheck(); live(); });
+  });
+
 
   /* ---------- step 1-2: segment, then only that segment's divisions ---------- */
   let seg = '', divSel = '';
@@ -68,7 +93,8 @@
       if (!v) { setFields(''); $('#c3').classList.add('off'); $('#c4').classList.add('off'); clearPreview(); return; }
       tpl = Object.assign({}, tpl, { slots: v.slots, elements: v.elements, variants: null, extra: tpl.extra });
     }
-    setFields(vs ? variant : '');
+    if (lang === 'hi') tpl = VMMHindi.template(tpl);
+    setFields(vs ? variant : ''); drawCheck();
     $('#c3').classList.remove('off'); $('#c4').classList.remove('off');
     clearPreview();
   }
@@ -100,18 +126,20 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.ig) { speller.ignored.add(b.dataset.ig.toLowerCase()); }
     else { const re = new RegExp('\\b' + b.dataset.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'); ta.value = ta.value.replace(re, b.dataset.s); }
-    checkSpelling(); live();
+    checkSpelling(); toHindi(); live();
   });
   ['mrp', 'mrp2', 'qty', 'oprice', 'bx', 'gy', 'pct'].forEach(id => $('#' + id).addEventListener('input', () => live()));
   ['spec', 'warr'].forEach(id => $('#' + id).addEventListener('input', () => { const e = $('#' + id), u = e.value.toUpperCase(); if (u !== e.value) { const p = e.selectionStart; e.value = u; e.setSelectionRange(p, p); } live(); }));
 
   /* ---------- generate / preview ---------- */
-  function item() { const m = $('#mrp').value;
-    return { name: ta.value.trim(), mrp: m, price: variant === 'vo' ? $('#oprice').value : m, price2: variant ? '' : $('#mrp2').value, bx: $('#bx').value, gy: $('#gy').value, pct: $('#pct').value, spec: $('#spec').value, warr: $('#warr').value }; }
+  function item() { const m = $('#mrp').value, hi = lang === 'hi';
+    return { lang, name: (hi ? $('#hname') : ta).value.trim(), mrp: m, price: variant === 'vo' ? $('#oprice').value : m, price2: variant ? '' : $('#mrp2').value, bx: $('#bx').value, gy: $('#gy').value, pct: $('#pct').value, spec: $(hi ? '#hspec' : '#spec').value, warr: $(hi ? '#hwarr' : '#warr').value }; }
   function validate() {
     if (!tpl) return 'Select division and signage type first.';
     if (!ta.value.trim()) return tpl.extra ? 'Enter the product description.' : 'Enter the product name.';
     if (tpl.extra && !$('#spec').value.trim()) return 'Enter the product specification.';
+    if (lang === 'hi' && !$('#hname').value.trim()) return 'Enter the product name in Hindi.';
+    if (lang === 'hi' && tpl.extra && !$('#hspec').value.trim()) return 'Enter the specification in Hindi.';
     const p = VMM.cleanNum($('#mrp').value); if (!p || isNaN(+p) || +p <= 0) return variant === 'flat' ? 'Enter a valid price.' : 'Enter a valid MRP.';
     const p2 = VMM.cleanNum($('#mrp2').value); if (!variant && p2 && (isNaN(+p2) || +p2 <= 0)) return 'Second price is not a number.';
     const num = id => { const v = VMM.cleanNum($('#' + id).value); return v && !isNaN(+v) && +v > 0; };
@@ -124,7 +152,7 @@
   }
   function render() {
     const err = validate(); $('#msg').textContent = err; if (err) { $('#print').disabled = true; return false; }
-    const qty = parseInt($('#qty').value), pages = buildPages(tpl, item(), qty, { spell: speller }, cfg);
+    const qty = parseInt($('#qty').value), pages = buildPages(tpl, item(), qty, { spell: lang === 'hi' ? null : speller }, cfg);
     const wrap = $('#pvWrap'); wrap.innerHTML = '';
     const showN = Math.min(pages.length, 4);
     const avail = Math.max(240, wrap.clientWidth - 30), pw = tpl.page.w * PX, ph = tpl.page.h * PX;
@@ -136,7 +164,7 @@
     }
     fitAll(wrap);
     const per = tpl.grid ? tpl.grid.cols * tpl.grid.rows : 1;
-    $('#pvInfo').textContent = `${tpl.type} · ${qty} signage${qty > 1 ? 's' : ''} · ${pages.length} page${pages.length > 1 ? 's' : ''}` + (pages.length > showN ? ` (showing first ${showN})` : '') + (tpl.grid ? ` · ${per} per sheet` : tpl.slots ? ` · ${tpl.slots.length} per sheet` : '') + ' · red underline = spelling';
+    $('#pvInfo').textContent = `${tpl.type} · ${qty} signage${qty > 1 ? 's' : ''} · ${pages.length} page${pages.length > 1 ? 's' : ''}` + (pages.length > showN ? ` (showing first ${showN})` : '') + (tpl.grid ? ` · ${per} per sheet` : tpl.slots ? ` · ${tpl.slots.length} per sheet` : '') + (lang === 'hi' ? ' · Hindi' : ' · red underline = spelling');
     $('#print').disabled = false; return true;
   }
   const live = () => { if (generated) render(); };
@@ -145,14 +173,20 @@
   /* ---------- print ---------- */
   $('#print').onclick = () => {
     if (!render()) return;
-    const wrong = speller.wrongWords(ta.value);
+    const hc = unchecked();
+    if (hc.length) {
+      $('#spellTtl').textContent = '⚠ Check the Hindi'; $('#spellList').innerHTML = '<p>These Hindi words were written by sound. Are they correct?</p>' + hc.map(x => `<p>${esc(x[0])} → <b style="font-size:18px">${esc(x[1])}</b></p>`).join('');
+      $('#spellOv').classList.add('on'); return;
+    }
+    const wrong = lang === 'hi' ? [] : speller.wrongWords(ta.value);
     if (wrong.length) {
+      $('#spellTtl').textContent = '⚠ Spelling check';
       $('#spellList').innerHTML = '<p>These words may be misspelled:</p>' + wrong.map(w => `<p><b style="color:var(--bad)">${esc(w)}</b> → ${esc(speller.suggest(w, 3).join(', ') || '—')}</p>`).join('');
       $('#spellOv').classList.add('on'); return;
     }
     doPrint();
   };
-  $('#spFix').onclick = () => { $('#spellOv').classList.remove('on'); ta.focus(); };
+  $('#spFix').onclick = () => { $('#spellOv').classList.remove('on'); (lang === 'hi' ? $('#hname') : ta).focus(); };
   $('#spGo').onclick = () => { $('#spellOv').classList.remove('on'); doPrint(); };
   async function doPrint() {
     await installFonts(cfg);
@@ -163,7 +197,7 @@
     st.textContent = `@page{size:${tpl.page.w}pt ${tpl.page.h}pt;margin:0}`;
     // Save as PDF file name = division short name + signage type, e.g. "HH A5"
     const SHORT = { mens: 'MENS', ladies: 'LADIES', kids: 'KIDS', footwear: 'FW', lifestyle: 'LS', household: 'HH', homefurn: 'HF', sportstoys: 'S&T', travel: 'TA', stationery: 'STAT', cdit: 'CDIT', food: 'FOOD', nonfood: 'NF', staple: 'STAPLE' };
-    const fname = ((SHORT[divSel] || (divSel || '').toUpperCase()) + ' ' + tpl.type).trim();
+    const fname = ((SHORT[divSel] || (divSel || '').toUpperCase()) + ' ' + tpl.type + (lang === 'hi' ? ' HINDI' : '')).trim();
     const docs = [document]; try { if (window.parent !== window && window.parent.document) docs.push(window.parent.document); } catch (e) {}
     const old = docs.map(d => d.title); docs.forEach(d => d.title = fname);
     const back = () => { docs.forEach((d, i) => d.title = old[i]); window.removeEventListener('afterprint', back); };

@@ -21,6 +21,14 @@
 
 <main>
   <section>
+    <div class="card" id="cLang" style="display:none">
+      <p class="step">Signage Language <span class="badge draft">Hindi demo – AM only</span></p>
+      <div class="seg" id="langSeg" style="grid-template-columns:1fr 1fr">
+        <button data-l="en" class="on">English</button>
+        <button data-l="hi">Hindi</button>
+      </div>
+    </div>
+
     <div class="card" id="c1">
       <p class="step"><i>1</i> Select Segment</p>
       <select id="segSel"><option value="">— Select segment —</option></select>
@@ -57,6 +65,15 @@
         <label for="spec">Product Specification<span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="spec" autocomplete="off" autocapitalize="characters" placeholder="e.g. NON STICK 3 PCS WITH GLASS LID">
         <label for="warr">Warranty <span style="font-weight:400">(optional)</span></label><input id="warr" autocomplete="off" autocapitalize="characters" placeholder="e.g. 2 YEARS WARRANTY">
       </div>
+      <div class="hiBox" id="hiWrap" style="display:none">
+        <b>Hindi on the signage</b> <span class="hint">Made from the English above. Please read it once; you can correct it here.</span>
+        <label for="hname">Product name in Hindi</label><textarea id="hname" rows="2" lang="hi" spellcheck="false" autocomplete="off"></textarea>
+        <div id="hiExtra" style="display:none">
+          <label for="hspec">Specification in Hindi</label><input id="hspec" lang="hi" spellcheck="false" autocomplete="off">
+          <label for="hwarr">Warranty in Hindi</label><input id="hwarr" lang="hi" spellcheck="false" autocomplete="off">
+        </div>
+        <div id="hiCheck"></div>
+      </div>
       <div class="row">
         <div><label for="mrp"><span id="mrpLbl">MRP</span><span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="mrp" inputmode="decimal" autocomplete="off" name="sg-mrp" placeholder=""></div>
         <div><label for="qty">Number of Signages<span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="qty" type="number" min="1" max="500" value="" inputmode="numeric" autocomplete="off" name="sg-qty"></div>
@@ -90,7 +107,7 @@
 <div id="printArea"></div>
 
 <div class="ov" id="spellOv"><div class="modal">
-  <h3>⚠ Spelling check</h3>
+  <h3 id="spellTtl">⚠ Spelling check</h3>
   <div id="spellList" style="font-size:14px"></div>
   <div class="btns" style="margin-top:14px">
     <button class="b alt" id="spFix">Go back &amp; fix</button>
@@ -102,6 +119,7 @@
 <script>setTimeout(function(){["mrp","mrp2","qty","oprice","bx","gy","pct"].forEach(function(i){var e=document.getElementById(i);if(e&&document.activeElement!==e&&!e.dataset.typed)e.value="";});},1500);["mrp","mrp2","qty","oprice","bx","gy","pct"].forEach(function(i){var e=document.getElementById(i);e&&e.addEventListener("input",function(){e.dataset.typed=1;});});</script>
 
 <script src="engine.js"></script>
+<script src="hindi.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
