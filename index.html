@@ -3103,8 +3103,15 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
    cuI('Loose staples','','Arhar Dal ₹144 · Chana Dal ₹101 · Masoor Dal ₹82 · Loose sugar best price in market'),
    cuI('Non Food','','Clinic Plus/Sunsilk 340ml 50% off · Colgate/Closeup/Dabur Red 33% off · Dove/Pears/Lux/Godrej soap packs 20% off','Feature / display'),
    cuI('Non Food (contd.)','','Tide 5kg ₹449 · Home Ninja 5kg ₹399 · Home Ninja Floor Cleaner combo ₹185 · Home Ninja Dishwash 2L ₹229','Feature / display',['Valid 24–27 Dec 2026','Signage comes 24 Dec by 12 noon'])],
-  att:['FMCG Special Pricing.xlsx']}];
- L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:49,list:L};}
+  att:['FMCG Special Pricing.xlsx']},
+ {id:50,subj:'Observation : Sports & Toys - SDP implementation',cat:'VM / Display',recv:'2026-12-23T21:45',due:'2026-12-24T14:00',xtra:10,
+  items:[cuI('Low price-point facings','','Max 4 facings for low price-point products','Sports & Toys',['Do not fill shelves/gondolas with ₹119 pull-along toys, ₹109 bowling sets or low-price MT cars']),
+   cuI('Adjacencies as per SDP','','Follow approved SDP strictly; same MC displayed together','Sports & Toys',['Random displays not acceptable']),
+   cuI('Higher price-point products','','Give premium products prominent visibility','Sports & Toys'),
+   cuI('Balls','','Adequate bin displays for balls','Sports & Toys'),
+   cuI('Floor stacks','','Floor stacks for all proposed MCs (RO cars, wooden tables, etc.)','Sports & Toys',['Store-wise SDP remarks in attached PPT'])],
+  att:['Toys  Sports Store Wise SDP Remarks.pptx']}];
+ L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:50,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6,20];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
