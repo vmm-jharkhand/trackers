@@ -378,7 +378,8 @@ var LeaveCore = (function () {
     var actions = {
       login: function (r) {
         var u = findUser(r.emp);
-        if (!u || !isActive(u)) fail('Emp Code not found or inactive.');
+        if (!u) fail('Emp Code not found.');
+        if (!isActive(u)) fail('EMP has been deactivated - Contact to AM.');
         if (!String(u.pinHash || '').trim()) {   // new ID added in the Users tab with a blank pinHash: its first PIN is 1234 (24 Dec)
           if (String(r.pin) !== DEFAULT_PIN) fail('Wrong PIN.');
           u.pinHash = hashPin(u.emp, DEFAULT_PIN); u.mustChange = isStoreId(u) ? 'N' : 'Y';

@@ -332,14 +332,6 @@ var handle_ = function (req) {
   var db = sheetDb(), env = makeEnv(), core = LeaveCore.create(db, env);
   if (req.action === 'login' || req.action === 'changePin') return core.handle(req);
   if (req.action === 'teamList' || req.action === 'teamResetPin') return teamPin_(db, core, req);
-  // Store IDs (role STORE, 24 Dec): only Communication Update, Training, Signage Printing and Brilliant Basics, so no sales data is sent
-  if (/^(eossLoad|liveSsr|liveSsrMtd|ctuLoad|npsLoad)$/.test(req.action)) {
-    var sid = core.handle({ action: 'me', token: req.token }).user;
-    if (String(sid.role || '').toUpperCase() === 'STORE') {
-      if (req.action !== 'eossLoad') throw new Error('Not open for this login.');
-      return { user: sid, sales: {}, hourly: {}, uploads: [], names: {}, key: EOSS_KEY, zs: { sales: {} }, ecom: [], live: null };
-    }
-  }
   if (req.action === 'eossLoad') {
     var u = core.handle({ action: 'me', token: req.token }).user, sales = {}, names = {};
     db.all('EOSS_Sales').forEach(function (r) {
@@ -560,7 +552,8 @@ var LeaveCore = (function () {
     var actions = {
       login: function (r) {
         var u = findUser(r.emp);
-        if (!u || !isActive(u)) fail('Emp Code not found or inactive.');
+        if (!u) fail('Emp Code not found.');
+        if (!isActive(u)) fail('EMP has been deactivated - Contact to AM.');
         if (!String(u.pinHash || '').trim()) {   // new ID added in the Users tab with a blank pinHash: its first PIN is 1234 (24 Dec)
           if (String(r.pin) !== DEFAULT_PIN) fail('Wrong PIN.');
           u.pinHash = hashPin(u.emp, DEFAULT_PIN); u.mustChange = isStoreId(u) ? 'N' : 'Y';
@@ -740,5 +733,25 @@ handle_ = function (req) {
     if (a === 'login' && out && out.user) siLog_(out.user, 'login');
     else if (a === 'eossLoad' && out && out.user) siLog_(out.user, 'open');
   } catch (e) {}
+  return out;
+};
+// ===== STORE IDs (role STORE, e.g. HJ17; 24 Dec): shared store sign-in for Communication Update, Training,
+// Signage Printing and Brilliant Basics only, so no sales data is ever sent to it. Keep this wrapper last. =====
+function storeData_(u) {
+  return { user: u, sales: {}, hourly: {}, uploads: [], names: {}, key: EOSS_KEY, zs: { sales: {} }, ecom: [], live: null };
+}
+var handleSt0_ = handle_;
+handle_ = function (req) {
+  var a = req && req.action;
+  if (/^(eossLoad|liveSsr|liveSsrMtd|ctuLoad|npsLoad)$/.test(a)) {
+    var u = LeaveCore.create(sheetDb(), makeEnv()).handle({ action: 'me', token: req.token }).user;
+    if (String(u.role || '').toUpperCase() === 'STORE') {
+      if (a !== 'eossLoad') throw new Error('Not open for this login.');
+      try { siLog_(u, 'open'); } catch (e) {}
+      return storeData_(u);
+    }
+  }
+  var out = handleSt0_(req);
+  if (a === 'login' && out && out.data && String(out.user.role || '').toUpperCase() === 'STORE') out.data = storeData_(out.user);
   return out;
 };
