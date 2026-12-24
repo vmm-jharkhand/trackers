@@ -319,7 +319,7 @@ function teamPin_(db, core, req) {
   }
   var t = team.filter(function (x) { return up(x.emp) === up(req.emp); })[0];
   if (!t) throw new Error('E-Code ' + up(req.emp) + ' is not in your team.');
-  db.update('Users', 'emp', t.emp, { pinHash: core.hashPin(up(t.emp), LeaveCore.DEFAULT_PIN), mustChange: 'Y' });
+  db.update('Users', 'emp', t.emp, { pinHash: core.hashPin(up(t.emp), LeaveCore.DEFAULT_PIN), mustChange: up(t.role) === 'STORE' ? 'N' : 'Y' });
   return { emp: up(t.emp), name: t.name };
 }
 // LIVE_KEY is kept in Script Properties (not in this copy)
@@ -520,6 +520,7 @@ var LeaveCore = (function () {
     function hashPin(emp, pin) { return sha256(env.secret + '|pin|' + up(emp) + '|' + String(pin)); }
     function users() { return db.all('Users'); }
     function findUser(emp) { emp = up(emp); return users().filter(function (u) { return up(u.emp) === emp; })[0]; }
+    function isStoreId(u) { return up(u.role) === 'STORE'; }   // shared store sign-in (e.g. HJ17): PIN stays 1234 (24 Dec)
     function isActive(u) { return String(u.active || 'Y').toUpperCase() !== 'N'; }
     function pub(u) { return { emp: up(u.emp), name: u.name, role: u.role, dept: u.dept || '', store: up(u.store), active: isActive(u) ? 'Y' : 'N' }; }
     function makeToken(u) {
@@ -551,12 +552,19 @@ var LeaveCore = (function () {
     var actions = {
       login: function (r) {
         var u = findUser(r.emp);
-        if (!u || !isActive(u)) fail('Emp Code not found or inactive.');
+        if (!u) fail('Emp Code not found.');
+        if (!isActive(u)) fail('EMP has been deactivated - Contact to AM.');
+        if (!String(u.pinHash || '').trim()) {   // new ID added in the Users tab with a blank pinHash: its first PIN is 1234 (24 Dec)
+          if (String(r.pin) !== DEFAULT_PIN) fail('Wrong PIN.');
+          u.pinHash = hashPin(u.emp, DEFAULT_PIN); u.mustChange = isStoreId(u) ? 'N' : 'Y';
+          db.update('Users', 'emp', u.emp, { pinHash: u.pinHash, mustChange: u.mustChange });
+        }
         if (hashPin(u.emp, r.pin) !== u.pinHash) fail('Wrong PIN.');
         return { token: makeToken(u), user: pub(u), mustChange: String(u.mustChange).toUpperCase() === 'Y' };
       },
       changePin: function (r) {
         var u = auth(r.token);
+        if (isStoreId(u)) fail('The PIN of a store ID cannot be changed.');
         if (hashPin(u.emp, r.oldPin) !== u.pinHash) fail('Current PIN is wrong.');
         if (!/^\d{4,6}$/.test(String(r.newPin))) fail('New PIN must be 4 to 6 digits.');
         if (String(r.newPin) === DEFAULT_PIN) fail('Please choose a PIN other than ' + DEFAULT_PIN + '.');
@@ -725,5 +733,25 @@ handle_ = function (req) {
     if (a === 'login' && out && out.user) siLog_(out.user, 'login');
     else if (a === 'eossLoad' && out && out.user) siLog_(out.user, 'open');
   } catch (e) {}
+  return out;
+};
+// ===== STORE IDs (role STORE, e.g. HJ17; 24 Dec): shared store sign-in for Communication Update, Training,
+// Signage Printing and Brilliant Basics only, so no sales data is ever sent to it. Keep this wrapper last. =====
+function storeData_(u) {
+  return { user: u, sales: {}, hourly: {}, uploads: [], names: {}, key: EOSS_KEY, zs: { sales: {} }, ecom: [], live: null };
+}
+var handleSt0_ = handle_;
+handle_ = function (req) {
+  var a = req && req.action;
+  if (/^(eossLoad|liveSsr|liveSsrMtd|ctuLoad|npsLoad)$/.test(a)) {
+    var u = LeaveCore.create(sheetDb(), makeEnv()).handle({ action: 'me', token: req.token }).user;
+    if (String(u.role || '').toUpperCase() === 'STORE') {
+      if (a !== 'eossLoad') throw new Error('Not open for this login.');
+      try { siLog_(u, 'open'); } catch (e) {}
+      return storeData_(u);
+    }
+  }
+  var out = handleSt0_(req);
+  if (a === 'login' && out && out.data && String(out.user.role || '').toUpperCase() === 'STORE') out.data = storeData_(out.user);
   return out;
 };
