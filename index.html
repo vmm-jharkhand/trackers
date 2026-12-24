@@ -3079,8 +3079,32 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
    cuI('Winter scarf','MRP ₹179','40% off on 2nd piece','Lifestyle section'),
    cuI('Earmuff','MRP ₹199','Buy 1 Get 1 free','Lifestyle section'),
    cuI('Execution','','Valid 23–31 Dec 2026; brief store team, 100% signage, promote to customers','',['Signage for these offers comes 23 Dec by 12 noon'])],
-  att:[]}];
- L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:45,list:L};}
+  att:[]},
+ {id:46,subj:"CDIT NON PL Additional Offers 24th - 29th Dec'26",cat:'Offer change',recv:'2026-12-23T17:00',due:'2026-12-24T12:00',xtra:10,
+  items:[cuI('Mixer grinders','','Usha 500W 3J ₹2,399 · Usha Nutrimagna Blender 2J ₹2,399 · Bajaj Gracio 500W 3J ₹2,399 · Usha Colt Plus 750W 3J ₹3,499 · Bajaj Glamore 800W 3J ₹4,299','Update SEL'),
+   cuI('Pressure cookers','','Prestige SS 3L ₹2,099 · Prestige SS 5L ₹2,699','Update SEL'),
+   cuI('Gas stoves','','Prestige Glass Top 2B ₹3,199 · Usha Glass Top 2B ₹3,699 · Usha Glass Top 3B ₹4,999','Update SEL'),
+   cuI('Air fryer / OTG / Iron','','Usha Air Fryer ₹4,699 · Usha OTG 16L ₹3,999 · Usha Goliath Heavy Iron ₹1,399','Update SEL'),
+   cuI('Induction cooktops','','Bajaj 1400W ₹2,299 · Usha 1600W ₹2,499','Update SEL'),
+   cuI('Liquidation pricing (no replenishment)','','Bajaj IC 1200W ₹1,499 · Orient IC 1600W ₹1,999 / 2100W ₹2,099 · Orient Infrared ₹2,199 · Usha Dry Iron 1602 ₹549 · Usha Aurora Iron ₹599','Update SEL',['Valid 24–29 Dec 2026'])],
+  att:["CDIT Additional Offers 24th - 29th Dec'26.xlsx"]},
+ {id:47,subj:"Special Bonus Points Campaign Plan | Christmas + Weekend | 24 - 27 Dec'26",cat:'Campaign',recv:'2026-12-23T21:36',due:'2026-12-25T12:00',
+  items:[cuI('25 Dec (Pan India)','','600 bonus points = ₹300, redeemable on ₹2,500 shopping (full store)','',['24 Dec offer is only for Christmas states; Jharkhand is not in that list']),
+   cuI('26 & 27 Dec (Pan India)','','800 bonus points = ₹400, redeemable on ₹3,000 shopping (full store)'),
+   cuI('Execution','','Brief cashiers & staff; tell customers about bonus points at billing','',['Execution and redemption process shared separately','Store list mapping attached'])],
+  att:['Store_list_mapping_24122026.xlsx']},
+ {id:48,subj:'Ride on Car Promo',cat:'Offer change',recv:'2026-12-23T21:40',due:'2026-12-24T12:00',
+  items:[cuI('Ride on car (Panda Broth / Vroom, T_RO_CAR)','MRP ₹1,499','Offer ₹1,299 (24–28 Dec)','Toys section, display with images',['Update signage','Check high closing stock vs low MTD sales'])],
+  att:['RO Car Promo- 1499 MRP @ Rs 1299.xlsx']},
+ {id:49,subj:'FMCG Special Offer- Weekend 24-27th Dec',cat:'Offer change',recv:'2026-12-23T21:43',due:'2026-12-24T14:00',xtra:10,
+  items:[cuI('Food','','First Crop Butter Biscuits 1kg @ ₹105 · Mini Biscuits Buy 4 @ ₹95 · Choco Flakes 1.2kg ₹239 · Chips 80g Buy 4 @ ₹79 · Masala Noodles 420g Buy 3 @ ₹139','Feature / display'),
+   cuI('Food (contd.)','','Bikano Namkeen 1kg ₹100 off · Kissan Sauce 1.1kg ₹105 · Imli Tree Soup Buy 3 @ ₹69 · Full Bloom Tea 1kg + 6kg loose sugar free · Tata Tea Premium 1kg ₹359','Feature / display'),
+   cuI('Staples','','Cashew 500g ₹469 · Almond 1kg ₹955 · Raisins 500g ₹245 · Pista 500g ₹859 · Jeera 500g ₹175 · Pure Burst Ghee 1L ₹615/635 · Rozana Basmati 5kg ₹449/509/519','Feature / display'),
+   cuI('Loose staples','','Arhar Dal ₹144 · Chana Dal ₹101 · Masoor Dal ₹82 · Loose sugar best price in market'),
+   cuI('Non Food','','Clinic Plus/Sunsilk 340ml 50% off · Colgate/Closeup/Dabur Red 33% off · Dove/Pears/Lux/Godrej soap packs 20% off','Feature / display'),
+   cuI('Non Food (contd.)','','Tide 5kg ₹449 · Home Ninja 5kg ₹399 · Home Ninja Floor Cleaner combo ₹185 · Home Ninja Dishwash 2L ₹229','Feature / display',['Valid 24–27 Dec 2026','Signage comes 24 Dec by 12 noon'])],
+  att:['FMCG Special Pricing.xlsx']}];
+ L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:49,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6,20];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
