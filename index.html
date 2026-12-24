@@ -239,7 +239,7 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
     <div class="navcol"><button class="btn ghost sm hidden" id="homeBtn" onclick="goHome()">⌂ Home</button><button class="btn ghost sm hidden" id="kpiBack" onclick="openKpi()" title="Back to Daily KPI's Trackers">‹ Daily KPI's</button></div><div class="tl"><div class="t"><span id="trkName"></span></div>
     <div class="who"><b id="whoName"></b><span id="whoRole" hidden></span></div></div>
     <div class="acts"><div class="arow">
-      <button class="btn ghost sm" onclick="openPin()">Change PIN</button>
+      <button class="btn ghost sm" id="pinBtn" onclick="openPin()">Change PIN</button>
       <button class="btn ghost sm hidden" id="teamBtn" onclick="openTeam()">Team PINs</button>
       <button class="btn ghost sm hidden" id="siBtn" onclick="openSi()">Sign-ins</button>
       <button class="btn ghost sm hidden" id="svBtn" onclick="openSv()">Store View</button>
@@ -346,6 +346,7 @@ var LeaveCore = (function () {
     function hashPin(emp, pin) { return sha256(env.secret + '|pin|' + up(emp) + '|' + String(pin)); }
     function users() { return db.all('Users'); }
     function findUser(emp) { emp = up(emp); return users().filter(function (u) { return up(u.emp) === emp; })[0]; }
+    function isStoreId(u) { return up(u.role) === 'STORE'; }   // shared store sign-in (e.g. HJ17): PIN stays 1234 (24 Dec)
     function isActive(u) { return String(u.active || 'Y').toUpperCase() !== 'N'; }
     function pub(u) { return { emp: up(u.emp), name: u.name, role: u.role, dept: u.dept || '', store: up(u.store), active: isActive(u) ? 'Y' : 'N' }; }
     function makeToken(u) {
@@ -378,11 +379,17 @@ var LeaveCore = (function () {
       login: function (r) {
         var u = findUser(r.emp);
         if (!u || !isActive(u)) fail('Emp Code not found or inactive.');
+        if (!String(u.pinHash || '').trim()) {   // new ID added in the Users tab with a blank pinHash: its first PIN is 1234 (24 Dec)
+          if (String(r.pin) !== DEFAULT_PIN) fail('Wrong PIN.');
+          u.pinHash = hashPin(u.emp, DEFAULT_PIN); u.mustChange = isStoreId(u) ? 'N' : 'Y';
+          db.update('Users', 'emp', u.emp, { pinHash: u.pinHash, mustChange: u.mustChange });
+        }
         if (hashPin(u.emp, r.pin) !== u.pinHash) fail('Wrong PIN.');
         return { token: makeToken(u), user: pub(u), mustChange: String(u.mustChange).toUpperCase() === 'Y' };
       },
       changePin: function (r) {
         var u = auth(r.token);
+        if (isStoreId(u)) fail('The PIN of a store ID cannot be changed.');
         if (hashPin(u.emp, r.oldPin) !== u.pinHash) fail('Current PIN is wrong.');
         if (!/^\d{4,6}$/.test(String(r.newPin))) fail('New PIN must be 4 to 6 digits.');
         if (String(r.newPin) === DEFAULT_PIN) fail('Please choose a PIN other than ' + DEFAULT_PIN + '.');
@@ -644,7 +651,7 @@ function teamPin_(db,core,req){
   if(req.action==='teamList')return {team:team.map(function(x){return {emp:up(x.emp),name:x.name,role:up(x.role),store:up(x.store),active:up(x.active||'Y')==='N'?'N':'Y',onDefault:up(x.mustChange)==='Y'};})};
   var t=team.filter(function(x){return up(x.emp)===up(req.emp);})[0];
   if(!t)throw new Error('E-Code '+up(req.emp)+' is not in your team.');
-  db.update('Users','emp',t.emp,{pinHash:core.hashPin(up(t.emp),LeaveCore.DEFAULT_PIN),mustChange:'Y'});
+  db.update('Users','emp',t.emp,{pinHash:core.hashPin(up(t.emp),LeaveCore.DEFAULT_PIN),mustChange:up(t.role)==='STORE'?'N':'Y'});
   return {emp:up(t.emp),name:t.name};
 }
 var TEAM={list:[],ask:null};
@@ -671,7 +678,7 @@ function openSi(){$('siModal').classList.remove('hidden');$('siErr').textContent
 function closeSi(){var m=$('siModal');if(m)m.classList.add('hidden');}
 function siDays(){var r=SI.d,L=[],p=r.to.split('-'),t=new Date(+p[0],+p[1]-1,+p[2]);for(var i=0;i<r.days;i++){var x=new Date(t);x.setDate(t.getDate()-i);L.push(x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2));}return L;}
 function siDay(d){var by={};(SI.d.rows||[]).forEach(function(r){if(r[0]!==d||r[4]==='AM')return;var o=by[r[2]]||(by[r[2]]={emp:r[2],name:r[3],role:r[4],store:r[5],first:r[1],last:r[1],n:0,login:0});o.n++;if(r[6]==='login')o.login++;if(r[1]<o.first)o.first=r[1];if(r[1]>o.last)o.last=r[1];});return by;}
-var SI_ROLES=['SM','ASM','DM','HC'],SI_START='2026-12-19';
+var SI_ROLES=['SM','ASM','DM','HC','STORE'],SI_START='2026-12-19';
 function siTd(v,b){return '<td style="padding:6px 8px;border-bottom:1px solid #e6ebf2;text-align:'+(b?'left':'center')+'">'+v+'</td>';}
 function siTh(v,b){return '<th style="padding:6px 8px;background:#0068A9;color:#fff;position:sticky;top:0;text-align:'+(b?'left':'center')+'">'+v+'</th>';}
 function drawSi(){var r=SI.d,U=r.users||[],tot={};U.forEach(function(u){tot[u.role]=(tot[u.role]||0)+1;});
@@ -761,7 +768,8 @@ function isHC(){var u=S.user||{};return String(u.role||'').toUpperCase()==='HC'|
 function upOk(){var r=String((S.user||{}).role||'').toUpperCase();return r==='AM';}   // AM only (19 Dec)
 function liveOk(){return String((S.user||{}).role||'').toUpperCase()==='AM';}   // Live Sale: AM only (19 Dec)
 function hcView(v){return v==='home'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||/^nps/.test(v)||/^ctu/.test(v);}
-function roleClasses(){document.body.classList.toggle('noup',!upOk());document.body.classList.toggle('hc',isHC());}
+function isStoreId(){return String((S.user||{}).role||'').toUpperCase()==='STORE';}   // shared store sign-in, e.g. HJ17 (24 Dec)
+function roleClasses(){$('pinBtn').classList.toggle('hidden',isStoreId());document.body.classList.toggle('noup',!upOk());document.body.classList.toggle('hc',isHC());}
 // ===== FAST OPEN (live for everyone) =====
 // 1) data files are kept on the phone (versioned, so a new file downloads once); 2) the start-up files download
 // while the server is still answering; 3) the last data opens at once from an encrypted copy on this phone, then refreshes.
@@ -1440,7 +1448,7 @@ function vTpaWeek(D){var ds=D.days.map(function(x){return x.date;}),codes={};D.d
    '<div class="sub" style="margin-top:6px">Each cell = that day\'s availability % (all categories) and the gap. Sorted as chosen above. The latest upload of a day replaces that day.</div></div>';}
 // ===== MGT Contacts – live for everyone except HC. Opens in the same tab (pre-loaded after sign-in); tap a number to dial. =====
 var CTD=null,CTERR='',CTLOAD=null,CTP={r:'',s:'',q:''};
-function ctOk(){return !!(S.user&&!isHC());}   // live for everyone except HC
+function ctOk(){return !!(S.user&&!isHC()&&!isStoreId());}   // live for everyone except HC
 // demo header: Upload sits with Change PIN; Install app and MGT Contacts share the row below
 function ctHeader(){var ok=ctOk(),b=$('ctBtn'),u=$('upBtn'),row=document.querySelector('.top .arow'),row2=document.querySelector('.top .arow2');if(!b||!u||!row||!row2)return;
   b.classList.toggle('hidden',!ok);if(ok&&u.parentNode!==row){row.insertBefore(u,row.firstChild);row2.classList.add('ctrow');}}
@@ -2336,7 +2344,7 @@ function lastBy(){try{var d=S.data||{},L=[].concat(d.uploads||[],d.ecom||[],d.ct
 // Speed: after the portal opens, quietly load the data behind every tab in the background (one at a time, when the phone is idle),
 // so tapping a tab opens it at once instead of showing "Opening…" / "Loading…" (11 Dec)
 var WARMED='';
-function warmUp(){var L=S.data&&S.data.live,sig=(L?L.date+'|'+L.time:'')+'|'+(S.user&&S.user.role);if(!S.data||WARMED===sig)return;WARMED=sig;
+function warmUp(){var L=S.data&&S.data.live,sig=(L?L.date+'|'+L.time:'')+'|'+(S.user&&S.user.role);if(!S.data||isStoreId()||WARMED===sig)return;WARMED=sig;
   var hc=isHC(),q=[];
   if(L&&L.date){q.push(function(){var k=L.date+'|'+L.time;if(k in SSRC)return;SSRC[k]=null;return api('liveSsr',{date:L.date}).then(function(r){SSRC[k]=r||{none:1};if(/^l[sgfm]sr$/.test(S.view))render();},function(){delete SSRC[k];if(/^l[sgfm]sr$/.test(S.view))render();});});
     q.push(function(){if('MTD' in SSRC)return;SSRC.MTD=null;return api('liveSsrMtd',{date:L.date}).then(function(r){SSRC.MTD=r||{none:1};if(/^l[sgfm]sr$/.test(S.view))render();},function(){delete SSRC.MTD;if(/^l[sgfm]sr$/.test(S.view))render();});});}
@@ -3123,7 +3131,7 @@ function cuT(iso){if(!iso)return '';var p=iso.split('T'),t=p[1].split(':'),h=+t[
 function cuD(iso){var d=new Date(iso.split('T')[0]+'T12:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];}
 function cuDue(iso){var t=iso.split('T')[0],n=cuNow().split('T')[0];return 'Due '+(t===n?'':cuD(iso)+', ')+cuT(iso);}
 function cuSn(s){for(var i=0;i<CTU_ST.length;i++)if(CTU_ST[i][0]===s)return CTU_ST[i][1];return s;}
-var CU_DES={SM:'Store Manager',ASM:'Asst. Store Manager',DM:'Department Manager',AM:'Area Manager',HC:'HC'};
+var CU_DES={SM:'Store Manager',ASM:'Asst. Store Manager',DM:'Department Manager',AM:'Area Manager',HC:'HC',STORE:'Store'};
 function cuMe(){var u=S.user||{};return {name:u.name||'',des:CU_DES[u.role]||u.role||''};}
 function cuItTxt(x){return [x.n,x.m,x.o].filter(Boolean).join(' – ');}
 var CU_CLIP='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.7"><path d="M16.5 6.5l-7.8 7.8a2 2 0 002.8 2.8l8.1-8.1a4 4 0 00-5.7-5.7L5.6 11.6a6 6 0 008.5 8.5l6.4-6.4"/></svg>';
@@ -3811,13 +3819,15 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
 // and Signage Printing (23 Dec: + Live Sale for SM/ASM/DM, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM, Focus MCs and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
 var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
-function nonAmBlocked(v){if(lMgt()&&(/^l(stores|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
+// Store IDs (role STORE, 24 Dec): only these 4 tiles
+var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
+function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&(/^l(stores|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
 // Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
 function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
 function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
 (function(){var b0=render0;render0=function(){if(S.view!=='home')S.sv=false;if(S.user&&!liveOk()&&nonAmBlocked(S.view))S.view='home';return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(liveOk()&&!S.sv)return h;var t=document.createElement('div');t.innerHTML=h;
-  [].forEach.call(t.querySelectorAll('.tile'),function(b){var oc=b.getAttribute('onclick')||'';if(!NONAM_TILES.test(oc)||(/^openLive/.test(oc)&&!liveOk()&&!lMgt()))b.remove();});
+  [].forEach.call(t.querySelectorAll('.tile'),function(b){var oc=b.getAttribute('onclick')||'';if(!(isStoreId()?STOREID_TILES:NONAM_TILES).test(oc)||(/^openLive/.test(oc)&&!liveOk()&&!lMgt()))b.remove();});
   var cu=t.querySelector('.tile[onclick^="openCu"]');if(cu&&cu.parentNode)cu.parentNode.insertBefore(cu,cu.parentNode.firstChild);   // Communication Update first (19 Dec)
   if(S.sv&&liveOk()){var g=t.querySelector('.tiles');if(g)g.classList.add('sv-tiles');t.insertAdjacentHTML('afterbegin','<div class="sv-band"><b>Store View</b><span>This is the Home screen a store login (SM, ASM, DM) sees. Look only: tiles do not open here.</span><button class="btn sm" style="margin-left:auto" onclick="closeSv()">✕ Exit Store View</button></div>');}
   return t.innerHTML;};})();
