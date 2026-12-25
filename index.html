@@ -4138,3 +4138,37 @@ function cdlXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');x
  // blue header band: measured again once the back button and page zoom have settled, so tab labels stay on the blue
  var br=render;render=function(){var r=br.apply(this,arguments);if(S.view!=='home'&&S.view!=='kpi')setBand();return r;};})();
 </script>
+<style>
+/* New Home page (25 Dec), AM only for testing: blue-to-pink header with the tiles over it, same look as the sign-in page */
+#hmMenu{display:none}
+html.hm{background:linear-gradient(115deg,#0a4fb5 0,#3a56d0 34%,#9a4fc4 64%,#ee3f9b 100%) 0 0/100% calc(var(--band,130px) + 66px) no-repeat,#F3F5FB}
+html.hm #appView{zoom:1;max-width:1340px;font-family:Outfit,'Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,Roboto,Arial,sans-serif}
+.hm #appView .top{background:none;border-color:transparent;box-shadow:none;border-radius:0;padding:14px 4px 10px;margin-bottom:12px}
+.hm .top .t{color:#fff;font-size:32px;font-weight:700;letter-spacing:-.01em}.hm .top .tl .who{color:#fff;font-size:16px}.hm .top .tl .who b{font-weight:500}
+.hm .top .acts{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px}.hm .top .arow,.hm .top .arow2{display:contents}
+.hm .top .acts .btn,.hm .top #ctBtn{background:rgba(20,16,90,.3);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:22px;padding:8px 15px;min-height:36px;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none}
+.hm .top .acts .btn:hover,.hm .top #ctBtn:hover{background:rgba(20,16,90,.5)}.hm .top button:focus-visible{outline:2px solid #fff;outline-offset:2px}.hm .top #ctBtn{order:-1}
+.hm .tiles{gap:16px}.hm #view .tile{border-radius:20px;padding:20px;border:0;box-shadow:0 8px 24px rgba(27,47,107,.13)}
+.hm .tile .ic{width:50px;height:50px;border-radius:15px;margin-bottom:14px;background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)!important}.hm .tile .ic svg{width:25px;height:25px}
+.hm .tile h3{font-size:19px;font-weight:700;line-height:1.2;color:#14213a}.hm .tile p{font-size:14px;color:#55617a}
+.hm .tile:focus-visible{outline:3px solid #5a35b8;outline-offset:2px}
+@media(min-width:901px){.hm .tile:first-child:nth-last-child(4n+3){grid-column:span 2}}
+@media(max-width:900px){.hm .tile:first-child:nth-last-child(odd){grid-column:span 2}}
+@media(max-width:600px){
+ .hm #appView .top{padding:6px 2px 4px;margin-bottom:10px}.hm.mref .top .tl{padding-right:128px}.hm .top .t{font-size:22px}.hm .top .tl>.who{font-size:14px}
+ .hm #hmMenu{display:block;position:absolute;top:8px;right:50px;background:rgba(20,16,90,.3);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:22px;padding:8px 15px;min-height:36px;font-size:14px;font-weight:600;cursor:pointer}
+ .hm.mref #mRef{right:0}.hm.mref #mRef i{background:rgba(20,16,90,.3);border:1px solid rgba(255,255,255,.45);box-shadow:none}.hm.mref #mRef b{color:#fff}
+ .hm .top .acts{display:none;justify-content:flex-start;padding-top:8px}.hm.hm-open .top .acts{display:flex}
+ .hm .tiles{gap:11px}.hm #view .tile{padding:14px;border-radius:17px}.hm .tile .ic{width:42px;height:42px;border-radius:13px;margin-bottom:10px}.hm .tile h3{font-size:16px}.hm .tile p{font-size:12.5px}}
+</style>
+<script>
+// New Home page: AM only for testing. Store View keeps the present look, because that is what the stores see.
+function hmOn(){return !!(S.token&&S.view==='home'&&liveOk()&&!S.sv);}
+function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$('hmMenu').setAttribute('aria-expanded',on);setBand();}
+(function(){document.querySelector('#appView .top').insertAdjacentHTML('beforeend','<button id="hmMenu" onclick="hmMenu()" aria-expanded="false">Menu</button>');
+ var br=render;render=function(){var c=document.documentElement.classList;c.remove('hm-open');$('hmMenu').setAttribute('aria-expanded','false');c.toggle('hm',hmOn());var r=br.apply(this,arguments);
+  if(c.contains('hm')!==hmOn())c.toggle('hm',hmOn());if(hmOn())setBand();return r;};
+ var bs=showApp;showApp=function(){var r=bs.apply(this,arguments),on=hmOn();document.documentElement.classList.toggle('hm',on);if(on)setBand();return r;};
+ var bo=logout;logout=function(){var r=bo.apply(this,arguments);document.documentElement.classList.remove('hm','hm-open');return r;};})();   // showApp: first paint from the last visit, before the data arrives
+</script>
+
