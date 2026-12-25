@@ -117,9 +117,8 @@ body.snapping .glass .sub[style*="margin-top:6px"],body.snapping .glass .sub[sty
 .ln-c label{font-size:13.5px;font-weight:700;color:#14213a;margin:0 0 6px}
 .ln-i{position:relative;margin-bottom:15px}.ln-i svg{position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-9.5px;fill:none;stroke:#66738c;stroke-width:2;pointer-events:none}
 .ln-i input{height:50px;margin:0;padding:0 14px 0 43px;border:1.5px solid #cdd5e4;border-radius:12px;font-size:16px;color:#14213a;background:#fff}.ln-i input::placeholder{color:#66738c}.ln-i input:focus{outline:2px solid #5a35b8;outline-offset:1px}
-.ln-go{width:100%;height:52px;margin:4px 0 13px;border:0;border-radius:12px;color:#fff;font-size:17px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#0b57c4,#8a4fd0,#ec1c8c)}.ln-go:disabled{opacity:.6}.ln-go:focus-visible,.ln-f button:focus-visible{outline:2px solid #5a35b8;outline-offset:2px}
-.ln-f{margin:0;padding-bottom:12px;text-align:center;font-size:14px;border-bottom:1.5px dashed #c5cede}.ln-f button{border:0;background:none;padding:4px 2px;font-weight:700;color:#c2006f;cursor:pointer}
-.ln-p{margin:8px 0 0;font-size:13.5px;line-height:1.45;text-align:center;color:#14213a;background:#f3effc;border-radius:10px;padding:9px 10px}
+.ln-go{width:100%;height:52px;margin:4px 0 13px;border:0;border-radius:12px;color:#fff;font-size:17px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#0b57c4,#8a4fd0,#ec1c8c)}.ln-go:disabled{opacity:.6}.ln-go:focus-visible{outline:2px solid #5a35b8;outline-offset:2px}
+.ln-f{margin:0;padding-bottom:12px;text-align:center;font-size:14px;line-height:1.5;border-bottom:1.5px dashed #c5cede}.ln-f b{color:#c2006f;font-size:16px}
 .ln-k{margin:0;padding-top:12px;text-align:center;font-size:13.5px;color:#1b7f3b}
 .ln-demo{margin-top:10px;background:#EFF6FA;padding:8px 10px;border-radius:10px;font-size:12px;color:#495057;line-height:1.5}
 #loginView.ln .err{margin:-4px 0 10px}
@@ -289,7 +288,7 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
     <label for="lPin">PIN</label><div class="ln-i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="4–6 digits"></div>
     <div class="err" id="lErr" role="alert"></div>
     <button class="ln-go" id="lBtn" onclick="doLogin()">Sign in</button>
-    <div class="ln-f">First time here? <button type="button" onclick="$('lnP').classList.toggle('hidden')">Set your PIN</button><p class="ln-p hidden" id="lnP">Sign in with your E-Code and PIN <b>1234</b>. You can then set your own PIN.</p></div>
+    <div class="ln-f">Default PIN: <b>1234</b><br>Sign in, then reset your PIN.</div>
     <p class="ln-k">Forgot PIN? Ask your AM</p>
     <div id="demoHint" class="hidden ln-demo"></div>
   </div></div>
