@@ -1501,11 +1501,15 @@ function openContacts(){loadContacts();S.view='contacts';render();window.scrollT
 function loadContacts(){if(CTD||CTLOAD)return;var key=S.data&&S.data.key;if(!key){CTERR='Contacts open only on the live portal after sign-in.';return;}
   CTLOAD=encFetch('contacts.enc?v='+CT_VERSION).then(function(r){if(!r.ok)throw new Error('file missing');return r.arrayBuffer();}).then(function(buf){var b=new Uint8Array(buf);
       return crypto.subtle.importKey('raw',b64bytes(key),'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});})
-   .then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){CTD=JSON.parse(t);})
+   .then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){CTD=JSON.parse(t);ctVacant(CTD.people);})
    .catch(function(e){CTERR='Could not open contacts: '+(e.message||e);}).then(function(){CTLOAD=null;if(S.view==='contacts')render();});}
 // people: [site, name, designation, mobile]. Base list = contacts.enc; a Contacts file uploaded on the Upload page replaces it.
 var CT_ORDER=['SM','ASM','DM Apps','DM FMCG','DM GM','DM Non Apps','HC','LOI'],CT_TAG='__CONTACTS__';
 function ctTel(ph){var d=String(ph||'').replace(/\D/g,'');if(d.length>10)d=d.slice(-10);return d.length===10?d:'';}
+// posts whose person has left (25 Dec): shown as Vacant (TBH) until contacts.enc has a row for that store + designation
+var CT_VACANT=[['HJ29','SM'],['HJ29','LOI']];
+function ctVacant(P){CT_VACANT.forEach(function(v){if(P.some(function(p){return p[0]===v[0]&&p[2]===v[1];}))return;
+  var i=P.length;while(i>0&&P[i-1][0]!==v[0])i--;P.splice(i||P.length,0,[v[0],'TBH',v[1],'']);});}
 function ctPeople(){var U=((S.data&&S.data.ctUp)||[]).filter(function(x){return x.st&&x.st.people;}).sort(function(a,b){return String(a.at).localeCompare(String(b.at));});
   if(U.length){var u=U[U.length-1];return {people:u.st.people,at:u.at,by:u.by};}return {people:(CTD&&CTD.people)||[]};}
 function ctDesList(P){var o=CT_ORDER.filter(function(d){return P.some(function(p){return p.des===d;});});P.forEach(function(p){if(p.des&&o.indexOf(p.des)<0)o.push(p.des);});return o;}
