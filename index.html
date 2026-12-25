@@ -3995,12 +3995,12 @@ var UPPIN=false;
   return r.catch(function(e){if(!(p&&p.pin)&&/Upload not allowed|PIN|E-Code/i.test(e&&e.message||'')){UPPIN=true;var b=$('uPinBox');if(b){b.style.display='';var i=$('uPin');if(i)i.focus();}throw new Error('Enter your PIN once, then press Upload again.');}throw e;});};})();
 </script>
 <script>
-// ===== CDIT LIQUIDATION TRACKER (25 Dec) – DEMO: AM only until Ajay approves (set CDL_DEMO=false to go live for everyone) =====
+// ===== CDIT LIQUIDATION TRACKER (25 Dec) – live for everyone (CDL_DEMO=true would hide it from all but AM) =====
 // Qty basis. List = Ajay's "CDIT Liquidation" Excel (24 Dec closing stock), kept in cdl.enc; cdl.key is its key locked with the portal key.
 // Stock now = list stock minus every sale uploaded from asOn. A store's article drops off the list when its stock reaches 0.
-var CDL_DEMO=true,CDL=null,CDL_L=null,CDL_VER='2',CDP={tab:'st',st:'',mc:'',so:'now'};
+var CDL_DEMO=false,CDL=null,CDL_L=null,CDL_VER='2',CDP={tab:'st',st:'',mc:'',so:'now'};
 var CDL_IC='<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>';
-function cdlOk(){return !!S.user&&(!CDL_DEMO||cuIsAM());}
+function cdlOk(){return !!S.user&&!isStoreId()&&(!CDL_DEMO||cuIsAM());}   // not for the shared store sign-in (4 tiles only)
 function cdlLoad(){if(CDL||CDL_L||!cdlOk()||!(S.data&&S.data.key))return;
   var dec=function(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});},
    get=function(f){return encFetch(f+'?v='+CDL_VER).then(function(r){if(!r.ok)throw new Error(f+' missing');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});};
@@ -4032,7 +4032,7 @@ function vCdlStores(){var A=cdlRows(),M={},R;A.forEach(function(r){(M[r.s]=M[r.s
   return cdlBar('cdlSnap','CDIT-Liquidation-Stores')+'<div class="fltbar"><span class="sub">Sort:</span>'+[['now','Highest stock left'],['clr','Lowest cleared %'],['site','By site']].map(function(o){return '<button class="chipbtn'+(so===o[0]?' on':'')+'" onclick="CDP.so=\''+o[0]+'\';render()">'+o[1]+'</button>';}).join('')+win3(T.d3)+'</div>'+
    '<div id="cdlSnap">'+cdlKpis(T)+'<div class="glass pad"><div class="snaphead"><b>CDIT LIQUIDATION · STORE-WISE (QTY)</b><span>'+fDay(todayStr())+'</span></div><div class="tw"><table><thead><tr><th>Site</th><th style="text-align:left">Store</th><th>List Stock</th>'+last3().map(function(d){return '<th>'+fD(d)+' Sold</th>';}).join('')+'<th>Last 3 Days</th><th>Sold Today</th><th>Sold Since List</th><th>Stock Left</th><th>Articles Left</th><th>Cleared %</th></tr></thead><tbody>'+
    R.map(function(r){return '<tr style="cursor:pointer" onclick="cdlStore(\''+esc(r.s)+'\')" title="Open article list"><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>'+cells(r)+'</tr>';}).join('')+
-   '</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td>'+cells(T)+'</tr></tfoot></table></div><div class="sub nosnap" style="margin-top:8px">Tap a store to see its articles. Stock reduces with every sale file upload.'+(T.d3.some(function(q){return q==null;})?' A day with – has no CDIT sale on the portal yet: upload that day\'s Sale file once to fill it.':'')+'</div></div></div>';}
+   '</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td>'+cells(T)+'</tr></tfoot></table></div><div class="sub nosnap" style="margin-top:8px">Tap a store to see its articles. Stock reduces with every sale file upload.'+(upOk()&&T.d3.some(function(q){return q==null;})?' A day with – has no CDIT sale on the portal yet: upload that day\'s Sale file once to fill it.':'')+'</div></div></div>';}
 function cdlFilt(R){return R.filter(function(r){return r.now>0&&(!CDP.st||r.s===CDP.st)&&(!CDP.mc||r.mc===CDP.mc);});}
 function vCdlArts(){var A=cdlRows(),R=cdlFilt(A).sort(function(a,b){return a.s.localeCompare(b.s)||b.now-a.now||a.desc.localeCompare(b.desc);});
   var opt=function(v,t,c){return '<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(t)+'</option>';},mcs={};A.forEach(function(r){mcs[r.mc]=1;});
@@ -4043,7 +4043,7 @@ function vCdlArts(){var A=cdlRows(),R=cdlFilt(A).sort(function(a,b){return a.s.l
    R.map(function(r){return '<tr>'+(CDP.st?'':'<td title="'+esc(r.name)+'"><b>'+esc(r.s)+'</b></td>')+'<td style="text-align:left">'+esc(r.mc)+'</td><td>'+esc(r.art)+'</td><td style="text-align:left">'+esc(r.desc)+'</td><td>₹'+n0(r.mrp)+'</td><td><b>₹'+n0(r.off)+'</b></td><td>'+n0(r.stk)+'</td><td>'+q3(tot3(r.d3))+'</td><td>'+n0(r.td)+'</td><td>'+n0(r.sold)+'</td><td><b>'+n0(r.now)+'</b></td></tr>';}).join('')+
    '</tbody><tfoot><tr><td colspan="'+(CDP.st?5:6)+'" style="text-align:left"><b>Total</b></td><td><b>'+n0(T.stk)+'</b></td><td><b>'+q3(tot3(cdlAdd3(R)))+'</b></td><td><b>'+n0(T.td)+'</b></td><td><b>'+n0(T.sold)+'</b></td><td><b>'+n0(T.now)+'</b></td></tr></tfoot></table></div>':'<div style="padding:18px;text-align:center"><b>'+(na.length?'No article with stock here.':'All cleared. No CDIT liquidation stock left here.')+'</b></div>')+
    '<div class="sub" style="margin-top:8px">An article is removed from this list when its stock reaches 0.</div>'+
-   (na.length?'<div class="sub nosnap" style="margin-top:6px;color:#b45309">Stock was #N/A in the file, so not in this list: '+na.map(function(x){return esc(x[0]+' '+x[1]+' ('+CDL.arts[x[1]][0]+')');}).join(', ')+'</div>':'')+'</div></div>';}
+   (na.length&&upOk()?'<div class="sub nosnap" style="margin-top:6px;color:#b45309">Stock was #N/A in the file, so not in this list: '+na.map(function(x){return esc(x[0]+' '+x[1]+' ('+CDL.arts[x[1]][0]+')');}).join(', ')+'</div>':'')+'</div></div>';}
 function cdlXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');xlLoad().then(cdlXl).catch(function(e){toast(e.message||'Excel tools could not load');});return;}
   var L=[['Plant','Plant Name','MC Name','Material','Material Desc','MRP','Liquidation Offer','List Stock'].concat(last3().map(function(d){return fD(d)+' Sold';}),['Sold Today','Sold Since List','Stock Left'])],R=CDP.tab==='art'?cdlFilt(cdlRows()):cdlRows().filter(function(r){return r.now>0;});
   R.sort(function(a,b){return a.s.localeCompare(b.s)||b.now-a.now;}).forEach(function(r){L.push([r.s,r.name,r.mc,+r.art,r.desc,r.mrp,r.off,r.stk].concat(r.d3.map(function(q){return q==null?'':q;}),[r.td,r.sold,r.now]));});
