@@ -3737,11 +3737,11 @@ function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(
 .bb{font-size:14px;color:#242424}
 .bb .bb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .bb .bb-in{width:auto!important;min-width:0;border:1px solid #d1d1d1;border-radius:4px;padding:5px 8px;font-size:13px;font-family:inherit;background:#fff}
-.bb .bb-list{display:flex;flex-direction:column;gap:12px;max-width:560px}
-.bb .bb-it{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:14px;padding:16px 16px;color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}
-.bb .bb-it .no{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;flex:none}
-.bb .bb-it b{display:block;font-size:16px}.bb .bb-it small{display:block;font-size:12px;opacity:.9;margin-top:2px}
-.bb .bb-it .pl{margin-left:auto;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.bb .bb-list{display:flex;flex-direction:column;max-width:760px;background:#fff;border:1px solid #e0e0e0;border-radius:10px;overflow:hidden}
+.bb .bb-it{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #ececec;background:#fff;padding:12px 16px;color:#242424;font:inherit;text-align:left;cursor:pointer}.bb .bb-it:first-child{border-top:0}.bb .bb-it:hover{background:#f7f8fc}
+.bb .bb-it .dt{width:46px;text-align:center;border:1px solid #d1d1d1;border-radius:8px;overflow:hidden;flex:none;background:#fff}.bb .bb-it .dt i{display:block;font-style:normal;background:#2F4FC4;color:#fff;font-size:10px;font-weight:700;padding:1px 0}.bb .bb-it .dt em{display:block;font-style:normal;font-size:17px;font-weight:700;line-height:1.2}.bb .bb-it .dt u{display:block;text-decoration:none;font-size:10px;color:#616161;padding-bottom:1px}
+.bb .bb-it b{display:block;font-size:16px;font-weight:400}.bb .bb-it small{display:block;font-size:13px;color:#616161;margin-top:2px}
+.bb .bb-it .pl{margin-left:auto;background:#fafafa;border:1px solid #e0e0e0;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .bb .bb-box{background:#fff;border:1px solid #e0e0e0;border-radius:10px;overflow:hidden;margin-bottom:12px}
 .bb .bb-hd{color:#fff;padding:12px 14px;font-weight:700;font-size:16px}
 .bb .bb-hd small{display:block;font-weight:400;font-size:12.5px;opacity:.92;margin-top:2px}
@@ -3778,7 +3778,7 @@ function openVc(){S.view='cu';S.cut='vc';S.vcOpen=null;render();window.scrollTo(
 .bb .bb-btn.bb-fade{opacity:.3}.bb .bb-btn.bb-fade:hover{opacity:.6}
 .bb .bb-btn.bb-dis{background:#c50f1f;border-color:#c50f1f;color:#fff}
 .bb .bb-demo{display:inline-block;background:#fff4ce;color:#8a5a00;border-radius:4px;padding:3px 8px;font-size:12px;font-weight:600}
-@media(max-width:700px){.bb .bb-bar .vw{display:none}.bb .bb-bar .vw+select{margin-left:auto}.bb .bb-slots .bb-ph{aspect-ratio:4/3}.bb .bb-slots{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.bb .bb-slots .bb-sl:last-child{grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.bb .bb-it{padding:14px 12px}.bb .bb-it b{font-size:15px}}
+@media(max-width:700px){.bb .bb-bar .vw{display:none}.bb .bb-bar .vw+select{margin-left:auto}.bb .bb-slots .bb-ph{aspect-ratio:4/3}.bb .bb-slots{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}.bb .bb-slots .bb-sl:last-child{grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.bb .bb-it{padding:11px 12px}.bb .bb-it b{font-size:15px}}
 </style>
 <script>
 // ===== Brilliant Basics – LIVE for everyone (19 Dec). Each area has its own date. Store team sends photos (0-5), an optional
@@ -3791,7 +3791,7 @@ var BB_AREAS=[
  {id:'sdp',n:'Stationery – SDP and Signages Implementation',s:'Stationery SDP and signages put up as per plan',c:'#8A4B08',d:'2026-12-28',ph:[5,10],nofile:1}];
 // 25 Dec: an area can set ph:[min,max] photos (default 0-5) and nofile:1 (no PPT/PDF box)
 function bbPMin(a){return a.ph?a.ph[0]:0;}function bbPMax(a){return a.ph?a.ph[1]:BB_N;}
-function bbWhat(a){return a.ppt?'PPT/PDF':a.ph?a.ph[0]+'–'+a.ph[1]+' photos':'photos, PPT/PDF';}
+function bbWhat(a){return a.ppt?'PPT/PDF':a.ph?a.ph[0]+'–'+a.ph[1]+' photos':'Photos, PPT/PDF';}
 var BB_N=5,BB_SRV=null,BB_BUSY=false,BB_ERR='',BB_SHOTS={},BB_GEO={},BB_FILE=null,BB_FMAX=10*1024*1024,BB_IQ=[],BB_IN=0;
 function bbOk(){return !!S.user;}
 function bbIsAM(){return !!(S.user&&S.user.role==='AM');}
@@ -3827,14 +3827,15 @@ function renderBb(){$('homeBtn').classList.remove('hidden');$('upBtn').classList
  h+=!a?bbList(st):st?bbForm(a,st):bbIsAM()?bbAm(a,bbAD(a)):bbBack()+'<div class="bb-box"><div class="bb-pend" style="background:#fff">Your login has no store, so you can only view the areas.</div></div>';
  $('view').innerHTML=h+'</div>';bbPump();}
 function bbList(st){var t=bbToday();
- return (st?'<div style="font-size:13px;color:#424242;margin:0 0 12px;background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:10px 12px;max-width:536px"><b>'+st+' '+esc(bbSn(st))+'</b>. On each area\'s date, work the area, share photos (up to '+BB_N+') or a PPT/PDF, and write remarks.</div>':'')+'<div class="bb-list">'+BB_AREAS.map(function(a,i){var pl,d=bbAD(a);
-  if(st){var r=bbRec(d,a.id,st);pl=!r?(t>d?'<span class="pl" style="color:#c50f1f">Not sent</span>':t===d?'<span class="pl" style="color:#c50f1f">Due today</span>':'<span class="pl" style="color:'+a.c+'">Pending</span>'):r.st==='redo'?'<span class="pl" style="color:#c50f1f">Disapproved – Submit again</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
-  else if(bbIsAM()){var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':a.c)+'">'+n+'/'+CTU_ST.length+' stores</span>';}
+ return (st?'<div style="font-size:13px;color:#424242;margin:0 0 12px;background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:10px 12px;max-width:736px"><b>'+st+' '+esc(bbSn(st))+'</b>. On each area\'s date, work the area, share what it asks for (photos or a PPT/PDF), and write remarks.</div>':'')+'<div class="bb-list">'+BB_AREAS.map(function(a,i){var pl,d=bbAD(a);
+  if(st){var r=bbRec(d,a.id,st);pl=!r?(t>d?'<span class="pl" style="color:#c50f1f">Not sent</span>':t===d?'<span class="pl" style="color:#c50f1f">Due today</span>':'<span class="pl" style="color:#616161">Pending</span>'):r.st==='redo'?'<span class="pl" style="color:#c50f1f">Disapproved – Submit again</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
+  else if(bbIsAM()){var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':t>=d?'#c50f1f':'#616161')+'">'+n+'/'+CTU_ST.length+' stores</span>';}
   else pl='';
-  return '<button class="bb-it" style="background:'+a.c+'" onclick="bbGo(\''+a.id+'\')"><span class="no">'+(i+1)+'</span><span><b>'+esc(a.n)+(a.d?' – '+bbDay(a.d):'')+'</b><small>'+esc(a.s)+' · '+bbWhat(a)+' + remarks'+'</small></span>'+pl+'</button>';}).join('')+'</div>';}
+  var dd=new Date(d+'T00:00:00');
+  return '<button class="bb-it" onclick="bbGo(\''+a.id+'\')"><span class="dt"><i>'+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][dd.getMonth()]+'</i><em>'+dd.getDate()+'</em><u>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dd.getDay()]+'</u></span><span style="min-width:0"><b>'+esc(a.n)+'</b><small>'+bbWhat(a)+' + remarks'+'</small></span>'+pl+'</button>';}).join('')+'</div>';}
 function bbBack(){return '<div style="margin-bottom:10px"><button class="bb-btn" onclick="bbGo(null)">‹ All areas</button></div>';}
 // ---- store view: 5 photo slots (Take with camera or Upload from gallery), optional PPT/PDF, mandatory remarks
-function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbDay(t)+' · '+esc(a.s)+'</small></div>';
+function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:#2F4FC4">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbDay(t)+' · '+esc(a.s)+'</small></div>';
  if(r&&r.st!=='redo'&&!S.bbRe){h+='<div class="bb-kp"><span class="ok">'+(r.st==='ok'?'Approved by AM ✓':'Sent ✓ – AM can see it')+'</span><span>'+esc(r.by||'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+'</div>'+
    (r.photos&&r.photos.length?'<div class="bb-slots">'+r.photos.map(function(p,i){return '<div class="bb-sl on">'+bbPh(p,'Photo '+(i+1))+'</div>';}).join('')+'</div>':'<div class="bb-ft" style="padding-top:12px;color:#616161">No photos</div>')+
    (r.file?'<div class="bb-ft">'+bbFileLink(r.file)+'</div>':'')+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+(r.amRem?'<div class="bb-ft" style="color:#107c10"><b>AM remarks:</b> “'+esc(r.amRem)+'”</div>':'')+
@@ -3875,7 +3876,7 @@ function bbSend(a,st){var ps=[],gs=[],ks=[];for(var i=0;i<10;i++){if(BB_SHOTS[i]
  .catch(function(e){toast('Not sent: '+(e.message||e)+' – please try again.');if(b){delete b.dataset.busy;b.disabled=false;bbBtn(ps.length);}});}
 // ---- AM view: store-wise for the area on its date
 function bbAm(a,d){var got=CTU_ST.filter(function(s){return bbRec(d,a.id,s[0]);}).sort(function(x,y){var p=bbRec(d,a.id,x[0]).at||'',q=bbRec(d,a.id,y[0]).at||'';return p<q?1:p>q?-1:0;}),ok=got.filter(function(s){return bbRec(d,a.id,s[0]).st==='ok';}).length,miss=CTU_ST.filter(function(s){var r=bbRec(d,a.id,s[0]);return !r||r.st==='redo';});
- var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:'+a.c+'">'+esc(a.n)+'<small>'+bbDay(d)+' · '+esc(a.s)+' · '+bbWhat(a)+' + remarks per store</small></div>'+
+ var h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:#2F4FC4">'+esc(a.n)+'<small>'+bbDay(d)+' · '+esc(a.s)+' · '+bbWhat(a)+' + remarks per store</small></div>'+
   '<div class="bb-kp"><span><b>'+bbCnt(d,a.id)+'</b>of '+CTU_ST.length+' stores sent</span><span><b>'+ok+'</b>approved</span><span><b>'+miss.length+'</b>pending'+(miss.length?': <span style="color:#c50f1f;font-weight:600">'+miss.map(function(s){return s[0]+' '+esc(s[1]);}).join(' · ')+'</span>':'')+'</span></div><div class="bb-gal">';
  got.forEach(function(s){var r=bbRec(d,a.id,s[0]);
   h+='<div class="bb-st"><div class="t"><b>'+s[0]+' '+esc(s[1])+'</b><span style="color:#616161">'+esc(r.by||'')+(r.des?', '+esc(r.des):'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+(r.st==='ok'?'<span class="ok">Approved</span>':r.st==='redo'?'<span class="pe">Disapproved</span>':'<span style="color:#2F4FC4;font-weight:700">New</span>')+'</div>'+
