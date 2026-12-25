@@ -87,6 +87,21 @@
     return box;
   }
 
+  /* A4 signs: the templates hold the A5 design (upper half of a portrait A4 sheet). For A4 the same design is enlarged √2,
+     which is exactly a landscape A4 page, and centred top to bottom so it covers the page. */
+  const R2 = Math.SQRT2, NUM = ['x', 'w', 'x1', 'x2', 'y1', 'y2', 'th', 'baseline', 'size', 'minSize', 's', 'r', 'mr', 'upBy'];
+  function grow(o) { const n = Object.assign({}, o); NUM.forEach(k => { if (typeof n[k] === 'number') n[k] *= R2; }); if (n.parts) n.parts = n.parts.map(grow); return n; }
+  const A4L = { w: 842, h: 595 };
+  function landscape(tpl) {
+    if (tpl.type !== 'A4' || tpl.slots || tpl.grid || tpl.background || !tpl.elements || !tpl.elements.length || tpl.page.w > tpl.page.h) return tpl;
+    const els = tpl.elements.map(grow), text = els.filter(e => e.baseline);
+    if (text.length) {
+      const top = Math.min(...text.map(e => e.baseline - ASC * e.size)), bottom = Math.max(...text.map(e => e.baseline)), dy = (A4L.h - top - bottom) / 2;
+      els.forEach(e => ['baseline', 'y1', 'y2'].forEach(k => { if (typeof e[k] === 'number') e[k] += dy; }));
+    }
+    return Object.assign({}, tpl, { elements: els, page: A4L });
+  }
+
   /* One print job → array of page elements (each exactly the template's paper size). */
   function buildPages(tpl, item, copies, opts = {}, cfg = null) {
     copies = Math.max(1, Math.min(1000, parseInt(copies) || 1));
@@ -167,5 +182,5 @@
     return out.map(s => up && w.length > 1 ? s.toUpperCase() : cap ? s[0].toUpperCase() + s.slice(1) : s);
   };
 
-  g.VMM = { PX, esc, installFonts, buildPages, buildBox, fitAll, Speller, cleanNum };
+  g.VMM = { PX, esc, installFonts, buildPages, grow, landscape, buildBox, fitAll, Speller, cleanNum };
 })(window);
