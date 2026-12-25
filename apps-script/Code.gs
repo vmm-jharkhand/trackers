@@ -210,21 +210,30 @@ function mtdSave_(o) {
 }
 function mtdNext_(d) { if (d.slice(8) === '00') return d.slice(0, 8) + '01'; var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); }
 // add a day's SSR ({stores,mcs,rows}) into a base ({stores:{code:name}, mcs:{code:[div,name,type]}, v:{'store|mc':[q,v,lq,lv]}})
-function mtdAdd_(b, s) {
+// GM and FMCG (division 10 and above) compare the same dates in both years. The sales portal's LY is the same weekday, one date
+// ahead, so a day's portal LY belongs to the next date: 'noLy' leaves the latest day's LY out, 'ly' adds only LY (25 Dec 2026)
+function mtdAdd_(b, s, mode) {
   if (!s || !s.rows) return;
   (s.stores || []).forEach(function (x) { b.stores[x[0]] = x[1]; });
   (s.mcs || []).forEach(function (m) { var p = b.mcs[m[0]]; b.mcs[m[0]] = [m[1], m[2], p ? p[2] : '']; });
   s.rows.forEach(function (r) {
     var st = s.stores[r[0]], mc = s.mcs[r[1]]; if (!st || !mc) return;
+    var dw = mc[1] >= 10, noLy = dw && mode === 'noLy'; if (mode === 'ly' && !dw) return;
     var k = st[0] + '|' + mc[0], a = b.v[k] || (b.v[k] = [0, 0, 0, 0]);
-    a[0] += +r[2] || 0; a[1] += +r[3] || 0; a[2] += +r[4] || 0; a[3] += +r[5] || 0;
+    if (mode !== 'ly') { a[0] += +r[2] || 0; a[1] += +r[3] || 0; }
+    if (!noLy) { a[2] += +r[4] || 0; a[3] += +r[5] || 0; }
   });
 }
 function mtdFold_(date, ssr, today) {
   if (!ssr || !(date < today)) return '';
   var o = mtdLoad_(), b = o.base;
   if (!b) return '';
-  if (date.slice(0, 7) > b.month) { b = o.base = { month: date.slice(0, 7), through: date.slice(0, 8) + '00', stores: {}, mcs: {}, v: {} }; o.last = null; }
+  if (date.slice(0, 7) > b.month) {
+    var pt = new Date(date.slice(0, 8) + '01T12:00:00Z'); pt.setUTCDate(0);
+    var pd = pt.toISOString().slice(0, 10), pv = o.last && o.last.date === pd ? o.last.ssr : ssrLoad_(pd);
+    b = o.base = { month: date.slice(0, 7), through: date.slice(0, 8) + '00', stores: {}, mcs: {}, v: {} }; o.last = null;
+    mtdAdd_(b, pv, 'ly');   // LY of the 1st = portal LY of the previous month's last day
+  }
   if (date.slice(0, 7) !== b.month) return '';
   if (o.last && o.last.date === date) { o.last = { date: date, ssr: ssr }; mtdSave_(o); return 'replaced ' + date; }
   var end = o.last ? o.last.date : b.through;
@@ -242,7 +251,7 @@ function mtdView_() {
   Object.keys(b.stores).forEach(function (k) { m.stores[k] = b.stores[k]; });
   Object.keys(b.mcs).forEach(function (k) { m.mcs[k] = b.mcs[k].slice(); });
   Object.keys(b.v).forEach(function (k) { m.v[k] = b.v[k].slice(); });
-  if (o.last) { mtdAdd_(m, o.last.ssr); m.through = o.last.date; }
+  if (o.last) { mtdAdd_(m, o.last.ssr, 'noLy'); m.through = o.last.date; }
   var sl = Object.keys(m.stores).sort(), ml = Object.keys(m.mcs).sort(), si = {}, mi = {};
   sl.forEach(function (k, i) { si[k] = i; }); ml.forEach(function (k, i) { mi[k] = i; });
   var rows = [];
