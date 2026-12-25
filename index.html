@@ -540,6 +540,7 @@ var ZC={};
 if(typeof EOSS_STOCK!=='undefined')initStock(EOSS_STOCK,'eoss');
 if(typeof ZS_STOCK!=='undefined')initStock(ZS_STOCK,'zs');
 var TTG_ART='1310001965';   // Tata Tea Gold 500g: its sale rides with the zero-sale sale record (ZS_Sales), no back-end change
+var CDL_ARTS={};'1265002460 1265003361 1265006065 1265006371 1265006940 1265006969 1265007650 1265009440 1265010606 1265011221 1265011404 1265011422 1265011546 1265012030 1265012032 1265012321 1265013380 1265013881 1265013900 1265013926'.split(' ').forEach(function(a){CDL_ARTS[a]=1;});   // CDIT Liquidation articles: their sale rides in ZS_Sales too
 var ZX=['gz','az'];   // extra zero-sale lists (GM, Apps) – same working as FMCG
 var Z=function(){return MODE==='zs'||ZX.indexOf(MODE)>=0;};
 function zPre(){return MODE==='gz'?'GM':MODE==='az'?'Apps':'FMCG';}
@@ -2113,16 +2114,16 @@ function toISO(s){var m=String(s).match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/
 function parseGrid(grid,file){
   if(isEcomGrid(grid))return parseEcom(grid,file);
   if(isNpsGrid(grid))return parseNps(grid,file);
-  var agg={},vals={},names={},lines=0,matched=0,qty=0,stores={},unknown={},EI=BUILT.eoss.IDX,ZI=BUILT.zs.IDX,XI=ZX.filter(function(m){return BUILT[m];}).map(function(m){return BUILT[m].IDX;}),inX=function(st,art){return XI.some(function(I){return I[st]&&(art==null||I[st][art]);});},zAgg={},zVals={},zSet={},gSet={},aSet={},ttgQ=0;
+  var agg={},vals={},names={},lines=0,matched=0,qty=0,stores={},unknown={},EI=BUILT.eoss.IDX,ZI=BUILT.zs.IDX,XI=ZX.filter(function(m){return BUILT[m];}).map(function(m){return BUILT[m].IDX;}),inX=function(st,art){return XI.some(function(I){return I[st]&&(art==null||I[st][art]);});},zAgg={},zVals={},zSet={},gSet={},aSet={},ttgQ=0,cdlQ=0;
   grid.forEach(function(c){
     var d=toISO(c[0]);if(!d)return;
     var st=String(c[1]||'').toUpperCase(),ai=-1;for(var i=2;i<c.length;i++){if(/^\d{9,18}$/.test(c[i])){ai=i;break;}}
     if(ai<0)return;lines++;
     var art=c[ai],q=parseFloat(String(c[ai+2]||'0').replace(/,/g,''))||0,v=parseFloat(String(c[ai+3]||'0').replace(/,/g,''))||0;
-    if(!EI[st]&&!ZI[st]&&!inX(st)&&art!==TTG_ART){unknown[st]=1;return;}
+    if(!EI[st]&&!ZI[st]&&!inX(st)&&art!==TTG_ART&&!CDL_ARTS[art]){unknown[st]=1;return;}
     stores[st]=1;
     var isG=!!(BUILT.gz&&BUILT.gz.IDX[st]&&BUILT.gz.IDX[st][art]),isA=!!(BUILT.az&&BUILT.az.IDX[st]&&BUILT.az.IDX[st][art]);if(isG&&q>0)gSet[st+'|'+art]=1;if(isA&&q>0)aSet[st+'|'+art]=1;
-    if(art===TTG_ART)ttgQ+=q;if((ZI[st]&&ZI[st][art])||isG||isA||art===TTG_ART){zAgg[d]=zAgg[d]||{};zAgg[d][st]=zAgg[d][st]||{};zAgg[d][st][art]=(zAgg[d][st][art]||0)+q;zVals[d]=zVals[d]||{};zVals[d][st]=zVals[d][st]||{};zVals[d][st][art]=(zVals[d][st][art]||0)+v;if(q>0&&art!==TTG_ART)zSet[st+'|'+art]=1;}
+    if(art===TTG_ART)ttgQ+=q;if(CDL_ARTS[art])cdlQ+=q;if((ZI[st]&&ZI[st][art])||isG||isA||art===TTG_ART||CDL_ARTS[art]){zAgg[d]=zAgg[d]||{};zAgg[d][st]=zAgg[d][st]||{};zAgg[d][st][art]=(zAgg[d][st][art]||0)+q;zVals[d]=zVals[d]||{};zVals[d][st]=zVals[d][st]||{};zVals[d][st][art]=(zVals[d][st][art]||0)+v;if(q>0&&art!==TTG_ART&&(!CDL_ARTS[art]||(ZI[st]&&ZI[st][art])))zSet[st+'|'+art]=1;}
     if(!EI[st]||!EI[st][art])return;
     matched++;qty+=q;names[art]=c[ai+1]||'';
     agg[d]=agg[d]||{};agg[d][st]=agg[d][st]||{};agg[d][st][art]=(agg[d][st][art]||0)+q;vals[d]=vals[d]||{};vals[d][st]=(vals[d][st]||0)+v;
@@ -2133,7 +2134,7 @@ function parseGrid(grid,file){
   var gzArts=Object.keys(gSet).length,azArts=Object.keys(aSet).length,zsArts=Object.keys(zSet).filter(function(k){return !gSet[k]&&!aSet[k];}).length;
   if(!lines){$('upPrev').innerHTML='<div class="err">No sale lines found. Is this the 0ANALYSIS sale report?</div>';return;}
   PENDING={agg:agg,zsAgg:zAgg,zsVals:zVals,meta:{vals:vals,file:file,names:names,lines:lines,matched:matched,qty:qty,zsArts:zsArts,stores:Object.keys(stores).length}};
-  $('upPrev').innerHTML='<div class="kpis"><div class="kpi glass"><span>BILL DATE(S)</span><b style="font-size:18px">'+ds.map(fD).join(', ')+'</b></div><div class="kpi glass"><span>STORES IN FILE</span><b>'+Object.keys(stores).length+'</b></div><div class="kpi glass"><span>SALE LINES READ</span><b>'+n0(lines)+'</b></div><div class="kpi glass pk"><span>EOSS LINES / QTY</span><b>'+matched+' / '+n0(qty)+'</b></div><div class="kpi glass pk"><span>FMCG ZERO-SALE ARTICLES SOLD</span><b>'+zsArts+'</b></div><div class="kpi glass pk"><span>TATA TEA GOLD 500G QTY</span><b>'+n0(ttgQ)+'</b></div>'+(BUILT.gz?'<div class="kpi glass pk"><span>GM ZERO-SALE ARTICLES SOLD</span><b>'+gzArts+'</b></div>':'')+(BUILT.az?'<div class="kpi glass pk"><span>APPS ZERO-SALE ARTICLES SOLD</span><b>'+azArts+'</b></div>':'')+'</div>'+
+  $('upPrev').innerHTML='<div class="kpis"><div class="kpi glass"><span>BILL DATE(S)</span><b style="font-size:18px">'+ds.map(fD).join(', ')+'</b></div><div class="kpi glass"><span>STORES IN FILE</span><b>'+Object.keys(stores).length+'</b></div><div class="kpi glass"><span>SALE LINES READ</span><b>'+n0(lines)+'</b></div><div class="kpi glass pk"><span>EOSS LINES / QTY</span><b>'+matched+' / '+n0(qty)+'</b></div><div class="kpi glass pk"><span>FMCG ZERO-SALE ARTICLES SOLD</span><b>'+zsArts+'</b></div><div class="kpi glass pk"><span>TATA TEA GOLD 500G QTY</span><b>'+n0(ttgQ)+'</b></div><div class="kpi glass pk"><span>CDIT LIQUIDATION QTY</span><b>'+n0(cdlQ)+'</b></div>'+(BUILT.gz?'<div class="kpi glass pk"><span>GM ZERO-SALE ARTICLES SOLD</span><b>'+gzArts+'</b></div>':'')+(BUILT.az?'<div class="kpi glass pk"><span>APPS ZERO-SALE ARTICLES SOLD</span><b>'+azArts+'</b></div>':'')+'</div>'+
    (Object.keys(unknown).length?'<div class="sub">Ignored stores not in either list: '+Object.keys(unknown).join(', ')+'</div>':'')+
    (ds.some(function(d){return d<BUILT.eoss.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the EOSS stock date ('+fD(BUILT.eoss.ST.asOn)+').</div>':'')+(ds.some(function(d){return d<BUILT.zs.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the FMCG zero-sale list date ('+fD(BUILT.zs.ST.asOn)+').</div>':'')+'<button class="btn" onclick="confirmUpload()">Update portal for everyone</button> <button class="btn ghost" onclick="PENDING=null;render()">Cancel</button>';
 }
@@ -2181,7 +2182,7 @@ function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=ro
 </script>
 <script>
 // 19 Dec: "‹ Daily KPI's" back button inside every tracker of Daily KPI's Trackers (Apps EOSS, Zero Sale – FMCG/Apps/GM, Tata Tea Gold)
-(function(){var br=render;render=function(){var r=br.apply(this,arguments);var b=$('kpiBack');if(b){var inT=S.view==='ttg'||(['stores','divs','stock','store','dash','hourly'].indexOf(S.view)>=0&&['eoss','zs','az','gz'].indexOf(MODE)>=0);b.classList.toggle('hidden',!inT);}return r;};})();
+(function(){var br=render;render=function(){var r=br.apply(this,arguments);var b=$('kpiBack');if(b){var inT=S.view==='ttg'||S.view==='cdl'||(['stores','divs','stock','store','dash','hourly'].indexOf(S.view)>=0&&['eoss','zs','az','gz'].indexOf(MODE)>=0);b.classList.toggle('hidden',!inT);}return r;};})();
 </script>
 </body>
 </html>
@@ -3970,4 +3971,62 @@ var UPPIN=false;
   return t.innerHTML;};
  var ba=api;api=function(action,p){var r=ba(action,p);if(!/^(eoss|ecom|nps|ctu)Upload$/.test(action))return r;
   return r.catch(function(e){if(!(p&&p.pin)&&/Upload not allowed|PIN|E-Code/i.test(e&&e.message||'')){UPPIN=true;var b=$('uPinBox');if(b){b.style.display='';var i=$('uPin');if(i)i.focus();}throw new Error('Enter your PIN once, then press Upload again.');}throw e;});};})();
+</script>
+<script>
+// ===== CDIT LIQUIDATION TRACKER (25 Dec) – DEMO: AM only until Ajay approves (set CDL_DEMO=false to go live for everyone) =====
+// Qty basis. List = Ajay's "CDIT Liquidation" Excel (24 Dec closing stock), kept in cdl.enc; cdl.key is its key locked with the portal key.
+// Stock now = list stock minus every sale uploaded from asOn. A store's article drops off the list when its stock reaches 0.
+var CDL_DEMO=true,CDL=null,CDL_L=null,CDL_VER='1',CDP={tab:'st',st:'',mc:'',so:'now'};
+var CDL_IC='<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>';
+function cdlOk(){return !!S.user&&(!CDL_DEMO||cuIsAM());}
+function cdlLoad(){if(CDL||CDL_L||!cdlOk()||!(S.data&&S.data.key))return;
+  var dec=function(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});},
+   get=function(f){return encFetch(f+'?v='+CDL_VER).then(function(r){if(!r.ok)throw new Error(f+' missing');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});};
+  CDL_L=Promise.all([get('cdl.key').then(function(w){return dec(b64bytes(S.data.key),w);}),get('cdl.enc')]).then(function(v){return dec(new Uint8Array(v[0]),v[1]);})
+   .then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){CDL=JSON.parse(t);})
+   .catch(function(e){CDL={err:e.message||String(e)};}).then(function(){CDL_L=null;if(S.view==='cdl')render();});}
+// one line per store + article: list stock, sold since the list, sold today, stock now
+function cdlRows(){var Z=(S.data&&S.data.zs&&S.data.zs.sales)||{},t=todayStr(),ds=Object.keys(Z).filter(function(d){return d>=CDL.asOn&&d<=t;});
+  return CDL.rows.map(function(r){var a=CDL.arts[r[1]],o={s:r[0],name:CDL.stores[r[0]],art:r[1],desc:a[0],mc:a[1],mrp:a[2],off:a[3],stk:r[2],sold:0,td:0};
+    ds.forEach(function(d){var x=Z[d][r[0]],q=(x&&x.arts&&+x.arts[r[1]])||0;o.sold+=q;if(d===t)o.td+=q;});
+    o.now=Math.max(0,o.stk-o.sold);o.clr=o.stk-o.now;return o;});}
+function cdlLast(){var Z=(S.data&&S.data.zs&&S.data.zs.sales)||{},m='';Object.keys(Z).forEach(function(d){if(d>=CDL.asOn)Object.keys(Z[d]).forEach(function(s){var a=String(Z[d][s].at||'');if(a>m)m=a;});});return m;}
+function cdlSum(R){var T={arts:0,left:0,stk:0,sold:0,td:0,now:0,clr:0};R.forEach(function(r){if(r.stk>0)T.arts++;if(r.now>0)T.left++;T.stk+=r.stk;T.sold+=r.sold;T.td+=r.td;T.now+=r.now;T.clr+=r.clr;});T.p=T.stk?T.clr/T.stk*100:100;return T;}
+function cdlChip(p){var c=p>=100?['#57CA08','#102a00']:p>=75?['#6AF50B','#102a00']:p>=40?['#FFD966','#3a2a00']:['#F4705E','#3b0a03'];return '<span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+pc(p)+'</span>';}
+function openCdl(){if(!cdlOk())return;cdlLoad();CDP.tab='st';CDP.st='';CDP.mc='';S.view='cdl';render();window.scrollTo(0,0);}
+function cdlStore(s){CDP.tab='art';CDP.st=s;CDP.mc='';render();window.scrollTo(0,0);}
+function cdlBar(id,label){var l=cdlLast();return '<div class="toolbar">'+(CDL_DEMO?'<span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span>':'')+
+  '<span class="sub">'+fD(prevDay(CDL.asOn))+' closing stock · '+(l?'sale updated '+fD(l.slice(0,10))+', '+fT(l):'no sale file uploaded since')+'</span><span class="snapbtns" style="margin-left:auto"><button class="btn sm" onclick="snapshot(\''+id+'\',\''+label+'\')">📷 Snapshot</button> <button class="btn ghost sm" onclick="cdlXl()">⬇ Excel</button></span></div>';}
+function cdlKpis(T){return '<div class="kpis"><div class="kpi glass"><span>LIST STOCK QTY</span><b>'+n0(T.stk)+'</b><span>'+fD(prevDay(CDL.asOn))+' closing</span></div><div class="kpi glass"><span>SOLD TODAY</span><b>'+n0(T.td)+'</b><span>'+fDay(todayStr())+'</span></div><div class="kpi glass"><span>SOLD SINCE LIST</span><b>'+n0(T.sold)+'</b><span>From '+fD(CDL.asOn)+'</span></div><div class="kpi glass pk"><span>STOCK LEFT</span><b>'+n0(T.now)+'</b><span>Qty still to clear</span></div><div class="kpi glass"><span>ARTICLE LINES LEFT</span><b>'+n0(T.left)+'</b><span>of '+n0(T.arts)+' store-wise lines</span></div><div class="kpi glass"><span>CLEARED %</span><b>'+pc(T.p)+'</b><span>Qty cleared ÷ list stock</span></div></div>';}
+function vCdlStores(){var A=cdlRows(),M={},R;A.forEach(function(r){(M[r.s]=M[r.s]||[]).push(r);});R=Object.keys(M).map(function(s){var o=cdlSum(M[s]);o.s=s;o.name=CDL.stores[s];return o;});
+  var so=CDP.so;R.sort(function(a,b){return (so==='site'?0:so==='clr'?a.p-b.p||b.now-a.now:b.now-a.now)||a.s.localeCompare(b.s);});var T=cdlSum(A);
+  var cells=function(r){return '<td>'+n0(r.stk)+'</td><td>'+n0(r.td)+'</td><td>'+n0(r.sold)+'</td><td><b>'+n0(r.now)+'</b></td><td>'+n0(r.left)+' / '+n0(r.arts)+'</td><td>'+cdlChip(r.p)+'</td>';};
+  return cdlBar('cdlSnap','CDIT-Liquidation-Stores')+'<div class="fltbar"><span class="sub">Sort:</span>'+[['now','Highest stock left'],['clr','Lowest cleared %'],['site','By site']].map(function(o){return '<button class="chipbtn'+(so===o[0]?' on':'')+'" onclick="CDP.so=\''+o[0]+'\';render()">'+o[1]+'</button>';}).join('')+'</div>'+
+   '<div id="cdlSnap">'+cdlKpis(T)+'<div class="glass pad"><div class="snaphead"><b>CDIT LIQUIDATION · STORE-WISE (QTY)</b><span>'+fDay(todayStr())+'</span></div><div class="tw"><table><thead><tr><th>Site</th><th style="text-align:left">Store</th><th>List Stock</th><th>Sold Today</th><th>Sold Since List</th><th>Stock Left</th><th>Articles Left</th><th>Cleared %</th></tr></thead><tbody>'+
+   R.map(function(r){return '<tr style="cursor:pointer" onclick="cdlStore(\''+esc(r.s)+'\')" title="Open article list"><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>'+cells(r)+'</tr>';}).join('')+
+   '</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td>'+cells(T)+'</tr></tfoot></table></div><div class="sub nosnap" style="margin-top:8px">Tap a store to see its articles. Stock reduces with every sale file upload.</div></div></div>';}
+function cdlFilt(R){return R.filter(function(r){return r.now>0&&(!CDP.st||r.s===CDP.st)&&(!CDP.mc||r.mc===CDP.mc);});}
+function vCdlArts(){var A=cdlRows(),R=cdlFilt(A).sort(function(a,b){return a.s.localeCompare(b.s)||b.now-a.now||a.desc.localeCompare(b.desc);});
+  var opt=function(v,t,c){return '<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(t)+'</option>';},mcs={};A.forEach(function(r){mcs[r.mc]=1;});
+  var na=CDL.na.filter(function(x){return (!CDP.st||x[0]===CDP.st)&&(!CDP.mc||CDL.arts[x[1]][1]===CDP.mc);}),T={stk:0,td:0,sold:0,now:0};R.forEach(function(r){T.stk+=r.stk;T.td+=r.td;T.sold+=r.sold;T.now+=r.now;});
+  return cdlBar('cdlArtSnap','CDIT-Liquidation-Articles'+(CDP.st?'-'+CDP.st:''))+'<div class="fltbar"><select aria-label="Store" style="width:auto;max-width:100%" onchange="CDP.st=this.value;render()">'+opt('','All stores',CDP.st)+Object.keys(CDL.stores).sort().map(function(s){return opt(s,s+' '+CDL.stores[s],CDP.st);}).join('')+'</select> <select aria-label="MC" style="width:auto;max-width:100%" onchange="CDP.mc=this.value;render()">'+opt('','All MCs',CDP.mc)+Object.keys(mcs).sort().map(function(m){return opt(m,m,CDP.mc);}).join('')+'</select></div>'+
+   '<div id="cdlArtSnap"><div class="glass pad"><div class="snaphead"><b>CDIT LIQUIDATION · '+(CDP.st?esc(CDP.st+' '+CDL.stores[CDP.st]):'ALL STORES')+(CDP.mc?' · '+esc(CDP.mc):'')+'</b><span>'+n0(R.length)+' articles · '+n0(T.now)+' qty to clear</span></div>'+
+   (R.length?'<div class="tw"><table><thead><tr>'+(CDP.st?'':'<th>Site</th>')+'<th style="text-align:left">MC</th><th>Article</th><th style="text-align:left">Description</th><th>MRP</th><th>Offer Price</th><th>List Stock</th><th>Sold Today</th><th>Sold Since List</th><th>Stock Left</th></tr></thead><tbody>'+
+   R.map(function(r){return '<tr>'+(CDP.st?'':'<td title="'+esc(r.name)+'"><b>'+esc(r.s)+'</b></td>')+'<td style="text-align:left">'+esc(r.mc)+'</td><td>'+esc(r.art)+'</td><td style="text-align:left">'+esc(r.desc)+'</td><td>₹'+n0(r.mrp)+'</td><td><b>₹'+n0(r.off)+'</b></td><td>'+n0(r.stk)+'</td><td>'+n0(r.td)+'</td><td>'+n0(r.sold)+'</td><td><b>'+n0(r.now)+'</b></td></tr>';}).join('')+
+   '</tbody><tfoot><tr><td colspan="'+(CDP.st?5:6)+'" style="text-align:left"><b>Total</b></td><td><b>'+n0(T.stk)+'</b></td><td><b>'+n0(T.td)+'</b></td><td><b>'+n0(T.sold)+'</b></td><td><b>'+n0(T.now)+'</b></td></tr></tfoot></table></div>':'<div style="padding:18px;text-align:center"><b>'+(na.length?'No article with stock here.':'All cleared. No CDIT liquidation stock left here.')+'</b></div>')+
+   '<div class="sub" style="margin-top:8px">An article is removed from this list when its stock reaches 0.</div>'+
+   (na.length?'<div class="sub nosnap" style="margin-top:6px;color:#b45309">Stock was #N/A in the file, so not in this list: '+na.map(function(x){return esc(x[0]+' '+x[1]+' ('+CDL.arts[x[1]][0]+')');}).join(', ')+'</div>':'')+'</div></div>';}
+function cdlXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');xlLoad().then(cdlXl).catch(function(e){toast(e.message||'Excel tools could not load');});return;}
+  var L=[['Plant','Plant Name','MC Name','Material','Material Desc','MRP','Liquidation Offer','List Stock','Sold Today','Sold Since List','Stock Left']],R=CDP.tab==='art'?cdlFilt(cdlRows()):cdlRows().filter(function(r){return r.now>0;});
+  R.sort(function(a,b){return a.s.localeCompare(b.s)||b.now-a.now;}).forEach(function(r){L.push([r.s,r.name,r.mc,+r.art,r.desc,r.mrp,r.off,r.stk,r.td,r.sold,r.now]);});
+  var ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[7,26,20,12,42,8,16,10,10,14,10].map(function(w){return {wch:w};});ws['!autofilter']={ref:'A1:K'+L.length};
+  var wb=XLSX.utils.book_new(),t=todayStr();XLSX.utils.book_append_sheet(wb,ws,'CDIT Liquidation');try{XLSX.writeFile(wb,'CDIT_Liquidation_'+t.slice(8,10)+'_'+MON[+t.slice(5,7)-1]+'.xlsx');}catch(e){toast('Download not available here');}}
+(function(){var bc=snapCaption;snapCaption=function(){return S.view==='cdl'?'CDIT Liquidation'+(CDP.tab==='art'&&CDP.st?' · '+CDP.st+' '+CDL.stores[CDP.st]:'')+' · '+fD(todayStr()):bc.apply(this,arguments);};
+ var bk=window.vKpi;window.vKpi=function(){var h=bk();if(!cdlOk())return h;
+  var tl='<button class="tile glass" onclick="openCdl()"><div class="ic" style="background:#C2410C"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CDL_IC+'</svg></div><h3>CDIT Liquidation'+(CDL_DEMO?' <span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO</span>':'')+'</h3><p>Store-wise CDIT liquidation articles, qty basis. Stock reduces with every sale and cleared articles drop off.</p></button>';
+  var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
+ var b0=render0;render0=function(){if(S.view==='cdl'&&!cdlOk())S.view='home';if(S.view!=='cdl'||!S.data)return b0.apply(this,arguments);
+  ZC={};cdlLoad();$('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('trkName').textContent='CDIT Liquidation';$('tabs').classList.remove('hidden');
+  $('tabs').innerHTML=[['st','Store-wise'],['art','Article list']].map(function(x){return '<button class="tab'+(CDP.tab===x[0]?' on':'')+'" onclick="CDP.tab=\''+x[0]+'\';render()">'+x[1]+'</button>';}).join('');
+  $('view').innerHTML=!CDL?'<div class="glass pad">Opening CDIT Liquidation…</div>':CDL.err?'<div class="glass pad">CDIT Liquidation list could not open: '+esc(CDL.err)+'</div>':CDP.tab==='art'?vCdlArts():vCdlStores();};})();
 </script>
