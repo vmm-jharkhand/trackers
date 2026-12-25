@@ -50,7 +50,7 @@ function rm_(q, u) {
 // Declarative Web Push (iPhone iOS 18.4+): iOS shows it by itself with the default sound, without waking the portal's sw.js.
 // Older iPhones and Android get the same message through the push event in sw.js.
 function rmMsg_(store, title, body) {
-  return JSON.stringify({ web_push: 8030, notification: { title: title, body: body, navigate: RM_SITE + '?rm=' + store, silent: false }, store: store });
+  return JSON.stringify({ web_push: 8030, notification: { title: title, body: body, navigate: RM_SITE + '?rm=' + store, silent: false }, title: title, body: body, store: store });
 }
 function rmSubs_() { try { return JSON.parse(P_().getProperty('RM_SUBS') || '[]'); } catch (e) { return []; } }
 function rmSave_(L) { P_().setProperty('RM_SUBS', JSON.stringify(L)); }
