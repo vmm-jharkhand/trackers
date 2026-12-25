@@ -150,3 +150,9 @@ function rmGcm_(key, iv, pt) {
   var e0 = E(ctr(1)); for (i = 0; i < 16; i++) ct.push(e0[i] ^ parseInt(h.substr(2 * i, 2), 16));
   return ct;
 }
+// Run by hand from the editor: checks keys, signing and encryption, and what Apple's push service answers to a made-up phone address (no phone rings).
+function rmSelfTest() {
+  var t0 = Date.now(), v = rmVapid_(); console.log('key ok, length ' + v.pub.length + ', ' + (Date.now() - t0) + ' ms');
+  var d = rmScalar_(), sub = { ep: 'https://web.push.apple.com/selftest', k: rmB64_(rmPub_(d)), a: rmB64_(rmRand_().slice(0, 16)) };
+  var r = rmPush_(sub, '{"title":"test"}'); console.log('Apple answered ' + r + ', total ' + (Date.now() - t0) + ' ms');
+}

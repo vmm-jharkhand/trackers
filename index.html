@@ -4543,11 +4543,16 @@ function rmView(){
     '<div style="margin-top:8px;font-size:12.5px;color:#616161">'+(RM.phones?'Use “Ring in 10 seconds” to test with the phone locked.':'Turn on notifications in step 1 first.')+'</div></div></div>';}
   h+='<div class="cu-cbox"><div class="cu-hd"><span class="cu-red">Overdue ('+T.o.length+')</span></div>'+(T.o.length?T.o.map(row).join(''):'<div class="cu-r" style="cursor:default;color:#107c10">Nothing overdue.</div>')+(T.p.length?'<div class="cu-hd">Pending, not yet due ('+T.p.length+')</div>'+T.p.map(row).join(''):'')+'</div>';}
  return h+'</div>';}
+// Home page bar on the AM's phone until notifications are turned on there
+function rmHomeBar(){if(!rmOk()||S.sv||!(rmIOS()||/Android/.test(navigator.userAgent))||(rmCan()&&Notification.permission==='granted'))return '';
+ return '<div class="glass" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px"><div style="flex:1 1 180px"><b>🔔 Phone reminders (demo)</b><div class="sub">Notifications are not on for this phone yet.</div></div><button class="btn" onclick="rmOpen()">Set up</button></div>';}
+function rmOpen(){S.cuAs='';RM.load=false;openCu();S.cut='rm';render();window.scrollTo(0,0);}
 function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user)render();}
 (function(){
  var bt=cuTabs;cuTabs=function(){var r=bt.apply(this,arguments),t=$('tabs');if(rmOk()&&!cuMyStore()&&t)t.insertAdjacentHTML('beforeend','<button class="tab'+(S.cut==='rm'?' on':'')+'" onclick="S.cut=\'rm\';RM.load=false;render();window.scrollTo(0,0)">Reminders</button>');return r;};
  var br=renderCu;renderCu=function(){if(S.cut==='rm'&&(!rmOk()||cuMyStore()))S.cut='';if(S.cut!=='rm'||!CU_SRV)return br.apply(this,arguments);
   $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Communication Update';cuLoad();cuTabs();rmInit();$('view').innerHTML=rmView();};
+ var bh=vHome;vHome=function(){return rmHomeBar()+bh.apply(this,arguments);};
  // a tap on the notification opens the pending list of that store
  var b0=render0;render0=function(){if(RM.open&&S.user){var s=RM.open;RM.open='';if(cuOk()){if(cuIsAM())S.cuAs=s;S.cuOpen=null;S.view='cu';S.cut='sm';CU_ERR='';cuFetch();}}return b0.apply(this,arguments);};
  var m=/[?&]rm=([A-Z]{2}\d{2})\b/.exec(location.search);if(m){RM.open=m[1];try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}if(S.user)render();}
