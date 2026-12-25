@@ -4341,3 +4341,17 @@ function njCert(){var p=njP(),real=njNext(p)<0,R=njR();document.fonts.load('700 
   if(!real){g.save();g.translate(800,620);g.rotate(-.42);g.globalAlpha=.1;g.font='700 300px Outfit, Arial, sans-serif';g.fillStyle='#C2006F';g.fillText('SAMPLE',0,100);g.restore();}
   c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(real?'Training Certificate':'Sample Certificate')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},60000);});});}
 </script>
+<script>
+// Training: MC Flow Chart and Signage Policy are cards inside SDP, after FMCG SDP, not tabs of their own (25 Dec, for everyone)
+TRN_TABS=TRN_TABS.filter(function(t){return t[0]!=='mc'&&t[0]!=='sig';});
+function trnSdp(){TRNP.sub.sdp=null;trnMain('sdp');window.scrollTo(0,0);}
+function trnMc(){TRNP.sub.mc=null;trnMain('mc');window.scrollTo(0,0);}
+(function(){var b=trnTabsHtml;trnTabsHtml=function(){var m=TRNP.main;if(m==='mc'||m==='sig')TRNP.main='sdp';try{return b();}finally{TRNP.main=m;}};   // SDP stays the selected tab on both
+ var bk=trnBack;trnBack=function(){if(TRNP.main==='sig'){TRNP.doc=null;trnSdp();return;}return bk.apply(this,arguments);};
+ var r=renderTrn;renderTrn=function(){if(S.view==='trn'&&TRNP.main==='sig'){TRNP.main='sdp';TRNP.sub.sdp=null;}
+  var v=r.apply(this,arguments);if(S.view!=='trn')return v;var t=$('view').querySelector('.tiles');if(!t)return v;
+  if(TRNP.main==='sdp'&&!TRNP.sub.sdp){var n=TRN.mc.subs.length;
+   t.insertAdjacentHTML('beforeend',trnTile('trnMc()','#EF6C00',TRNI.mc,TRN.mc.name,n+' charts: Apps, GM, FMCG','Open '+n+' PDFs')+trnTile('openSig()',TRNC.sig,TRNI.sig,TRN.sig.name,'Signage SOP','Open PDF'));}
+  else if(TRNP.main==='mc'&&!TRNP.sub.mc)t.insertAdjacentHTML('beforebegin','<div class="trnback"><button class="btn ghost sm" onclick="trnSdp()">‹ All SDP</button></div>');
+  return v;};})();
+</script>
