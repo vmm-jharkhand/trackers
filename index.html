@@ -4405,10 +4405,10 @@ function rmView(){
  h+='</div></div><div class="cu-cbox"><div class="cu-hd">2. Select store</div><div class="rm-box"><select class="cu-in" onchange="S.rmSt=this.value;render()"><option value="">Select a store</option>'+
   CTU_ST.map(function(x){var T=rmTasks(x[0]);return {s:x[0],n:x[1],o:T.o.length,p:T.p.length};}).sort(function(a,b){return b.o-a.o||b.p-a.p||a.s.localeCompare(b.s);}).map(function(x){return '<option value="'+x.s+'"'+(x.s===S.rmSt?' selected':'')+'>'+x.s+' '+esc(x.n)+' – '+(x.o?x.o+' overdue':x.p?x.p+' pending':'all done')+'</option>';}).join('')+'</select></div></div>';
  var s=S.rmSt;if(s){var T=rmTasks(s),row=function(c){return '<div class="cu-r" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><div class="cu-sj">'+esc(c.subj)+'</div><div class="cu-rt">'+cuDue(c.due)+'</div></div>';};
-  h+='<div class="cu-cbox"><div class="cu-hd"><span class="cu-red">Overdue ('+T.o.length+')</span></div>'+(T.o.length?T.o.map(row).join(''):'<div class="cu-r" style="cursor:default;color:#107c10">Nothing overdue.</div>')+(T.p.length?'<div class="cu-hd">Pending, not yet due ('+T.p.length+')</div>'+T.p.map(row).join(''):'')+'</div>';
   if(T.o.length||T.p.length){var m=rmMsg(s),dis=RM.busy||!RM.phones?'disabled ':'';
    h+='<div class="cu-cbox"><div class="cu-hd">3. Send the reminder</div><div class="rm-box">This is what the phone shows:<div class="rm-msg"><b>'+esc(m.title)+'</b>'+esc(m.body)+'</div><div class="rm-btns"><button class="cu-cbtn cu-p" '+dis+'onclick="rmSend(0)">'+(RM.busy==='now'?'Sending…':'🔔 Remind now')+'</button><button class="cu-cbtn" '+dis+'onclick="rmSend(9)">'+(RM.busy==='wait'?'Lock your phone…':'Ring in 10 seconds')+'</button></div>'+
-    '<div style="margin-top:8px;font-size:12.5px;color:#616161">'+(RM.phones?'Use “Ring in 10 seconds” to test with the phone locked.':'Turn on notifications in step 1 first.')+'</div></div></div>';}}
+    '<div style="margin-top:8px;font-size:12.5px;color:#616161">'+(RM.phones?'Use “Ring in 10 seconds” to test with the phone locked.':'Turn on notifications in step 1 first.')+'</div></div></div>';}
+  h+='<div class="cu-cbox"><div class="cu-hd"><span class="cu-red">Overdue ('+T.o.length+')</span></div>'+(T.o.length?T.o.map(row).join(''):'<div class="cu-r" style="cursor:default;color:#107c10">Nothing overdue.</div>')+(T.p.length?'<div class="cu-hd">Pending, not yet due ('+T.p.length+')</div>'+T.p.map(row).join(''):'')+'</div>';}
  return h+'</div>';}
 function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user)render();}
 (function(){
