@@ -4371,7 +4371,6 @@ function trnMc(){TRNP.sub.mc=null;trnMain('mc');window.scrollTo(0,0);}
 .slg-md{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 21px Outfit,'Segoe UI',sans-serif;color:#14213a}
 .slg-pod .n{min-width:0;flex:1}.slg-pod .n b{display:block;font-size:16px;line-height:1.25}.slg-pod .n span{font-size:12.5px;color:#55617a}
 .slg-pod .p{font:700 28px Outfit,'Segoe UI',sans-serif;color:#2F4FC4}
-.slg-reg{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;margin-bottom:14px;color:#55617a}.slg-reg b{color:#14213a}
 .slg-row{display:grid;grid-template-columns:38px minmax(150px,1.1fr) minmax(120px,1.6fr) 62px minmax(180px,1.2fr) 18px;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid #E9ECF5;background:none;text-align:left;padding:10px 4px;cursor:pointer;color:inherit;font-size:14px}
 .slg-row:hover{background:#F6F8FD}.slg button:focus-visible{outline:2px solid #2F4FC4;outline-offset:-2px}
 .slg-row.hd{cursor:default;border-top:0;font-size:12px;font-weight:700;color:#55617a;padding:2px 4px 8px}.slg-row.hd:hover{background:none}
@@ -4445,15 +4444,14 @@ function slgRaw(){
   return {R:R,mon:mon,m:m};}
 // points
 function slgCalc(){if(SLG.c&&SLG.cd===S.data)return SLG.c;
-  var W=slgRaw(),R=W.R,on=SLG_P.filter(function(p){return CTU_ST.some(function(x){var r=R[p.id][x[0]];return r&&r.v!==0;});}),L=CTU_ST.map(function(x){return {s:x[0],n:x[1],p:{},got:0,max:0,nw:0};}),PG={};
-  on.forEach(function(p){var V=L.map(function(o){var r=R[p.id][o.s];return r?r.v:null;}).filter(function(v){return v!=null;}),n=V.length,g=0;
+  var W=slgRaw(),R=W.R,on=SLG_P.filter(function(p){return CTU_ST.some(function(x){var r=R[p.id][x[0]];return r&&r.v!==0;});}),L=CTU_ST.map(function(x){return {s:x[0],n:x[1],p:{},got:0,max:0,nw:0};});
+  on.forEach(function(p){var V=L.map(function(o){var r=R[p.id][o.s];return r?r.v:null;}).filter(function(v){return v!=null;}),n=V.length;
     L.forEach(function(o){var r=R[p.id][o.s];if(!r)return;var f,rk=0;if(p.t==='rank'){rk=1+V.filter(function(v){return v-r.v>1e-9;}).length;f=(n-rk+1)/n;}else f=Math.max(0,Math.min(1,r.v));
-      o.p[p.id]={f:f,pt:f*p.w,rk:rk,of:n,x:r.x,k:r.k};o.got+=f*p.w;o.max+=p.w;g+=f;});PG[p.id]=n?g/n:0;});
+      o.p[p.id]={f:f,pt:f*p.w,rk:rk,of:n,x:r.x,k:r.k};o.got+=f*p.w;o.max+=p.w;});});
   L.forEach(function(o){o.tot=o.max?Math.round(o.got/o.max*1000)/10:0;o.nw=!!R.sale[CTU_ST[0][0]]&&!o.p.sale;
     o.gap=on.filter(function(p){return o.p[p.id]&&p.w-o.p[p.id].pt>0.05;}).sort(function(a,b){return (b.w-o.p[b.id].pt)-(a.w-o.p[a.id].pt);});});
   L.sort(function(a,b){return b.tot-a.tot||a.s.localeCompare(b.s);});L.forEach(function(o){o.rk=1+L.filter(function(z){return z.tot>o.tot;}).length;});
-  var wk=on.filter(function(p){return p.t==='pct';}).sort(function(a,b){return PG[a.id]-PG[b.id];})[0];
-  SLG.cd=S.data;return SLG.c={L:L,on:on,off:SLG_P.filter(function(p){return on.indexOf(p)<0;}),mon:W.mon,m:W.m,PG:PG,wk:wk,avg:L.reduce(function(a,o){return a+o.tot;},0)/L.length};}
+  SLG.cd=S.data;return SLG.c={L:L,on:on,off:SLG_P.filter(function(p){return on.indexOf(p)<0;}),mon:W.mon};}
 function slgCol(f){return f>=.8?['#57CA08','#102a00']:f>=.65?['#6AF50B','#102a00']:f>=.5?['#FFD966','#3a2a00']:f>=.35?['#F4705E','#3b0a03']:['#F04028','#fff'];}
 function slgBar(f){return '<span class="slg-bar"><i style="width:'+(f*100).toFixed(1)+'%;background:'+slgCol(f)[0]+'"></i></span>';}
 function slgN(x){return (Math.round(x*10)/10).toFixed(1);}
@@ -4467,7 +4465,6 @@ function slgDet(c,o){return '<div class="slg-det">'+c.on.map(function(p){var q=o
    (o.gap.length?'<p><b>Work on first:</b> '+o.gap.slice(0,3).map(function(p){return p.n+' ('+slgN(p.w-o.p[p.id].pt)+' points lost)';}).join(', ')+'.</p>':'')+'</div>';}
 function vSlgLg(c){var md=['#F5C542','#C9D1DC','#E0A070'];
   return '<div id="slgSnap">'+slgHead(c,'ALL STORES')+'<div class="slg-pod">'+c.L.slice(0,3).map(function(o,i){return '<button onclick="slgPod(\''+o.s+'\')"><span class="slg-md" style="background:'+md[Math.min(o.rk,3)-1]+'">'+o.rk+'</span><span class="n"><b>'+esc(o.n)+'</b><span>'+o.s+(o.nw?' · new store':'')+'</span></span><span class="p">'+slgN(o.tot)+'</span></button>';}).join('')+'</div>'+
-   '<div class="card slg-reg"><span>Region average <b>'+slgN(c.avg)+' points</b></span>'+(c.wk?'<span>Weakest in the region <b>'+c.wk.n+', '+Math.round(c.PG[c.wk.id]*100)+'% done</b></span>':'')+(c.m?'<span>Sales period <b>'+fD(c.m.from)+' to '+fD(c.m.through)+'</b></span>':'')+'</div>'+
    '<div class="card"><div class="slg-row hd"><span class="rk">Rank</span><span>Store</span><span>Score out of 100</span><span class="pt" style="font-size:12px">Points</span><span>Most points lost in</span><span></span></div>'+
    c.L.map(function(o){var on=SLG.open===o.s,g=o.gap[0];return '<button class="slg-row" id="slg_'+o.s+'" aria-expanded="'+on+'" onclick="slgTap(\''+o.s+'\')"><span class="rk">'+o.rk+'</span><span class="nm"><b>'+esc(o.n)+'</b> <span class="sub">'+o.s+'</span>'+(o.nw?'<span class="slg-nw">New store</span>':'')+'</span>'+slgBar(o.tot/100)+'<span class="pt">'+slgN(o.tot)+'</span><span class="gap">'+(g?'<span class="mo">Most lost: </span>'+g.n+' (−'+slgN(g.w-o.p[g.id].pt)+')':'')+'</span><span class="ar nosnap">'+(on?'▾':'▸')+'</span></button>'+(on?slgDet(c,o):'');}).join('')+'</div></div>';}
 function vSlgMx(c){var k=SLG.sort,act=S.slgAct,p0=c.on.some(function(p){return p.id===k;})?k:'tot',L=c.L.slice();if(p0!=='tot')L.sort(function(a,b){var x=a.p[p0],y=b.p[p0];return (y?y.f:-1)-(x?x.f:-1)||a.rk-b.rk;});
