@@ -3119,8 +3119,24 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
    cuI('Higher price-point products','','Give premium products prominent visibility','Sports & Toys'),
    cuI('Balls','','Adequate bin displays for balls','Sports & Toys'),
    cuI('Floor stacks','','Floor stacks for all proposed MCs (RO cars, wooden tables, etc.)','Sports & Toys',['Store-wise SDP remarks in attached PPT'])],
-  att:['Toys  Sports Store Wise SDP Remarks.pptx']}];
- L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:50,list:L};}
+  att:['Toys  Sports Store Wise SDP Remarks.pptx']},
+ {id:51,subj:'FLASH SALE - Gifting articles',cat:'Offer change',recv:'2026-12-24T11:00',due:'2026-12-25T12:00',
+  items:[cuI('Tea lights (Set 24 Unscented / Set 20 Lemon / Set 20 Lavender)','99','₹79','HF Gifting'),
+   cuI('Votive pack of 6 (Rose / Lemon)','99','₹79','HF Gifting'),
+   cuI('Oil burner (Lemon / Rose / Lavender)','149','₹79','HF Gifting'),
+   cuI('Shot glass combo','149','₹79','HF Gifting',['Flash sale 24–28 Dec 2026, offer live from 2 PM on 24 Dec','Clear maximum stock; pictures in attached PPT'])],
+  att:['Diwali gifting Article details.pptx','Store level stock.xlsx']},
+ {id:52,subj:'Offer & Product knowledge - Sea Grass Laundry Bin, Baskets & Organisers',cat:'Offer change',recv:'2026-12-24T15:58',due:'2026-12-25T12:00',
+  items:[cuI('Sea Grass Laundry Bin','1099','Flat ₹499','Prominent display',['PAN India']),
+   cuI('Baskets & Organisers','','Flat 50% off','Prominent display',['Effective from 24 Dec 2026','Display on sales floor, brief staff, push for liquidation'])],
+  att:['Baskets.pptx','Laundry 1099.xlsx','Multi Purpose Basket MRP 1099.pptx']},
+ {id:53,subj:"Men's Belt Multiple Display (All MRP Buy 2 Get 30% off on 2nd)",cat:'VM / Display',recv:'2026-12-24T18:47',due:'2026-12-25T14:00',
+  items:[cuI("Men's Belt MRP 99 / 149 / 199",'99/149/199','Buy 2 Get 30% off on 2nd','Multiple locations',['Display at multiple locations with signage and focus on sales','Store-wise sale & display list in attached sheet'])],
+  att:["Belt's sale & Display execution.xlsx"]},
+ {id:54,subj:'Revised Selling Price || Loose Sugar',cat:'Signage / POP',recv:'2026-12-24T19:00',due:'2026-12-25T12:00',
+  items:[cuI('Loose Sugar','','Revised selling price as per attached sheet','Staples / loose section',['Effective from 24 Dec 2026','Update the signage'])],
+  att:['Loose sugar Rev SP_24.12.26.xlsx']}];
+ L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:54,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6,20];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
