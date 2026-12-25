@@ -1990,7 +1990,7 @@ function snapshot(id,label){
   id=id||'snapArea';label=label||'Store-wise';
   toast('Preparing snapshot…');var cap=snapCaption(),bn=null;
   loadH2C().then(function(){document.body.classList.add('snapping');try{bn=document.createElement('div');bn.className='capbanner';bn.textContent=cap;$(id).insertBefore(bn,$(id).firstChild);}catch(e){}document.body.classList.toggle('snapfull',id==='snapFull');return html2canvas($(id),{backgroundColor:'#ffffff',scale:1.25,windowWidth:Math.max(window.innerWidth,1000),ignoreElements:function(el){return el.classList&&el.classList.contains('nosnap');}});})
-  .then(function(cv){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');cv.toBlob(function(b){if(SNAP)URL.revokeObjectURL(SNAP.url);SNAP={blob:b,url:URL.createObjectURL(b),cap:cap,name:(isDec(S.view)?'Dec25-'+label:/^nps/.test(S.view)?label:ZX.indexOf(MODE)>=0&&!/^l|^e/.test(S.view)?zPre()+'-ZeroSale-'+label+'-'+S.date:/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'LiveSale-'+label:/^e(dash|stores|trend)$/.test(S.view)?'ECOM-OMS-'+label+'-'+S.edate:(Z()?'FMCG-ZeroSale-':'EOSS-')+label+'-'+S.date)+'.png'};showSnap();},'image/png');})
+  .then(function(cv){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');cv.toBlob(function(b){if(SNAP)URL.revokeObjectURL(SNAP.url);SNAP={blob:b,url:URL.createObjectURL(b),cap:cap,name:(S.view==='slg'?label+'-'+todayStr():isDec(S.view)?'Dec25-'+label:/^nps/.test(S.view)?label:ZX.indexOf(MODE)>=0&&!/^l|^e/.test(S.view)?zPre()+'-ZeroSale-'+label+'-'+S.date:/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'LiveSale-'+label:/^e(dash|stores|trend)$/.test(S.view)?'ECOM-OMS-'+label+'-'+S.edate:(Z()?'FMCG-ZeroSale-':'EOSS-')+label+'-'+S.date)+'.png'};showSnap();},'image/png');})
   .catch(function(e){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');toast(e.message);});
 }
 function showSnap(){
@@ -4361,4 +4361,137 @@ function trnMc(){TRNP.sub.mc=null;trnMain('mc');window.scrollTo(0,0);}
    t.insertAdjacentHTML('beforeend',trnTile('trnMc()','#EF6C00',TRNI.mc,TRN.mc.name,n+' charts: Apps, GM, FMCG','Open '+n+' PDFs')+trnTile('openSig()',TRNC.sig,TRNI.sig,TRN.sig.name,'Signage SOP','Open PDF'));}
   else if(TRNP.main==='mc'&&!TRNP.sub.mc)t.insertAdjacentHTML('beforebegin','<div class="trnback"><button class="btn ghost sm" onclick="trnSdp()">‹ All SDP</button></div>');
   return v;};})();
+</script>
+<style>
+/* Store League (25 Dec), AM only */
+.slg{color:#14213a}
+.slg .card{background:#fff;border:1px solid #E4E7F4;border-radius:16px;box-shadow:0 4px 16px rgba(27,47,107,.07);padding:16px;margin-bottom:14px}
+.slg-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.slg-pod button{text-align:left;background:#fff;border:1px solid #E4E7F4;border-radius:16px;box-shadow:0 4px 16px rgba(27,47,107,.07);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;color:inherit;min-width:0}
+.slg-md{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 21px Outfit,'Segoe UI',sans-serif;color:#14213a}
+.slg-pod .n{min-width:0;flex:1}.slg-pod .n b{display:block;font-size:16px;line-height:1.25}.slg-pod .n span{font-size:12.5px;color:#55617a}
+.slg-pod .p{font:700 28px Outfit,'Segoe UI',sans-serif;color:#2F4FC4}
+.slg-reg{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;margin-bottom:14px;color:#55617a}.slg-reg b{color:#14213a}
+.slg-row{display:grid;grid-template-columns:38px minmax(150px,1.1fr) minmax(120px,1.6fr) 62px minmax(180px,1.2fr) 18px;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid #E9ECF5;background:none;text-align:left;padding:10px 4px;cursor:pointer;color:inherit;font-size:14px}
+.slg-row:hover{background:#F6F8FD}.slg button:focus-visible{outline:2px solid #2F4FC4;outline-offset:-2px}
+.slg-row.hd{cursor:default;border-top:0;font-size:12px;font-weight:700;color:#55617a;padding:2px 4px 8px}.slg-row.hd:hover{background:none}
+.slg-row .rk{font-weight:700;text-align:center}.slg-row .pt{font-weight:700;font-size:16px;text-align:right}.slg-row .gap{font-size:13px;color:#55617a}
+.slg-bar{display:block;height:10px;border-radius:5px;background:#E9ECF5;overflow:hidden}.slg-bar i{display:block;height:100%;border-radius:5px}
+.slg-nw{display:inline-block;font-size:11px;font-weight:600;background:#EEF0FC;color:#2F4FC4;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.slg-det{background:#F6F8FD;border-radius:12px;padding:6px 14px 12px;margin:0 0 10px}
+.slg-det>div{display:grid;grid-template-columns:minmax(150px,1fr) minmax(170px,1.5fr) minmax(80px,1fr) 84px;gap:12px;align-items:center;font-size:13.5px;padding:7px 0;border-bottom:1px solid #E4E7F4}
+.slg-det>div:last-of-type{border-bottom:0}.slg-det .v{color:#55617a}.slg-det .q{text-align:right;font-weight:700}.slg-det p{margin:8px 0 0;font-size:13.5px}
+.slg table{width:100%;border-collapse:collapse;font-size:13.5px}.slg th{background:#EEF0FC;color:#2F4FC4;font-size:12.5px;padding:8px 6px;text-align:center;vertical-align:bottom}
+.slg td{padding:7px 6px;border-bottom:1px solid #E9ECF5;text-align:center;white-space:nowrap}.slg td.l,.slg th.l{text-align:left}.slg td.w{white-space:normal}.slg th.s{cursor:pointer}
+.slg .mo{display:none}.slg .cl{display:inline-block;min-width:52px;border-radius:6px;padding:3px 6px;font-weight:700}
+.slg-nt{font-size:13px;color:#55617a;margin:10px 0 0;line-height:1.5}.slg-warn{background:#fff4e5;color:#7a4100;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+@media(max-width:700px){
+ .slg .mo{display:inline}.slg-how th:last-child,.slg-how td:last-child{display:none}.slg .slg-nw{margin-left:0}
+ .slg .card{padding:12px}.slg-pod{grid-template-columns:1fr;gap:8px}.slg-pod button{padding:10px 14px}.slg-md{width:38px;height:38px;font-size:18px}.slg-pod .p{font-size:24px}
+ .slg-row{grid-template-columns:28px minmax(0,1fr) 52px 14px;gap:4px 8px;padding:10px 0}.slg-row.hd{display:none}
+ .slg-row .rk{grid-area:1/1}.slg-row .nm{grid-area:1/2}.slg-row .pt{grid-area:1/3}.slg-row .ar{grid-area:1/4}.slg-row .slg-bar{grid-area:2/2/3/5}.slg-row .gap{grid-area:3/2/4/5}
+ .slg-det{padding:4px 12px 10px}.slg-det>div{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.slg-det .slg-bar{grid-area:3/1/4/3}.slg-det .v{grid-area:2/1/3/3}.slg-det .q{grid-area:1/2}
+ .slg-mx td.l,.slg-mx th.l{position:sticky;left:0;background:#fff;white-space:normal;min-width:112px}.slg-mx th.l{background:#EEF0FC}}
+</style>
+<script>
+// ===== STORE LEAGUE (25 Dec 2026) – AM only. Ranks all 20 stores out of 100 points for the month, from data already in the portal (no back-end change) =====
+// t 'rank': stores are ranked on the figure; best = full points, each place below loses an equal step. t 'pct': points = share of the work done.
+// A parameter that does not apply to a store (e.g. LY growth for a new store) is left out and its score is worked out of the points that do apply.
+// To change the points, edit w (total 100).
+var SLG_P=[
+ {id:'sale',n:'Sales growth',w:30,t:'rank',d:'Month to date sale of Apps, GM and FMCG against the same period last year. Not counted for new stores.'},
+ {id:'cu',n:'Communication',w:15,t:'pct',d:'Communications due this month. On time or marked not applicable = full, late = half, not sent or redo = 0.'},
+ {id:'bb',n:'Brilliant Basics',w:15,t:'pct',d:'Areas due this month. Sent on time = full, late = half, not sent or disapproved = 0.'},
+ {id:'zs',n:'Zero sale',w:15,t:'rank',d:'Articles out of zero sale, Apps, GM and FMCG lists together, as % of the list.'},
+ {id:'eoss',n:'Winter EOSS',w:10,t:'rank',d:'Apps Winter EOSS qty sold since the stock list, as % of the list stock.'},
+ {id:'cdl',n:'CDIT liquidation',w:5,t:'rank',d:'CDIT liquidation qty sold, as % of the list stock.'},
+ {id:'ttg',n:'Tata Tea Gold',w:5,t:'rank',d:'Tata Tea Gold 500g month to date sale against the daily target for the same days.'},
+ {id:'vc',n:'Visit checklist',w:5,t:'pct',d:'Average score of the visit checklists filled this month. None filled = 0.'}];
+var SLG={tab:'lg',open:'',sort:'tot',load:0,ok:0,err:{},c:null,cd:null};
+function slgOk(){return liveOk()&&!S.sv;}
+function openSlg(){if(!slgOk())return;S.view='slg';SLG.open='';SLG.ok=0;render();window.scrollTo(0,0);}
+function slgLoad(){if(SLG.load||!S.token)return;SLG.load=1;SLG.err={};
+  var g=function(k,p){return p.catch(function(e){SLG.err[k]=e.message||String(e);if(/sign in again|expired/i.test(SLG.err[k]))handleErr(e);});};
+  ttgLoadBuilt();cdlLoad();
+  Promise.all([g('sale',api('liveSsrMtd',{}).then(function(r){SSRC.MTD=r||{none:1};})),
+   g('cu',cuApi('cuLoad',{}).then(function(d){CU_SRV=d;cuLoad();})),
+   g('bb',cuApi('bbLoad',{}).then(function(d){BB_SRV=d;})),
+   g('vc',cuApi('vcLoad',{days:60}).then(function(d){VC=d;})),TTG_BL,CDL_L]).then(function(){
+    if(TTG_BUILT&&TTG_BUILT.err&&!ttgBase())SLG.err.ttg=TTG_BUILT.err;if(CDL&&CDL.err)SLG.err.cdl=CDL.err;
+    SLG.load=0;SLG.ok=1;SLG.c=null;if(S.view==='slg'){var y=window.scrollY;render();window.scrollTo(0,y);}});}
+function slgRefresh(){SLG.ok=0;render();}
+// raw figures: R[param][store] = {v: figure (null = does not apply), x: text}
+function slgRaw(){
+  var R={},M=SSRC.MTD,m=!SLG.err.sale&&M&&M.rows&&M.rows.length?M:null,mon=m?m.month:todayStr().slice(0,7),t=todayStr();
+  SLG_P.forEach(function(p){R[p.id]={};});
+  if(m){var A={};m.rows.forEach(function(r){var s=m.stores[r[0]][0],a=A[s]=A[s]||[0,0];a[0]+=r[3];a[1]+=r[5];});
+    Object.keys(A).forEach(function(s){var a=A[s];if(a[1]>0)R.sale[s]={v:a[0]/a[1]-1,x:gp(a[0]/a[1]-1)+' · '+rsL(a[0])+' vs '+rsL(a[1])+' LY',k:gp(a[0]/a[1]-1)};});}
+  var pct=function(v){return Math.round(v*100)+'%';};
+  if(!SLG.err.cu&&CU_SRV){var L=cuLoad().list.filter(function(c){return String(c.due).slice(0,7)===mon;});
+    CTU_ST.forEach(function(x){var s=x[0],n=0,p=0,k={ok:0,late:0,miss:0};L.forEach(function(c){var q=cuSt(c,s);if(q==='na'||q==='pend')return;n++;if(q==='ok'||q==='napp'){p++;k.ok++;}else if(q==='late'){p+=.5;k.late++;}else k.miss++;});
+      if(n)R.cu[s]={v:p/n,x:k.ok+' of '+n+' on time'+(k.late?', '+k.late+' late':'')+(k.miss?', '+k.miss+' not done':''),k:pct(p/n)};});}
+  if(!SLG.err.bb&&BB_SRV){CTU_ST.forEach(function(x){var s=x[0],n=0,p=0,k={ok:0,late:0,redo:0,miss:0};BB_AREAS.forEach(function(a){var d=bbAD(a);if(d.slice(0,7)!==mon)return;var r=bbRec(d,a.id,s);
+      if(!r){if(d<t){n++;k.miss++;}return;}n++;if(r.st==='redo')k.redo++;else if(r.late){p+=.5;k.late++;}else{p++;k.ok++;}});
+      if(n)R.bb[s]={v:p/n,x:k.ok+' of '+n+' on time'+(k.late?', '+k.late+' late':'')+(k.redo?', '+k.redo+' disapproved':'')+(k.miss?', '+k.miss+' not sent':''),k:pct(p/n)};});}
+  var keep=MODE;try{var Zs={};['az','gz','zs'].forEach(function(md){if(!BUILT[md])return;useMode(md);var ds=dates(),lab={az:'Apps',gz:'GM',zs:'FMCG'}[md];rows(ds[ds.length-1]||ST.asOn).forEach(function(r){if(!r.total)return;var z=Zs[r.s]=Zs[r.s]||{o:0,t:0,l:[]};z.o+=r.outM;z.t+=r.total;z.l.push(lab+' '+pc(r.outP));});});
+    Object.keys(Zs).forEach(function(s){var z=Zs[s];R.zs[s]={v:z.o/z.t,x:n0(z.o)+' of '+n0(z.t)+' out · '+z.l.join(', '),k:pc(z.o/z.t*100)};});
+    if(BUILT.eoss){useMode('eoss');var ed=dates();STORE_LIST.forEach(function(s){var o=OPEN[s].qty,q=0;if(!o)return;ed.forEach(function(d){q+=soldOf(d,s).q;});R.eoss[s]={v:q/o,x:n0(q)+' of '+n0(o)+' qty sold',k:pc(q/o*100)};});}
+  }finally{useMode(keep);ZC={};}
+  if(CDL&&CDL.rows){var C={};cdlRows().forEach(function(r){(C[r.s]=C[r.s]||[]).push(r);});Object.keys(C).forEach(function(s){var o=cdlSum(C[s]);if(o.stk>0)R.cdl[s]={v:o.clr/o.stk,x:n0(o.clr)+' of '+n0(o.stk)+' qty sold',k:pc(o.clr/o.stk*100)};});}
+  var B=ttgBase();if(B){var td=ttgDates(B).filter(function(d){return d<t&&d.slice(0,7)===mon&&ttgSaleDay(d);}).pop();
+    if(td)B.rows.forEach(function(r){var o=ttgRow(B,r,td),g=o.tgt*(+td.slice(8));if(g>0)R.ttg[o.s]={v:o.mtd/g,x:n0(o.mtd)+' sold vs '+n0(g)+' target till '+fD(td),k:pc(o.mtd/g*100)};});}
+  if(!SLG.err.vc&&VC){CTU_ST.forEach(function(x){var s=x[0],n=0,p=0;(VC.list||[]).forEach(function(r){if(r.store!==s||String(r.date).slice(0,7)!==mon)return;var q=vcPct(r);if(q==='')return;n++;p+=q;});
+      R.vc[s]={v:n?p/n/100:0,x:n?n+' filled, average '+(p/n).toFixed(1)+'%':'None filled',k:n?pc(p/n):'None'};});}
+  return {R:R,mon:mon,m:m};}
+// points
+function slgCalc(){if(SLG.c&&SLG.cd===S.data)return SLG.c;
+  var W=slgRaw(),R=W.R,on=SLG_P.filter(function(p){return CTU_ST.some(function(x){var r=R[p.id][x[0]];return r&&r.v!==0;});}),L=CTU_ST.map(function(x){return {s:x[0],n:x[1],p:{},got:0,max:0,nw:0};}),PG={};
+  on.forEach(function(p){var V=L.map(function(o){var r=R[p.id][o.s];return r?r.v:null;}).filter(function(v){return v!=null;}),n=V.length,g=0;
+    L.forEach(function(o){var r=R[p.id][o.s];if(!r)return;var f,rk=0;if(p.t==='rank'){rk=1+V.filter(function(v){return v-r.v>1e-9;}).length;f=(n-rk+1)/n;}else f=Math.max(0,Math.min(1,r.v));
+      o.p[p.id]={f:f,pt:f*p.w,rk:rk,of:n,x:r.x,k:r.k};o.got+=f*p.w;o.max+=p.w;g+=f;});PG[p.id]=n?g/n:0;});
+  L.forEach(function(o){o.tot=o.max?Math.round(o.got/o.max*1000)/10:0;o.nw=!!R.sale[CTU_ST[0][0]]&&!o.p.sale;
+    o.gap=on.filter(function(p){return o.p[p.id]&&p.w-o.p[p.id].pt>0.05;}).sort(function(a,b){return (b.w-o.p[b.id].pt)-(a.w-o.p[a.id].pt);});});
+  L.sort(function(a,b){return b.tot-a.tot||a.s.localeCompare(b.s);});L.forEach(function(o){o.rk=1+L.filter(function(z){return z.tot>o.tot;}).length;});
+  var wk=on.filter(function(p){return p.t==='pct';}).sort(function(a,b){return PG[a.id]-PG[b.id];})[0];
+  SLG.cd=S.data;return SLG.c={L:L,on:on,off:SLG_P.filter(function(p){return on.indexOf(p)<0;}),mon:W.mon,m:W.m,PG:PG,wk:wk,avg:L.reduce(function(a,o){return a+o.tot;},0)/L.length};}
+function slgCol(f){return f>=.8?['#57CA08','#102a00']:f>=.65?['#6AF50B','#102a00']:f>=.5?['#FFD966','#3a2a00']:f>=.35?['#F4705E','#3b0a03']:['#F04028','#fff'];}
+function slgBar(f){return '<span class="slg-bar"><i style="width:'+(f*100).toFixed(1)+'%;background:'+slgCol(f)[0]+'"></i></span>';}
+function slgN(x){return (Math.round(x*10)/10).toFixed(1);}
+function slgMon(m){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5,7)-1]+' '+m.slice(0,4);}
+function slgTap(s){SLG.open=SLG.open===s?'':s;var y=window.scrollY;render();window.scrollTo(0,y);}
+function slgPod(s){SLG.open=s;render();var e=$('slg_'+s);if(e)e.scrollIntoView({block:'center'});}
+function slgSort(k){SLG.sort=k;var b=document.querySelector('.slg-mx'),x=b?b.scrollLeft:0;render();b=document.querySelector('.slg-mx');if(b)b.scrollLeft=x;}
+function slgHead(c,t){return '<div class="snaponly snaphead" style="margin-bottom:10px"><b>STORE LEAGUE · '+t+' · '+slgMon(c.mon).toUpperCase()+'</b><span>'+fDay(todayStr())+'</span></div>';}
+function slgDet(c,o){return '<div class="slg-det">'+c.on.map(function(p){var q=o.p[p.id];
+    return q?'<div><b>'+p.n+'</b><span class="v">'+esc(q.x)+(q.rk?' · rank '+q.rk+' of '+q.of:'')+'</span>'+slgBar(q.f)+'<span class="q">'+slgN(q.pt)+' / '+p.w+'</span></div>':'<div><b>'+p.n+'</b><span class="v">Does not apply, not counted</span><span></span><span class="q">–</span></div>';}).join('')+
+   (o.gap.length?'<p><b>Work on first:</b> '+o.gap.slice(0,3).map(function(p){return p.n+' ('+slgN(p.w-o.p[p.id].pt)+' points lost)';}).join(', ')+'.</p>':'')+'</div>';}
+function vSlgLg(c){var md=['#F5C542','#C9D1DC','#E0A070'];
+  return '<div id="slgSnap">'+slgHead(c,'ALL STORES')+'<div class="slg-pod">'+c.L.slice(0,3).map(function(o,i){return '<button onclick="slgPod(\''+o.s+'\')"><span class="slg-md" style="background:'+md[Math.min(o.rk,3)-1]+'">'+o.rk+'</span><span class="n"><b>'+esc(o.n)+'</b><span>'+o.s+(o.nw?' · new store':'')+'</span></span><span class="p">'+slgN(o.tot)+'</span></button>';}).join('')+'</div>'+
+   '<div class="card slg-reg"><span>Region average <b>'+slgN(c.avg)+' points</b></span>'+(c.wk?'<span>Weakest in the region <b>'+c.wk.n+', '+Math.round(c.PG[c.wk.id]*100)+'% done</b></span>':'')+(c.m?'<span>Sales period <b>'+fD(c.m.from)+' to '+fD(c.m.through)+'</b></span>':'')+'</div>'+
+   '<div class="card"><div class="slg-row hd"><span class="rk">Rank</span><span>Store</span><span>Score out of 100</span><span class="pt" style="font-size:12px">Points</span><span>Most points lost in</span><span></span></div>'+
+   c.L.map(function(o){var on=SLG.open===o.s,g=o.gap[0];return '<button class="slg-row" id="slg_'+o.s+'" aria-expanded="'+on+'" onclick="slgTap(\''+o.s+'\')"><span class="rk">'+o.rk+'</span><span class="nm"><b>'+esc(o.n)+'</b> <span class="sub">'+o.s+'</span>'+(o.nw?'<span class="slg-nw">New store</span>':'')+'</span>'+slgBar(o.tot/100)+'<span class="pt">'+slgN(o.tot)+'</span><span class="gap">'+(g?'<span class="mo">Most lost: </span>'+g.n+' (−'+slgN(g.w-o.p[g.id].pt)+')':'')+'</span><span class="ar nosnap">'+(on?'▾':'▸')+'</span></button>'+(on?slgDet(c,o):'');}).join('')+'</div></div>';}
+function vSlgMx(c){var k=SLG.sort,act=S.slgAct,p0=c.on.some(function(p){return p.id===k;})?k:'tot',L=c.L.slice();if(p0!=='tot')L.sort(function(a,b){var x=a.p[p0],y=b.p[p0];return (y?y.f:-1)-(x?x.f:-1)||a.rk-b.rk;});
+  var th=function(id,n,w){return '<th class="s" aria-sort="'+(p0===id?'descending':'none')+'" onclick="slgSort(\''+id+'\')">'+n+'<br><span style="font-weight:400">'+w+(p0===id?' ▼':'')+'</span></th>';};
+  return '<div class="fltbar"><span class="sub">Show:</span><button class="chipbtn'+(act?'':' on')+'" onclick="S.slgAct=0;render()">Points</button><button class="chipbtn'+(act?' on':'')+'" onclick="S.slgAct=1;render()">Actual figures</button><span class="sub">Tap a heading to sort</span></div>'+
+   '<div id="slgSnap">'+slgHead(c,'PARAMETER-WISE')+'<div class="card"><div class="tw slg-mx"><table><thead><tr><th class="l">Store</th>'+th('tot','Total','of 100')+c.on.map(function(p){return th(p.id,p.n,'of '+p.w);}).join('')+'</tr></thead><tbody>'+
+   L.map(function(o){return '<tr><td class="l"><b>'+o.rk+'. '+esc(o.n)+'</b> <span class="sub">'+o.s+'</span></td><td><b>'+slgN(o.tot)+'</b></td>'+c.on.map(function(p){var q=o.p[p.id];if(!q)return '<td class="sub">–</td>';var b=slgCol(q.f);return '<td><span class="cl" style="background:'+b[0]+';color:'+b[1]+'">'+(act?q.k:slgN(q.pt))+'</span></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></div></div>';}
+function vSlgHow(c){return '<div id="slgSnap">'+slgHead(c,'HOW POINTS WORK')+'<div class="card"><div class="tw slg-how"><table><thead><tr><th class="l">Parameter</th><th>Points</th><th class="l">What is counted</th><th class="l">How points are given</th></tr></thead><tbody>'+
+   SLG_P.map(function(p){return '<tr><td class="l"><b>'+p.n+'</b></td><td><b>'+p.w+'</b></td><td class="l w">'+p.d+'<span class="mo"> <b>'+(p.t==='rank'?'By store rank.':'By % done.')+'</b></span></td><td class="l w">'+(p.t==='rank'?'By store rank':'By % done')+(c.off.indexOf(p)>=0?' <span class="slg-nw">No data, not counted now</span>':'')+'</td></tr>';}).join('')+
+   '<tr><td class="l"><b>Total</b></td><td><b>'+SLG_P.reduce(function(a,p){return a+p.w;},0)+'</b></td><td></td><td></td></tr></tbody></table></div>'+
+   '<p class="slg-nt"><b>By store rank:</b> the best store gets full points and every place below loses an equal step. <b>By % done:</b> 80% done gives 80% of the points.</p>'+
+   '<p class="slg-nt"><b>New stores:</b> they have no last year sale, so sales growth is left out and their score is worked out of the other points, then shown out of 100.</p>'+
+   '<p class="slg-nt">The league follows the month of the MTD sales. It moves to the new month when the first day of that month is added to MTD. Zero sale, EOSS and CDIT count from the start of their current lists.</p></div></div>';}
+function renderSlg(){$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Store League';$('tabs').classList.remove('hidden');
+  $('tabs').innerHTML=[['lg','League'],['mx','Parameter-wise'],['how','How points work']].map(function(x){return '<button class="tab'+(SLG.tab===x[0]?' on':'')+'" onclick="SLG.tab=\''+x[0]+'\';render();window.scrollTo(0,0)">'+x[1]+'</button>';}).join('');
+  if(!SLG.ok){slgLoad();$('view').innerHTML='<div class="glass pad">Loading Store League…</div>';return;}
+  var c=slgCalc(),er=SLG_P.filter(function(p){return SLG.err[p.id];});
+  $('view').innerHTML='<div class="slg"><div class="toolbar"><b>'+slgMon(c.mon)+'</b><span class="snapbtns" style="margin-left:auto"><button class="btn ghost sm" onclick="slgRefresh()">↻ Refresh</button> <button class="btn sm" onclick="snapshot(\'slgSnap\',\'Store-League\')">📷 Snapshot</button></span></div>'+
+   (er.length?'<div class="slg-warn" role="alert"><b>Could not load '+er.map(function(p){return p.n;}).join(', ')+'.</b> The ranking below is without it. Tap Refresh to try again.</div>':'')+
+   (!c.on.length?'<div class="card">No data yet for this month.</div>':SLG.tab==='mx'?vSlgMx(c):SLG.tab==='how'?vSlgHow(c):vSlgLg(c))+'</div>';}
+(function(){var b0=render0;render0=function(){if(S.view==='slg'&&!liveOk())S.view='home';if(S.view!=='slg'||!S.data)return b0.apply(this,arguments);ZC={};renderSlg();};
+ var bh=vHome;vHome=function(){var h=bh();if(!slgOk())return h;
+  var tl='<button class="tile glass" onclick="openSlg()"><div class="ic" style="background:#0E8C7F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.5 21c0-2 1-3 2.5-3s2.5 1 2.5 3"/></svg></div><h3>Store League</h3><p>All 20 stores ranked on sales growth, communication, Brilliant Basics, zero sale and more.</p></button>';
+  var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
+ var bc=snapCaption;snapCaption=function(){return S.view==='slg'?'Store League · '+({lg:'All stores',mx:'Parameter-wise',how:'How points work'})[SLG.tab]+' · '+fD(todayStr()):bc.apply(this,arguments);};
+ var br=render;render=function(){var r=br.apply(this,arguments);if(S.view==='slg')setBand();return r;};})();
 </script>
