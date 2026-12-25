@@ -4192,7 +4192,7 @@ function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$(
 // ===== New Joining Training Module (25 Dec) – AM and the selected store managers only =====
 // All text, quiz questions and PDFs are inside training/nj*.enc, locked with their own key; nj.key is that key locked with the portal key.
 // This page holds only the player, because index.html is public. Progress is kept on this device.
-var NJ_VER='1',NJ_TXT='3',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
+var NJ_VER='1',NJ_TXT='4',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
 // Who can open it: AM, and the E-Codes in training/nj-who.enc (locked with the module key, because E-Codes must not be readable here).
 var NJ_WHO='1';
 function njAM(){return !!(S.user&&S.user.role==='AM');}
@@ -4222,7 +4222,9 @@ function njWho(){return NJ_ROLES.filter(function(x){return x[0]===NJ.role;})[0][
 function njR(){return NJ.data.roles[NJ.role];}
 // progress: {t:{day:[1,0,..]}, q:{day:best score}, r:{day:[slide set read to its last slide]}, x: paper being written, xr: Final Review results}
 function njPk(){return 'nj_'+NJ.role+'_'+(S.user&&S.user.name||'');}
-function njP(){var p;try{p=JSON.parse(ls(njPk())||'null');}catch(e){}p=p||{};p.t=p.t||{};p.q=p.q||{};p.r=p.r||{};return p;}
+var NJ_MOVE={7:8,8:9,9:10,10:11,11:7};   // 25 Dec: Rostering became Day 8, SM Recap to Zero Sale moved one day later; progress saved before that moves along (p.o = already moved)
+function njP(){var p;try{p=JSON.parse(ls(njPk())||'null');}catch(e){}p=p||{};p.t=p.t||{};p.q=p.q||{};p.r=p.r||{};
+  if(NJ.role==='dmapps'&&!p.o){['t','q','r'].forEach(function(k){var n={};Object.keys(p[k]).forEach(function(d){n[NJ_MOVE[d]||d]=p[k][d];});p[k]=n;});p.o=1;}return p;}
 function njSave(p){ls(njPk(),JSON.stringify(p));}
 var NJ_CERT=false;   // certificate button switched off (25 Dec), to be updated and used later
 var NJ_PASS=3;   // right answers needed out of 4
