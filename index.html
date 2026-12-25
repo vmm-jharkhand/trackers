@@ -87,7 +87,22 @@ body.snapping .glass .sub[style*="margin-top:6px"],body.snapping .glass .sub[sty
 .modal{position:fixed;inset:0;background:rgba(20,30,60,.45);display:grid;place-items:center;z-index:50;padding:16px}
 .modal .glass{max-width:380px;width:100%;padding:18px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:11px}.tile h3{font-size:13.5px}.tile p{font-size:11.5px}.tile .ic{width:34px;height:34px}.kpi b{font-size:21px}.top .t{font-size:22px}}
-/* Sign-in page (25 Dec): live clock, Jharkhand store map, bill-style box */
+#loginView.lg{position:fixed;inset:0;z-index:50;overflow:auto;background:#F8F9FA;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Helvetica Neue',Arial,sans-serif;color:#222;display:flex;flex-direction:column}
+.lg-h{background:#0068A9;color:#fff;padding:48px 24px 96px;border-radius:0 0 50% 50%/0 0 48px 48px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.lg-logo{background:#EC008C;color:#fff;font-weight:900;font-size:20px;letter-spacing:.06em;padding:10px 18px;border-radius:0 10px}
+.lg-h h1{margin:6px 0 0;font-size:28px;font-weight:900;line-height:1.15;color:#fff}.lg-h h1 span{color:#FFB3DD}
+.lg-h p{margin:0;font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.9}
+.lg-card{width:calc(100% - 40px);max-width:420px;box-sizing:border-box;margin:-64px auto 0;background:#fff;border:1px solid #DEE2E6;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.lg-card h2{margin:0;font-size:18px;font-weight:700;text-align:center;color:#222}.lg-s{margin:0 0 10px;font-size:13px;color:#6C757D;text-align:center}
+.lg-card label{font-size:12px;font-weight:700;color:#6C757D;margin:6px 0 0}
+.lg-card input{font-size:16px;padding:12px 16px;border:1px solid #CCC;border-radius:24px;background:#F8F9FA;width:100%;box-sizing:border-box;margin:0}
+.lg-card input:focus{outline:2px solid #0068A9;outline-offset:1px;background:#fff}
+.lg-btn{margin-top:16px;background:#C2006F;color:#fff;border:0;border-radius:24px;padding:14px;font-size:14px;font-weight:700;letter-spacing:.06em;min-height:48px;cursor:pointer;width:100%}.lg-btn:disabled{opacity:.6}
+.lg-demo{margin-top:10px;background:#EFF6FA;padding:8px 10px;border-radius:10px;font-size:12px;color:#495057;line-height:1.5}
+.lg-n{margin:18px 28px 0;font-size:12px;color:#495057;text-align:center;line-height:1.6}
+#loginView .err:empty{display:none}
+.lg-f{margin-top:auto;text-align:center;font-size:11px;color:#6C757D;padding:14px}
+/* New sign-in page (25 Dec), AM only for testing: live clock, Jharkhand store map, bill-style box */
 @font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
 #loginView.ln{position:fixed;inset:0;z-index:50;overflow:auto;color:#fff;font-family:Outfit,'Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,Roboto,Arial,sans-serif;background:linear-gradient(115deg,#0a4fb5 0,#3a56d0 34%,#9a4fc4 64%,#ee3f9b 100%)}
 .ln-w{min-height:100%;max-width:1420px;margin:0 auto;padding:24px 44px;display:grid;grid-template-columns:248px minmax(0,1fr) 344px;gap:26px;align-items:center}
@@ -107,7 +122,7 @@ body.snapping .glass .sub[style*="margin-top:6px"],body.snapping .glass .sub[sty
 .ln-p{margin:8px 0 0;font-size:13.5px;line-height:1.45;text-align:center;color:#14213a;background:#f3effc;border-radius:10px;padding:9px 10px}
 .ln-k{margin:0;padding-top:12px;text-align:center;font-size:13.5px;color:#1b7f3b}
 .ln-demo{margin-top:10px;background:#EFF6FA;padding:8px 10px;border-radius:10px;font-size:12px;color:#495057;line-height:1.5}
-#loginView .err{margin:-4px 0 10px}#loginView .err:empty{display:none}
+#loginView.ln .err{margin:-4px 0 10px}
 /* Night theme, 6 PM to 6 AM India time: the clock script below adds .ln-night */
 #loginView.ln-night{background:radial-gradient(circle at 28% 50%,#14307a 0,#0000 44%),radial-gradient(circle at 100% 100%,#5b0f52 0,#0000 42%),#050d28}
 .ln-night .ln-n{background:none;color:#fff;box-shadow:inset 0 0 0 1px #ff4fa8}.ln-night .ln-n i{background:#ff4fa8}
@@ -239,7 +254,28 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
 <div id="demobar" class="demo hidden">SAMPLE MODE – data stays in this browser only. Store sales shown before your first upload are demo figures. <a href="#" onclick="resetDemo();return false">Reset sample</a></div>
 
 <!-- LOGIN -->
-<div id="loginView" class="ln"><div class="ln-w">
+<div id="loginView" class="lg">
+  <header class="lg-h">
+    <span class="lg-logo">VMM</span>
+    <h1>DAILY <span>TRACKER</span></h1>
+    <p>R5-C · JHARKHAND</p>
+  </header>
+  <div class="lg-card">
+    <h2>Welcome back</h2>
+    <p class="lg-s">Sign in with your E-Code and PIN</p>
+    <label for="lEmp">E-Code</label><input id="lEmp" inputmode="numeric" autocomplete="username" placeholder="e.g. 6012345">
+    <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="4–6 digits">
+    <div class="err" id="lErr"></div>
+    <button class="lg-btn" id="lBtn" onclick="doLogin()">SIGN IN</button>
+    <div id="demoHint" class="hidden lg-demo"></div>
+  </div>
+  <p class="lg-n">First time? PIN is <b>1234</b>, then set your own.<br>Forgot PIN? Ask your AM.</p>
+  <div style="text-align:center;margin-top:14px"><button class="inst-btn instBtn" onclick="installApp()">📲 Install app on this phone</button></div>
+  <img id="hero1" alt="" hidden>
+</div>
+<!-- New sign-in page (25 Dec), AM only for testing. It replaces the one above on a device where the AM has signed in.
+     To give it to everyone: make lnOn() return true. -->
+<template id="lnTpl"><div id="loginView" class="ln"><div class="ln-w">
   <div class="ln-l"><svg class="ln-dial" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="lnR" x2="1" y2="1"><stop stop-color="#6fd0ff"/><stop offset="1" stop-color="#ff7ac0"/></linearGradient></defs><circle class="f" cx="100" cy="100" r="93" fill="#fff" fill-opacity=".14" stroke="url(#lnR)" stroke-width="7"/><g stroke="#fff" stroke-linecap="round"><path d="M100 18v15" stroke-width="5" transform="rotate(0 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(30 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(60 100 100)"/><path d="M100 18v15" stroke-width="5" transform="rotate(90 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(120 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(150 100 100)"/><path d="M100 18v15" stroke-width="5" transform="rotate(180 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(210 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(240 100 100)"/><path d="M100 18v15" stroke-width="5" transform="rotate(270 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(300 100 100)"/><path d="M100 18v8" stroke-width="3" transform="rotate(330 100 100)"/><path id="lnH" d="M100 100V52" stroke-width="8"/></g><path id="lnM" d="M100 100V32" stroke="#ff8fcb" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="#fff"/></svg>
     <div class="ln-t"><span id="lnT"></span><small id="lnA"></small></div>
     <p class="ln-d" id="lnD1"></p><p class="ln-e" id="lnD2"></p><span class="ln-n"><i></i>20 stores</span></div>
@@ -257,17 +293,25 @@ body.snapping #ssrSnap{width:1240px;padding:14px;background:#fff}body.snapping #
     <p class="ln-k">Forgot PIN? Ask your AM</p>
     <div id="demoHint" class="hidden ln-demo"></div>
   </div></div>
-</div></div>
+</div></div></template>
 <script>
-// Sign-in clock and theme: India time, runs only while the sign-in page is showing. Day theme 6 AM to 6 PM, night theme 6 PM to 6 AM.
-(function(){var g=function(i){return document.getElementById(i);},last='';
-  function tick(){if(g('loginView').classList.contains('hidden'))return;
-    var d=new Date(Date.now()+330*60000),h=d.getUTCHours(),m=d.getUTCMinutes(),k=d.toISOString().slice(0,16);if(k===last)return;last=k;g('loginView').classList.toggle('ln-night',h<6||h>=18);
+// New sign-in page: shown where the AM last signed in, or with ?signin=new / day / night in the link (for testing).
+// The clock and theme use India time: day theme 6 AM to 6 PM, night theme 6 PM to 6 AM.
+var LN=(function(){var g=function(i){return document.getElementById(i);},oldV=g('loginView'),last='',
+    pv=(/[?&]signin=(new|day|night)\b/.exec(location.search)||[])[1]||'';
+  function lnOn(){try{return !!pv||localStorage.getItem('ln_am')==='1';}catch(e){return !!pv;}}
+  function apply(){var cur=g('loginView'),on=lnOn();if(on===(cur!==oldV))return;
+    var v=on?g('lnTpl').content.firstElementChild.cloneNode(true):oldV;v.classList.toggle('hidden',cur.classList.contains('hidden'));cur.replaceWith(v);
+    if(on)g('lPin').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});last='';tick();}
+  function tick(){var v=g('loginView');if(v===oldV||v.classList.contains('hidden'))return;
+    var d=new Date(Date.now()+330*60000),h=d.getUTCHours(),m=d.getUTCMinutes(),k=d.toISOString().slice(0,16);if(k===last)return;last=k;
+    v.classList.toggle('ln-night',pv==='night'||(pv!=='day'&&(h<6||h>=18)));
     g('lnT').textContent=(h%12||12)+':'+('0'+m).slice(-2);g('lnA').textContent=h<12?'AM':'PM';
     g('lnH').setAttribute('transform','rotate('+(h%12*30+m/2)+' 100 100)');g('lnM').setAttribute('transform','rotate('+m*6+' 100 100)');
     g('lnD1').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()];
     g('lnD2').textContent=d.getUTCDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getUTCMonth()]+' '+d.getUTCFullYear();}
-  tick();setInterval(tick,1000);})();
+  apply();setInterval(tick,1000);
+  return {pv:pv,role:function(r){r=String(r||'').toUpperCase();if(!r)return;try{if(r==='AM')localStorage.setItem('ln_am','1');else localStorage.removeItem('ln_am');}catch(e){}apply();}};})();
 </script>
 
 <!-- APP -->
@@ -775,7 +819,7 @@ function doUpdate(){try{if(navigator.serviceWorker)navigator.serviceWorker.getRe
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate();});
 function showApp(){try{roleClasses();}catch(e){}$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   // instant first paint on refresh: greeting + date, and the home tiles from the last visit (tappable once data arrives)
-  try{if(!S.user){var cu=JSON.parse(ls('dt_usr')||'null');if(cu)S.user=cu;}}catch(e){}
+  try{if(!S.user){var cu=JSON.parse(ls('dt_usr')||'null');if(cu){S.user=cu;LN.role(cu.role);}}}catch(e){}
   $('trkName').textContent=greetTxt();$('whoName').textContent=fDay(todayStr());
   if(!S.data&&S.view==='home'){var h=ls('dt_home');$('view').innerHTML=h||'<div class="glass pad sub">Loading…</div>';$('view').classList.add('booting');}
   refresh();fastOpen();}
@@ -808,7 +852,7 @@ function upOk(){var r=String((S.user||{}).role||'').toUpperCase();return r==='AM
 function liveOk(){return String((S.user||{}).role||'').toUpperCase()==='AM';}   // Live Sale: AM only (19 Dec)
 function hcView(v){return v==='home'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||/^nps/.test(v)||/^ctu/.test(v);}
 function isStoreId(){return String((S.user||{}).role||'').toUpperCase()==='STORE';}   // shared store sign-in, e.g. HJ17 (24 Dec)
-function roleClasses(){$('pinBtn').classList.toggle('hidden',isStoreId());document.body.classList.toggle('noup',!upOk());document.body.classList.toggle('hc',isHC());}
+function roleClasses(){if(S.user)LN.role(S.user.role);$('pinBtn').classList.toggle('hidden',isStoreId());document.body.classList.toggle('noup',!upOk());document.body.classList.toggle('hc',isHC());}
 // ===== FAST OPEN (live for everyone) =====
 // 1) data files are kept on the phone (versioned, so a new file downloads once); 2) the start-up files download
 // while the server is still answering; 3) the last data opens at once from an encrypted copy on this phone, then refreshes.
@@ -2231,8 +2275,8 @@ function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=ro
   if(location.protocol==='https:'&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}
   if(!API_URL){$('demobar').classList.remove('hidden');$('demoHint').classList.remove('hidden');
     $('demoHint').innerHTML='<b>Sample login</b>: E-Code <b>6012345</b> · PIN <b>1234</b>';}
-  $('lPin').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
-  var t=ls('eoss_tok2');if(t){S.token=t;showApp();}
+  if(!LN.pv)$('lPin').addEventListener('keydown',function(e){if(e.key==='Enter'&&$('loginView').className.indexOf('ln')<0)doLogin();});
+  var t=ls('eoss_tok2');if(t&&!LN.pv){S.token=t;showApp();}
 })();
 </script>
 <script>
