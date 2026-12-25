@@ -1052,7 +1052,7 @@ var LSEG=['Apps','GM','FMCG'];
 var LBAND=[['#57CA08','#102a00','10% and above'],['#6AF50B','#102a00','0.01% to 9.99%'],['#FFD966','#3a2a00','0.00%'],['#F4705E','#3b0a03','-0.01% to -9.99%'],['#F04028','#fff','-10% and below']];
 function lRole(){var u=S.user||{};if(S.lview)return S.lview;return {role:u.role,store:u.store};}
 function lScope(){var r=lRole();return String(r.role||'').toUpperCase()==='AM'?null:(String(r.store||'').toUpperCase()||'-');}   // 23 Dec: everyone except AM sees own store only
-// 23 Dec: SM, ASM and DM (not HC) get Live Sale with Store-wise and the SSR tabs for their own store, plus Dec'25 Reports for all stores
+// 25 Dec: SM, ASM and DM (not HC) get "SSR Reports" (the four SSR tabs of Live Sale) for their own store; no Store-wise, no Dec'25 Reports
 function lMgt(){var u=S.user||{};return /^(SM|ASM|DM)$/.test(String(u.role||'').toUpperCase())&&String(u.dept||'').toUpperCase()!=='HC';}
 function decScope(){return null;}   // Dec'25 Reports: no store limit (23 Dec)
 // SSR data cut to the signed-in store (the server already sends only that store; this also covers data loaded before)
@@ -1078,15 +1078,16 @@ function rs(x){return '₹'+n0(x);}
 function rsL(x){return '₹'+(x/1e5).toFixed(2)+' L';}
 function lRow(v){var ty=v.ty[0]+v.ty[1]+v.ty[2],ly=v.ly[0]+v.ly[1]+v.ly[2];return {ty:ty,ly:ly,g:lGr(ty,ly),sg:[0,1,2].map(function(i){return lGr(v.ty[i],v.ly[i]);}),nob:v.nob,ng:lGr(v.nob[0],v.nob[1]),abv:[v.nob[0]?ty/v.nob[0]:0,v.nob[1]?(v.lyo?v.lyo[0]+v.lyo[1]+v.lyo[2]:ly)/v.nob[1]:0]};}
 function lAgg(sn){var t={ty:[0,0,0],ly:[0,0,0],nob:[0,0]},o=0;Object.keys(sn.st).forEach(function(s){var v=sn.st[s];if(v.lyo){o=o||[0,0,0];for(var j=0;j<3;j++)o[j]+=v.lyo[j];}for(var i=0;i<3;i++){t.ty[i]+=v.ty[i];t.ly[i]+=v.ly[i];}t.nob[0]+=v.nob[0];t.nob[1]+=v.nob[1];});if(o)t.lyo=o;return t;}
-function openLive(){if(!liveOk()&&!lMgt()){toast('Live Sale is not open for this login.');return;}S.view=liveOk()?'ldash':'lstores';S.ldate='';render();window.scrollTo(0,0);}
+function openLive(){if(!liveOk()&&!lMgt()){toast('Live Sale is not open for this login.');return;}S.view=liveOk()?'ldash':'lssr';S.ldate='';render();window.scrollTo(0,0);}
 function liveCard(){
+  var ssr=!liveOk()||S.sv;   // store logins (and Store View) see it as SSR Reports
   var sn=lsData(),r=sn?lRow(lAgg(sn)):null;
-  return '<button class="tile glass" onclick="openLive()"><div class="ic" style="background:#5B3CC4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>Live Sale</h3><p>Store-wise and segment-wise sale vs last year, with NOB and ABV.</p>'+
+  return '<button class="tile glass" onclick="openLive()"><div class="ic" style="background:#5B3CC4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>'+(ssr?'SSR Reports':'Live Sale')+'</h3><p>'+(ssr?'Apps, GM and FMCG SSR and Apps SSR - MTD for your store, vs last year.':'Store-wise and segment-wise sale vs last year, with NOB and ABV.')+'</p>'+
    '</button>';
 }
 function renderLive(){
-  $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Live Sale';$('tabs').classList.remove('hidden');
-  $('tabs').innerHTML=[['ldash','LFL Growth'],['lstores','Store-wise'],['lseg','Segment & Division'],['lssr','Apps SSR'],['lmsr','Apps SSR - MTD'],['lgsr','GM SSR'],['lfsr','FMCG SSR']].filter(function(t){return liveOk()||t[0]!=='ldash';}).map(function(t){return '<button class="tab'+(S.view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
+  $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent=liveOk()?'Live Sale':'SSR Reports';$('tabs').classList.remove('hidden');
+  $('tabs').innerHTML=[['ldash','LFL Growth'],['lstores','Store-wise'],['lseg','Segment & Division'],['lssr','Apps SSR'],['lmsr','Apps SSR - MTD'],['lgsr','GM SSR'],['lfsr','FMCG SSR']].filter(function(t){return liveOk()||/^l[sgfm]sr$/.test(t[0]);}).map(function(t){return '<button class="tab'+(S.view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
   var sn=lsData();if(!sn){$('view').innerHTML='<div class="glass pad">No sale data yet.</div>';return;}
   if(sn.scoped&&!/^l[sgfm]sr$/.test(S.view)&&!sn.st[sn.scoped]&&!(S.view==='ltgt'&&sn.tga&&sn.tga[sn.scoped])){$('view').innerHTML=lBar(sn)+'<div class="glass pad">Live Sale shows your own store only, and no LFL sale data was found for your store ('+esc(sn.scoped)+').</div>';return;}
   $('view').innerHTML=({ltgt:lTgt,ldash:function(sn){return lgDash(sn);},lxdash:function(sn){return lxDash(sn);},lstores:lStores,lseg:lSeg,lssr:lSsr,lmsr:function(sn){return lSsr(sn,'a',1);},lgsr:function(sn){return lSsr(sn,'g');},lfsr:function(sn){return lSsr(sn,'f');}})[S.view](sn);
@@ -2850,7 +2851,7 @@ function lSegTg(){var on=S.view==='lseg';return '<span class="segtg" style="marg
  var bl=renderLive;renderLive=function(){var r=bl.apply(this,arguments),tb=$('tabs');
    [].forEach.call(tb.querySelectorAll('button'),function(b){var oc=b.getAttribute('onclick')||'';if(/go\('lseg'\)/.test(oc))b.remove();if(S.view==='lseg'&&/go\('lstores'\)/.test(oc))b.classList.add('on');});
    if(lxOk()){var lb=tb.querySelector('button[onclick="go(\'ldash\')"]'),xh='<button class="tab'+(S.view==='lxdash'?' on':'')+'" onclick="go(\'lxdash\')">LFL <span style="font-size:75%">(W/O E-Com)</span></button>';if(lb)lb.insertAdjacentHTML('afterend',xh);else tb.insertAdjacentHTML('beforeend',xh);}
-   if(decOkL())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec()">Dec\'25 Reports</button>');
+   if(decOkL()&&liveOk())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec()">Dec\'25 Reports</button>');
    // 19 Dec: Tar vs Ach tab and the Segment & Division sub-tab removed from Live Sale.
    return r;};
  var bd=renderDec;renderDec=function(){var r=bd.apply(this,arguments);$('tabs').insertAdjacentHTML('afterbegin','<button class="tab" onclick="openLive()">‹ Live Sale</button>');return r;};
@@ -3938,12 +3939,12 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
 // ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
-// and Signage Printing (23 Dec: + Live Sale for SM/ASM/DM, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM, Focus MCs and Brilliant Basics are AM only =====
+// and Signage Printing (25 Dec: + SSR Reports for SM/ASM/DM, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM, Focus MCs and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
 var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
 // Store IDs (role STORE, 24 Dec): only these 4 tiles
 var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
-function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&(/^l(stores|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
+function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&/^l(ssr|msr|gsr|fsr)$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|fsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
 // Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
 function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
 function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
