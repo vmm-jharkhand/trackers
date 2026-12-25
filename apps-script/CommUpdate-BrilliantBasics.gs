@@ -1,9 +1,9 @@
 
 /***** BRILLIANT BASICS (19 Dec 2026) *****
- * Each area has a date. Store team sends photos (0-5), an optional PPT/PDF and mandatory remarks
+ * Each area has a date. Store team sends photos (0-5, or the area's own min-max up to 10), an optional PPT/PDF and mandatory remarks
  * for their own store; AM sees all stores, can Approve / Ask redo. Sheet tab "BB": one row per
  * area + date + store (re-sending replaces it). Files in Drive folder "BB-<area>" under the photos folder. */
-var BB_MAXP = 5, BB_FMAX = 10 * 1024 * 1024;
+var BB_MAXP = 10, BB_FMAX = 10 * 1024 * 1024;
 function bbSheet_() {
   var s = ss_(), sh = s.getSheetByName('BB');
   if (!sh) {
