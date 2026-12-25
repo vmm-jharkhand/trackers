@@ -208,7 +208,7 @@ function mtdSave_(o) {
   var sh = mtdSheet_(); sh.clearContents();
   sh.getRange(1, 1, rows.length, 3).setNumberFormat('@').setValues(rows);
 }
-function mtdNext_(d) { var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); }
+function mtdNext_(d) { if (d.slice(8) === '00') return d.slice(0, 8) + '01'; var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); }
 // add a day's SSR ({stores,mcs,rows}) into a base ({stores:{code:name}, mcs:{code:[div,name,type]}, v:{'store|mc':[q,v,lq,lv]}})
 function mtdAdd_(b, s) {
   if (!s || !s.rows) return;
