@@ -4149,3 +4149,134 @@ function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$(
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setBand);})();
 </script>
 
+<style>
+/* New Joining Training Module (25 Dec) – DEMO: AM only until approved */
+.nj{--c1:#2F4FC4;--c2:#5B43C0;--c3:#8A3FB8;--c4:#B0339F;--c5:#C2006F;color:#14213a}
+.nj .card{background:#fff;border:1px solid #E4E7F4;border-radius:18px;box-shadow:0 4px 16px rgba(27,47,107,.07);padding:20px;margin-bottom:16px}
+.nj h2{margin:0;font-size:24px;line-height:1.2}.nj h3{margin:0 0 12px;font-size:18px}.nj p{margin:6px 0 0;color:#55617a;font-size:14.5px;line-height:1.5}
+.nj button{font-family:inherit;cursor:pointer}.nj button:focus-visible,.nj input:focus-visible{outline:3px solid #5a35b8;outline-offset:2px}
+.nj .go{border:0;border-radius:12px;background:#C2006F;color:#fff;font-weight:700;font-size:15px;padding:12px 22px}.nj .go:disabled{background:#c9cede;cursor:default}
+.nj .ln{border:1px solid #c9d0ea;border-radius:12px;background:#fff;color:#2F4FC4;font-weight:700;font-size:14px;padding:10px 16px}.nj .ln:disabled{color:#a9b0c4;cursor:default}
+.nj-hero{display:flex;align-items:center;gap:22px}.nj-hero>div:nth-child(2){flex:1}.nj-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.nj-ring{width:112px;height:112px;flex:none;position:relative}.nj-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.nj-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+.nj-demo{font-size:13px;color:#8a5a00;background:#fff4d6;border-radius:10px;padding:8px 12px;margin:6px 0 12px}
+.nj-st{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:center}
+.nj-st h3{margin:0;color:var(--c)}.nj-days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.nj-day{text-align:left;border:1px solid #dde2f2;background:#fff;border-radius:13px;padding:12px 13px;display:flex;flex-direction:column;gap:5px;min-height:92px;color:inherit}
+.nj-day:hover{border-color:var(--c)}.nj-day span{font-size:13px;font-weight:700;color:var(--c)}.nj-day b{font-size:14.5px;line-height:1.3}.nj-day.done{background:#EFFBE6;border-color:#a9e07f}.nj-day.done span{color:#2f6f04}.nj-day.next{border:2px solid var(--c)}
+.nj-day i{font-style:normal;font-size:12.5px;color:#55617a;margin-top:auto}
+.nj-soon{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#55617a}.nj-soon span{border:1px dashed #b9c1da;border-radius:12px;padding:8px 14px;font-weight:600}
+.nj-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.nj-top>div{display:flex;gap:8px}
+.nj-head{color:#fff;background:var(--c)!important;border:0!important}.nj-head p{color:#fff;font-size:15.5px}.nj-head span{font-weight:700;font-size:14px}
+.nj-two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.nj ul.pt{margin:0;padding:0;list-style:none}.nj ul.pt li{padding:9px 0 9px 26px;position:relative;font-size:14.5px;line-height:1.45;border-top:1px solid #eef0f8}.nj ul.pt li:first-child{border:0}
+.nj ul.pt li:before{content:"";position:absolute;left:4px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.nj-mat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.nj-mat button{border:1px solid #c9d0ea;background:#fff;color:#2F4FC4;border-radius:12px;padding:8px 13px;font-weight:600;font-size:13.5px;text-align:left}.nj-mat button.on{background:#2F4FC4;color:#fff;border-color:#2F4FC4}
+.nj-slide{background:#EEF0F8;border-radius:12px;min-height:200px;display:grid;place-items:center;overflow:auto;touch-action:pan-y pinch-zoom}.nj-slide canvas{display:block;max-width:100%;height:auto;background:#fff}
+.nj-sb{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.nj-sb span{font-size:14px;color:#55617a;min-width:92px;text-align:center}.nj-sb .r{margin-left:auto}
+.nj-full{position:fixed;inset:0;z-index:60;background:#fff;padding:12px;margin:0!important;border-radius:0!important;overflow:auto}.nj-full .nj-slide{min-height:60vh}
+.nj-tk{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #eef0f8;font-size:15px;font-weight:400;color:#14213a;line-height:1.45;cursor:pointer;margin:0}.nj-tk:first-of-type{border:0}.nj-tk input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#2F4FC4}
+.nj-q{border-top:1px solid #eef0f8;padding:14px 0}.nj-q:first-of-type{border:0;padding-top:0}.nj-q>b{display:block;margin-bottom:9px;font-size:15px}.nj-o{display:flex;gap:8px;flex-wrap:wrap}
+.nj-o button{border:1px solid #c9d0ea;background:#fff;color:#14213a;border-radius:12px;padding:10px 14px;font-size:14.5px;text-align:left}.nj-o button.sel{border-color:#2F4FC4;box-shadow:0 0 0 1px #2F4FC4;background:#EEF0FD}.nj-o button.ok{border-color:#57CA08;background:#EFFBE6}.nj-o button.no{border-color:#F04028;background:#FDEDEB}
+.nj-why{font-size:14px;margin-top:8px;color:#55617a}.nj-res{font-weight:700;font-size:16px;margin:12px 0}
+.nj-gap{font-size:13.5px;color:#8a5a00;background:#fff4d6;border-radius:12px;padding:10px 14px;margin-bottom:16px;line-height:1.45}
+@media(max-width:900px){.nj-two,.nj-st{grid-template-columns:minmax(0,1fr)}.nj-st{gap:10px}}
+@media(max-width:600px){.nj .card{padding:15px;border-radius:16px}.nj h2{font-size:20px}.nj-hero{align-items:flex-start;gap:14px}.nj-ring{width:74px;height:74px}.nj-ring b{font-size:18px}.nj-days{grid-template-columns:repeat(2,minmax(0,1fr))}.nj-o{flex-direction:column}.nj-sb .r{margin-left:0}}
+</style>
+<script>
+// ===== New Joining Training Module- DM Apps (25 Dec) – DEMO: AM only until approved =====
+// All text, quiz questions and PDFs are inside training/nj*.enc, locked with their own key; nj.key is that key locked with the portal key.
+// This page holds only the player, because index.html is public. Progress is kept on this device.
+var NJ_VER='1',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
+function njOk(){return !!(S.user&&S.user.role==='AM'&&!S.sv);}
+TRN.nj={name:'New Joining Training Module- DM Apps',subs:[]};
+(function(){var b=trnTabsHtml;trnTabsHtml=function(){return b()+(njOk()?'<button class="tab trntab'+(TRNP.main==='nj'?' on':'')+'" style="background:#2F4FC4" onclick="trnMain(\'nj\')">'+esc(TRN.nj.name)+'</button>':'');};
+ var r=renderTrn;renderTrn=function(){if(TRNP.main!=='nj')return r();if(!njOk()){TRNP.main='sdp';if(S.view!=='trn')S.view='trn';return r();}renderNj();};
+ var lo=logout;logout=function(){NJ.data=NJ.load=null;NJ.docs={};NJ.day=0;NJ.full=false;TRNP.main='sdp';return lo.apply(this,arguments);};})();
+function njDec(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});}
+function njGet(f){return encFetch('training/'+f+'?v='+NJ_VER).then(function(r){if(!r.ok)throw new Error('This file is not added yet.');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});}
+function njKey(){return njGet('nj.key').then(function(w){return njDec(b64bytes(S.data.key),w);}).then(function(k){return new Uint8Array(k);});}
+function njLoad(){if(NJ.data||NJ.load||!(S.data&&S.data.key))return;NJ.err='';
+  NJ.load=Promise.all([njKey(),njGet('nj.enc')]).then(function(v){return njDec(v[0],v[1]);}).then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();})
+   .then(function(t){NJ.data=JSON.parse(t);},function(e){NJ.err=e.message||'Could not open the training module.';}).then(function(){NJ.load=null;if(TRNP.main==='nj'&&/^trn/.test(S.view))render();});}
+function njR(){return NJ.data.roles[NJ.role];}
+// progress: {t:{day:[1,0,..]}, q:{day:best score}}
+function njPk(){return 'nj_'+NJ.role+'_'+(S.user&&S.user.name||'');}
+function njP(){var p;try{p=JSON.parse(ls(njPk())||'null');}catch(e){}p=p||{};p.t=p.t||{};p.q=p.q||{};return p;}
+function njSave(p){ls(njPk(),JSON.stringify(p));}
+var NJ_PASS=3;   // right answers needed out of 4
+function njTasks(p,i){return njR().days[i].k.every(function(_,j){return (p.t[i]||[])[j];});}
+function njDone(p,i){return (p.q[i]||0)>=NJ_PASS&&njTasks(p,i);}
+function njCount(p){return njR().days.filter(function(_,i){return njDone(p,i);}).length;}
+function njNext(p){var n=-1;njR().days.some(function(_,i){if(!njDone(p,i)){n=i;return true;}});return n;}
+function njCol(i){return 'var(--c'+(Math.floor(i/4)+1)+')';}
+function njOpen(i){NJ.day=i;NJ.mat=0;NJ.pg=0;NJ.ans={};NJ.shown=false;NJ.full=false;S.view='trnd';render();window.scrollTo(0,0);}
+function njHome(){NJ.full=false;S.view='trn';render();window.scrollTo(0,0);}
+function renderNj(){
+  $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Training';$('tabs').classList.remove('hidden');
+  if(!NJ.data){njLoad();$('view').innerHTML='<div class="glass pad">'+esc(NJ.err||'Opening the training module…')+(NJ.err?' <button class="btn sm" onclick="NJ.err=\'\';render()">Try again</button>':'')+'</div>';return;}
+  $('view').innerHTML='<div class="nj"><div class="nj-demo">Demo: only the AM login can see this tab.</div>'+(S.view==='trnd'?njDayHtml():njHomeHtml())+'</div>';
+  if(S.view==='trnd')njSlide();}
+function njHomeHtml(){var R=njR(),p=njP(),n=njCount(p),N=R.days.length,nx=njNext(p),C=2*Math.PI*44;
+  return '<div class="card nj-hero"><div class="nj-ring" role="img" aria-label="'+n+' of '+N+' days complete"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#E4E7F4" stroke-width="9"/>'+(n?'<circle cx="50" cy="50" r="44" fill="none" stroke="#57CA08" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(C*n/N)+' '+C+'"/>':'')+'</svg><b>'+n+'/'+N+'</b></div>'+
+   '<div><h2>'+(n===N?'All '+N+' days complete':n?'Welcome back, keep going':'Your first '+N+' days at Vishal Mega Mart')+'</h2><p>'+esc(R.who)+'. Each day: see the slides, do the tasks on the floor, then pass a short quiz with '+NJ_PASS+' of 4 right.</p>'+
+   '<div class="nj-act">'+(nx>=0?'<button class="go" onclick="njOpen('+nx+')">'+(n?'Continue':'Start')+' Day '+(nx+1)+'</button>':'')+'<button class="'+(nx<0?'go':'ln')+'" onclick="njCert()">'+(nx<0?'Download certificate':'See sample certificate')+'</button>'+(Object.keys(p.q).length||Object.keys(p.t).length?'<button class="ln" onclick="njReset()">Clear my progress</button>':'')+'</div></div></div>'+
+   R.stages.map(function(s,k){var ds=R.days.slice(k*4,k*4+4),d=ds.filter(function(_,j){return njDone(p,k*4+j);}).length;
+    return '<section class="card nj-st" style="--c:var(--c'+(k+1)+')"><div><h3>'+esc(s[0])+'</h3><p>'+esc(s[1])+'</p><p><b>'+(d===ds.length?'✓ Stage complete':d+' of '+ds.length+' days done')+'</b></p></div><div class="nj-days">'+
+     ds.map(function(x,j){var i=k*4+j,ok=njDone(p,i),started=p.q[i]!=null||(p.t[i]||[]).some(Boolean);return '<button class="nj-day'+(ok?' done':i===nx?' next':'')+'" onclick="njOpen('+i+')"><span>'+(ok?'✓ ':'')+'Day '+(i+1)+'</span><b>'+esc(x.t)+'</b><i>'+(ok?'Quiz '+p.q[i]+' of 4':started?'In progress':'')+'</i></button>';}).join('')+'</div></section>';}).join('')+
+   '<div class="card nj-soon">Coming later, once the material is shared: '+NJ.data.soon.map(function(r){return '<span>'+esc(r)+'</span>';}).join('')+'</div>';}
+function njDayHtml(){var R=njR(),i=NJ.day,d=R.days[i],p=njP(),N=R.days.length;
+  return '<div class="nj-top"><button class="ln" onclick="njHome()">‹ All days</button><div>'+(i?'<button class="ln" onclick="njOpen('+(i-1)+')">‹ Day '+i+'</button>':'')+(i<N-1?'<button class="ln" onclick="njOpen('+(i+1)+')">Day '+(i+2)+' ›</button>':'')+'</div></div>'+
+   '<div style="--c:'+njCol(i)+'"><div class="card nj-head"><span>Day '+(i+1)+' of '+N+'</span><h2>'+esc(d.t)+'</h2><p>Today\'s goal: '+esc(d.g)+'</p></div>'+
+   (d.x?'<div class="nj-gap"><b>Note for AM:</b> '+esc(d.x)+'</div>':'')+
+   '<div class="nj-two"><div class="card" id="njV"><h3>1. See the slides</h3><div class="nj-mat">'+d.m.map(function(m,j){return '<button onclick="njMat('+j+')">'+esc(m[3])+'</button>';}).join('')+'</div>'+
+    '<div class="nj-slide" id="njS"></div><div class="nj-sb"><button class="ln" id="njB" onclick="njPg(-1)">‹ Back</button><span id="njN"></span><button class="ln" id="njF" onclick="njPg(1)">Next ›</button><button class="ln r" id="njX" onclick="njFull()">Full screen</button><button class="ln" onclick="njPdf(this)">Download PDF</button></div></div>'+
+    '<div class="card"><h3>Remember these</h3><ul class="pt">'+d.p.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div>'+
+   '<div class="card"><h3>2. Do it on the floor</h3>'+d.k.map(function(x,j){return '<label class="nj-tk"><input type="checkbox"'+((p.t[i]||[])[j]?' checked':'')+' onchange="njTick('+j+',this.checked)"><span>'+esc(x)+'</span></label>';}).join('')+'</div>'+
+   '<div class="card" id="njQ">'+njQuiz()+'</div></div>';}
+function njTick(j,on){var p=njP(),a=p.t[NJ.day]||[];a[j]=on?1:0;p.t[NJ.day]=a;njSave(p);$('njQ').innerHTML=njQuiz();}
+/* quiz */
+function njQuiz(){var i=NJ.day,d=njR().days[i],p=njP(),sc=d.q.filter(function(q,k){return NJ.ans[k]===q[2];}).length,all=d.q.every(function(_,k){return NJ.ans[k]!=null;}),best=p.q[i],end='';
+  if(njDone(p,i))end='<div class="nj-res" style="color:#2f6f04">✓ Day '+(i+1)+' complete</div>'+(i<njR().days.length-1?'<button class="go" onclick="njOpen('+(i+1)+')">Go to Day '+(i+2)+'</button>':'<button class="go" onclick="njHome()">See all days</button>');
+  else if((best||0)>=NJ_PASS)end='<div class="nj-res">Quiz passed. Tick the floor tasks above to complete the day.</div>';
+  return '<h3>3. Take the quiz'+(best!=null&&!NJ.shown?' <small style="font-weight:600;color:#55617a">(best so far: '+best+' of 4)</small>':'')+'</h3>'+
+   d.q.map(function(q,k){return '<div class="nj-q"><b>'+(k+1)+'. '+esc(q[0])+'</b><div class="nj-o">'+q[1].map(function(o,j){var s=NJ.ans[k]===j,c=NJ.shown?(j===q[2]?'ok':s?'no':''):s?'sel':'';
+      return '<button class="'+c+'" aria-pressed="'+s+'" '+(NJ.shown?'disabled ':'')+'onclick="njAns('+k+','+j+')">'+(NJ.shown&&j===q[2]?'✓ ':NJ.shown&&s?'✕ ':'')+esc(o)+'</button>';}).join('')+'</div>'+(NJ.shown?'<div class="nj-why">'+esc(q[3])+'</div>':'')+'</div>';}).join('')+
+   (NJ.shown?'<div class="nj-res">'+sc+' of 4 right.'+(sc>=NJ_PASS?' Well done.':' See the slides once more and try again.')+'</div><button class="ln" onclick="NJ.ans={};NJ.shown=false;$(\'njQ\').innerHTML=njQuiz()">Take the quiz again</button>'
+    :'<button class="go" '+(all?'':'disabled ')+'onclick="njCheck()">Check my answers</button>')+end;}
+function njAns(k,j){NJ.ans[k]=j;$('njQ').innerHTML=njQuiz();}
+function njCheck(){var i=NJ.day,d=njR().days[i],p=njP(),sc=d.q.filter(function(q,k){return NJ.ans[k]===q[2];}).length;NJ.shown=true;p.q[i]=Math.max(p.q[i]||0,sc);njSave(p);$('njQ').innerHTML=njQuiz();}
+function njReset(){if(!NJ.rs){NJ.rs=1;toast('Tap "Clear my progress" again to clear all days.');setTimeout(function(){NJ.rs=0;},4000);return;}NJ.rs=0;ls(njPk(),null);render();}
+/* slides: the pages of today's topic, one at a time */
+function njFile(id){var f=njR().files[id];return (f[2]?Promise.all([njKey(),njGet(f[1]+'.enc')]).then(function(v){return njDec(v[0],v[1]);}):trnFile(f[1].replace(/^sdp-/,''))).then(function(b){return new Uint8Array(b);});}
+function njLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(!NJ.lib)NJ.lib=new Promise(function(res,rej){var s=document.createElement('script');s.src='training/pdfjs/pdf.min.js';
+  s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='training/pdfjs/pdf.worker.min.js';res(pdfjsLib);};s.onerror=function(){NJ.lib=null;rej(new Error('Slides could not load. Check internet, or use Download PDF.'));};document.head.appendChild(s);});return NJ.lib;}
+function njDoc(id){if(!NJ.docs[id]){NJ.docs[id]=Promise.all([njFile(id),njLib()]).then(function(v){return v[1].getDocument({data:v[0],isEvalSupported:false}).promise;});NJ.docs[id].catch(function(){delete NJ.docs[id];});}return NJ.docs[id];}
+function njM(){return njR().days[NJ.day].m[NJ.mat];}
+function njMat(j){NJ.mat=j;NJ.pg=0;njSlide();}
+function njPg(x){NJ.pg+=x;njSlide();}
+function njFull(){NJ.full=!NJ.full;njSlide();}
+function njSlide(){var box=$('njS');if(!box)return;var tk=++NJ.tk,m=njM();$('njV').classList.toggle('nj-full',NJ.full);document.body.style.overflow=NJ.full?'hidden':'';$('njX').textContent=NJ.full?'Close full screen':'Full screen';
+  [].forEach.call(document.querySelectorAll('.nj-mat button'),function(b,j){b.classList.toggle('on',j===NJ.mat);b.setAttribute('aria-pressed',j===NJ.mat);});
+  $('njB').disabled=$('njF').disabled=true;$('njN').textContent='Opening…';if(!box.querySelector('canvas'))box.textContent='Opening slides…';
+  njDoc(m[0]).then(function(doc){if(tk!==NJ.tk||!$('njS'))return;var last=m[2]||doc.numPages,n=last-m[1]+1;NJ.pg=Math.max(0,Math.min(NJ.pg,n-1));
+    return doc.getPage(m[1]+NJ.pg).then(function(pg){if(tk!==NJ.tk||!$('njS'))return;var v=pg.getViewport({scale:1}),w=box.clientWidth||320;if(NJ.full)w=Math.min(w,Math.max(280,(window.innerHeight-190)*v.width/v.height));
+     var vp=pg.getViewport({scale:w/v.width*Math.min(2,window.devicePixelRatio||1)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=w+'px';c.setAttribute('role','img');c.setAttribute('aria-label',m[3]+', slide '+(NJ.pg+1)+' of '+n);
+     return pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise.then(function(){if(tk!==NJ.tk||!$('njS'))return;box.innerHTML='';box.appendChild(c);$('njN').textContent='Slide '+(NJ.pg+1)+' of '+n;$('njB').disabled=NJ.pg<=0;$('njF').disabled=NJ.pg>=n-1;});});})
+   .catch(function(e){if(tk===NJ.tk&&$('njS')){box.textContent=e.message||'Slides could not open.';$('njN').textContent='';}});}
+function njPdf(btn){var f=njR().files[njM()[0]];btn.disabled=true;njFile(njM()[0]).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));a.download=f[0].replace(/[^A-Za-z0-9 &-]/g,'')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},60000);}).catch(function(e){toast(e.message||String(e));}).then(function(){btn.disabled=false;});}
+document.addEventListener('keydown',function(e){if(S.view!=='trnd'||TRNP.main!=='nj'||!$('njS')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'&&!$('njF').disabled)njPg(1);else if(e.key==='ArrowLeft'&&!$('njB').disabled)njPg(-1);else if(e.key==='Escape'&&NJ.full)njFull();});
+(function(){var x0=null;document.addEventListener('touchstart',function(e){x0=e.touches.length===1&&e.target.closest&&e.target.closest('#njS')?e.touches[0].clientX:null;},{passive:true});
+ document.addEventListener('touchend',function(e){if(x0===null||!$('njS'))return;var d=e.changedTouches[0].clientX-x0;x0=null;if(d<-50&&!$('njF').disabled)njPg(1);else if(d>50&&!$('njB').disabled)njPg(-1);},{passive:true});
+ var b=render;render=function(){if(!(S.view==='trnd'&&TRNP.main==='nj')){NJ.full=false;NJ.tk++;document.body.style.overflow='';}return b.apply(this,arguments);};})();
+/* certificate picture */
+function njCert(){var p=njP(),real=njNext(p)<0,R=njR();document.fonts.load('700 60px Outfit').catch(function(){}).then(function(){var c=document.createElement('canvas');c.width=1600;c.height=1130;var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,1600,0);gr.addColorStop(0,'#0a4fb5');gr.addColorStop(.36,'#3a56d0');gr.addColorStop(.66,'#9a4fc4');gr.addColorStop(1,'#ee3f9b');
+  g.fillStyle='#fff';g.fillRect(0,0,1600,1130);g.fillStyle=gr;g.fillRect(0,0,1600,190);g.fillRect(0,1094,1600,36);g.textAlign='center';
+  var t=function(s,y,z,w,col){g.font=w+' '+z+'px Outfit, Arial, sans-serif';while(z>24&&g.measureText(s).width>1400){z-=2;g.font=w+' '+z+'px Outfit, Arial, sans-serif';}g.fillStyle=col;g.fillText(s,800,y);};
+  t('VISHAL MEGA MART',118,58,700,'#fff');t('Certificate of Completion',330,68,700,'#14213a');t('This certificate is given to',430,32,400,'#55617a');t(real?(S.user.name||''):'Name of the new joiner',540,76,700,'#2F4FC4');
+  t('for completing the '+R.days.length+'-day New Joining Training',640,34,400,'#14213a');t(R.who,705,42,700,'#14213a');t(R.stages.map(function(s){return s[0];}).join('  ·  '),790,27,400,'#55617a');t(real?fD(todayStr()):'Date of completion',890,32,600,'#14213a');
+  g.strokeStyle='#9aa3bd';g.lineWidth=2;g.beginPath();g.moveTo(250,1000);g.lineTo(600,1000);g.moveTo(1000,1000);g.lineTo(1350,1000);g.stroke();g.font='400 26px Outfit, Arial, sans-serif';g.fillStyle='#55617a';g.fillText('Store Manager',425,1040);g.fillText('Area Manager',1175,1040);
+  if(!real){g.save();g.translate(800,620);g.rotate(-.42);g.globalAlpha=.1;g.font='700 300px Outfit, Arial, sans-serif';g.fillStyle='#C2006F';g.fillText('SAMPLE',0,100);g.restore();}
+  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(real?'Training Certificate':'Sample Certificate')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},60000);});});}
+</script>
