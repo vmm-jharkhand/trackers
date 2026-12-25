@@ -4181,6 +4181,8 @@ function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$(
 .nj-gap{font-size:13.5px;color:#8a5a00;background:#fff4d6;border-radius:12px;padding:10px 14px;margin-bottom:16px;line-height:1.45}
 .nj-fin{display:flex;align-items:center;gap:18px;justify-content:space-between;border-left:6px solid #9aa3bd!important}.nj-fin.open{border-left-color:#C2006F!important}.nj-fin h3{margin:0}.nj-fin>button{flex:none}
 .nj-err{background:#FDEDEB;border:1px solid #F04028;color:#8c1d18;border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.5;margin-top:12px}
+.nj-pt{border-collapse:collapse;margin:14px 0;width:100%;max-width:440px;font-size:15px}.nj-pt th,.nj-pt td{padding:9px 12px;border-bottom:1px solid #E4E7F4;text-align:left}.nj-pt td:last-child,.nj-pt th:last-child{text-align:right;white-space:nowrap}.nj-pt tr:first-child th{background:#2F4FC4;color:#fff}
+.nj .nj-ph{font-size:20px;margin:0 0 12px}
 .nj-xq{border:0;border-top:1px solid #eef0f8;margin:0;padding:16px 0 8px;min-width:0}.nj-xq legend{float:left;width:100%;padding:0 0 6px;font-weight:700;font-size:15.5px;line-height:1.45}.nj-xq legend small{font-weight:500;color:#55617a}.nj-xq .nj-tk{clear:both;border:0;padding:8px 0}
 @media(max-width:600px){.nj-fin{flex-direction:column;align-items:stretch}}
 @media(max-width:900px){.nj-two,.nj-st{grid-template-columns:minmax(0,1fr)}.nj-st{gap:10px}}
@@ -4190,7 +4192,7 @@ function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$(
 // ===== New Joining Training Module (25 Dec) – DEMO: AM only until approved =====
 // All text, quiz questions and PDFs are inside training/nj*.enc, locked with their own key; nj.key is that key locked with the portal key.
 // This page holds only the player, because index.html is public. Progress is kept on this device.
-var NJ_VER='1',NJ_TXT='2',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
+var NJ_VER='1',NJ_TXT='3',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
 function njOk(){return !!(S.user&&S.user.role==='AM'&&!S.sv);}
 // pages: trnr = the four roles, trnm = all days of a role, trnd = one day, trnx = the Final Review. The other Training tabs are hidden on these pages.
 var NJ_ROLES=[['sm','Store Manager','#2F4FC4'],['asm','Assistant Store Manager','#2E7D32'],['dmapps','Department Manager - Apparel','#C2006F','20 days: strategy, brands, display, store operations, reports, billing and e-com.'],['dmfmcg','Department Manager - FMCG','#6A1B9A']];   // no 4th field = material not shared yet
@@ -4291,11 +4293,12 @@ document.addEventListener('keydown',function(e){if(S.view!=='trnd'||!$('njS')||/
  document.addEventListener('touchend',function(e){if(x0===null||!$('njS'))return;var d=e.changedTouches[0].clientX-x0;x0=null;if(d<-50&&!$('njF').disabled)njPg(1);else if(d>50&&!$('njB').disabled)njPg(-1);},{passive:true});
  var b=render;render=function(){if(S.view!=='trnd'){NJ.full=false;NJ.tk++;document.body.style.overflow='';}return b.apply(this,arguments);};})();
 /* Final Review: one paper from all days. Opens only when every day is complete; questions and answers change order in each attempt. */
-var NJ_EXN=10;   // questions on one page
+// The paper has one part (one page) for each stage, in the order of the stages; the order changes only inside a part.
+function njPart(k){return Math.floor(njEx().q[k][0]/4);}
 function njEx(){return njR().exam;}
 function njExOpen(p){return (S.user&&S.user.role==='AM')||njNext(p||njP())<0;}   // AM: always open; trainees: only after all days (25 Dec)
 function njExCard(p){var E=njEx();if(!E)return '';var N=E.q.length,open=njExOpen(p),x=p.xr,on=p.x&&!p.x.done;
-  return '<section class="card nj-fin'+(open?' open':'')+'" id="njFin"><div><h3>Final Review</h3><p>'+N+' questions, '+E.marks+' marks each. Total '+N*E.marks+' marks. Passing marks: '+E.pass+'.</p>'+
+  return '<section class="card nj-fin'+(open?' open':'')+'" id="njFin"><div><h3>Final Review</h3><p>'+N+' questions in '+njR().stages.length+' parts, '+E.marks+' marks each. Total '+N*E.marks+' marks. Passing marks: '+E.pass+'.</p>'+
    (x?'<p><b style="color:'+(x.best>=E.pass?'#2f6f04':'#b3261e')+'">'+(x.best>=E.pass?'✓ Passed':'Not passed yet')+'. Best score '+x.best+' of '+N*E.marks+', '+x.n+' attempt'+(x.n>1?'s':'')+'.</b></p>':'')+'<div id="njFinE" role="alert"></div></div>'+
    '<button class="'+(open?'go':'ln')+'" onclick="njExGo()">'+(open?(on?'Continue test paper':x?'Take the test again':'Start test paper'):'🔒 Open test paper')+'</button></section>';}
 function njExGo(){var p=njP();
@@ -4303,17 +4306,19 @@ function njExGo(){var p=njP();
    $('njFinE').innerHTML='<div class="nj-err"><b>You need to complete all the above modules with the right quiz answers first.</b><br>'+left.length+' of '+njR().days.length+' days pending. Next: Day '+(left[0]+1)+', '+njLeft(p,left[0]).join(', ')+'.</div>';return;}
   if(!p.x||p.x.done||p.x.n!==NJ_TXT)njExNew(p);NJ.xp=0;S.view='trnx';render();window.scrollTo(0,0);}
 function njMix(n){var a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function njExNew(p){var q=njEx().q;p.x={n:NJ_TXT,o:njMix(q.length),c:q.map(function(y){return njMix(y[2].length);}),a:{},done:0};njSave(p);}   // a: question -> chosen answer; answer 0 is the right one
-function njExHtml(){var p=njP(),E=njEx(),x=p.x;if(!x||x.n!==NJ_TXT){njExNew(p);x=p.x;}var N=E.q.length,P=Math.ceil(N/NJ_EXN),pg=NJ.xp||0,ans=Object.keys(x.a).length;
+function njExNew(p){var q=njEx().q;p.x={n:NJ_TXT,o:njMix(q.length).sort(function(a,b){return njPart(a)-njPart(b);}),c:q.map(function(y){return njMix(y[2].length);}),a:{},done:0};njSave(p);}   // a: question -> chosen answer; answer 0 is the right one
+function njExHtml(){var p=njP(),E=njEx(),x=p.x;if(!x||x.n!==NJ_TXT){njExNew(p);x=p.x;}var N=E.q.length,ST=njR().stages,P=ST.length,pg=NJ.xp||0,ans=Object.keys(x.a).length;
+  var inP=function(h){return x.o.filter(function(k){return njPart(k)===h;});};
   var top='<div class="nj-top"><button class="ln" onclick="njHome()">‹ All days</button></div><div class="card nj-head" style="--c:var(--c5)"><span>'+esc(njWho())+'</span><h2>Final Review</h2><p>'+N+' questions, '+E.marks+' marks each. Passing marks: '+E.pass+' of '+N*E.marks+'.</p></div>';
   if(x.done){var sc=x.sc,ok=sc>=E.pass,days=[];x.o.forEach(function(k){if(x.a[k]!==0&&days.indexOf(E.q[k][0])<0)days.push(E.q[k][0]);});days.sort(function(a,b){return a-b;});
    return top+'<div class="card"><h2 style="color:'+(ok?'#2f6f04':'#b3261e')+'">'+sc+' of '+N*E.marks+' marks: '+(ok?'Passed':'Not passed')+'</h2><p>'+sc/E.marks+' of '+N+' answers are right.'+(ok?'':' You need '+E.pass+' marks to pass.')+'</p>'+
+    '<table class="nj-pt"><tr><th>Part</th><th>Marks</th></tr>'+ST.map(function(s,h){var q=inP(h);return '<tr><td>'+(h+1)+'. '+esc(s[0])+'</td><td>'+q.filter(function(k){return x.a[k]===0;}).length*E.marks+' of '+q.length*E.marks+'</td></tr>';}).join('')+'<tr><th>Total</th><th>'+sc+' of '+N*E.marks+'</th></tr></table>'+
     (days.length?'<p>Read these days again:</p><div class="nj-mat" style="margin-top:10px">'+days.map(function(d){return '<button onclick="njOpen('+d+')">Day '+(d+1)+': '+esc(njR().days[d].t)+'</button>';}).join('')+'</div>':'')+
     '<div class="nj-act"><button class="'+(ok?'ln':'go')+'" onclick="njExAgain()">Take the test again</button></div></div>'+
-    (ok?'<div class="card"><h3>Your answers</h3>'+x.o.map(function(k,i){var q=E.q[k],a=x.a[k];return '<div class="nj-q"><b>'+(i+1)+'. '+esc(q[1])+'</b><div class="nj-why" style="color:#2f6f04">✓ '+esc(q[2][0])+'</div>'+(a?'<div class="nj-why" style="color:#b3261e">✕ Your answer: '+esc(q[2][a])+'</div>':'')+'<div class="nj-why">'+esc(q[3])+'</div></div>';}).join('')+'</div>':'');}
-  return top+'<div class="card" id="njEx"><h3>Page '+(pg+1)+' of '+P+'</h3>'+x.o.slice(pg*NJ_EXN,(pg+1)*NJ_EXN).map(function(k,i){var q=E.q[k];return '<fieldset class="nj-q nj-xq"><legend>'+(pg*NJ_EXN+i+1)+'. '+esc(q[1])+' <small>('+E.marks+' marks)</small></legend>'+
+    (ok?'<div class="card"><h3>Your answers</h3>'+x.o.map(function(k,i){var q=E.q[k],a=x.a[k];return (i&&njPart(x.o[i-1])===njPart(k)?'':'<h3 class="nj-ph">Part '+(njPart(k)+1)+': '+esc(ST[njPart(k)][0])+'</h3>')+'<div class="nj-q"><b>'+(i+1)+'. '+esc(q[1])+'</b><div class="nj-why" style="color:#2f6f04">✓ '+esc(q[2][0])+'</div>'+(a?'<div class="nj-why" style="color:#b3261e">✕ Your answer: '+esc(q[2][a])+'</div>':'')+'<div class="nj-why">'+esc(q[3])+'</div></div>';}).join('')+'</div>':'');}
+  return top+'<div class="card" id="njEx"><h3 class="nj-ph" style="color:var(--c'+(pg+1)+')">Part '+(pg+1)+' of '+P+': '+esc(ST[pg][0])+'</h3><p style="margin:-6px 0 14px">'+inP(pg).length+' questions, '+inP(pg).length*E.marks+' marks</p>'+inP(pg).map(function(k,i){var q=E.q[k];return '<fieldset class="nj-q nj-xq"><legend>'+(x.o.indexOf(k)+1)+'. '+esc(q[1])+' <small>('+E.marks+' marks)</small></legend>'+
      x.c[k].map(function(o){return '<label class="nj-tk"><input type="radio" name="njx'+k+'"'+(x.a[k]===o?' checked':'')+' onchange="njExA('+k+','+o+')"><span>'+esc(q[2][o])+'</span></label>';}).join('')+'</fieldset>';}).join('')+
-   '<div class="nj-sb"><button class="ln" '+(pg?'':'disabled ')+'onclick="njExP('+(pg-1)+')">‹ Back</button><span id="njXn">'+ans+' of '+N+' answered</span>'+(pg<P-1?'<button class="go" onclick="njExP('+(pg+1)+')">Next page ›</button>':'<button class="go" onclick="njExEnd()">Submit test paper</button>')+'</div><div id="njXe" role="alert"></div></div>';}
+   '<div class="nj-sb"><button class="ln" '+(pg?'':'disabled ')+'onclick="njExP('+(pg-1)+')">‹ Back</button><span id="njXn">'+ans+' of '+N+' answered</span>'+(pg<P-1?'<button class="go" onclick="njExP('+(pg+1)+')">Next part ›</button>':'<button class="go" onclick="njExEnd()">Submit test paper</button>')+'</div><div id="njXe" role="alert"></div></div>';}
 function njExA(k,o){var p=njP();p.x.a[k]=o;njSave(p);$('njXn').textContent=Object.keys(p.x.a).length+' of '+njEx().q.length+' answered';$('njXe').innerHTML='';}
 function njExP(i){NJ.xp=i;render();window.scrollTo(0,0);}
 function njExAgain(){var p=njP();njExNew(p);njExP(0);}
