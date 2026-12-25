@@ -4293,13 +4293,13 @@ document.addEventListener('keydown',function(e){if(S.view!=='trnd'||!$('njS')||/
 /* Final Review: one paper from all days. Opens only when every day is complete; questions and answers change order in each attempt. */
 var NJ_EXN=10;   // questions on one page
 function njEx(){return njR().exam;}
-function njExOpen(){return njNext(njP())<0;}
-function njExCard(p){var E=njEx();if(!E)return '';var N=E.q.length,open=njNext(p)<0,x=p.xr,on=p.x&&!p.x.done;
+function njExOpen(p){return (S.user&&S.user.role==='AM')||njNext(p||njP())<0;}   // AM: always open; trainees: only after all days (25 Dec)
+function njExCard(p){var E=njEx();if(!E)return '';var N=E.q.length,open=njExOpen(p),x=p.xr,on=p.x&&!p.x.done;
   return '<section class="card nj-fin'+(open?' open':'')+'" id="njFin"><div><h3>Final Review</h3><p>'+N+' questions, '+E.marks+' marks each. Total '+N*E.marks+' marks. Passing marks: '+E.pass+'.</p>'+
    (x?'<p><b style="color:'+(x.best>=E.pass?'#2f6f04':'#b3261e')+'">'+(x.best>=E.pass?'✓ Passed':'Not passed yet')+'. Best score '+x.best+' of '+N*E.marks+', '+x.n+' attempt'+(x.n>1?'s':'')+'.</b></p>':'')+'<div id="njFinE" role="alert"></div></div>'+
    '<button class="'+(open?'go':'ln')+'" onclick="njExGo()">'+(open?(on?'Continue test paper':x?'Take the test again':'Start test paper'):'🔒 Open test paper')+'</button></section>';}
 function njExGo(){var p=njP();
-  if(njNext(p)>=0){var left=njR().days.map(function(_,i){return i;}).filter(function(i){return !njDone(p,i);});
+  if(!njExOpen(p)){var left=njR().days.map(function(_,i){return i;}).filter(function(i){return !njDone(p,i);});
    $('njFinE').innerHTML='<div class="nj-err"><b>You need to complete all the above modules with the right quiz answers first.</b><br>'+left.length+' of '+njR().days.length+' days pending. Next: Day '+(left[0]+1)+', '+njLeft(p,left[0]).join(', ')+'.</div>';return;}
   if(!p.x||p.x.done||p.x.n!==NJ_TXT)njExNew(p);NJ.xp=0;S.view='trnx';render();window.scrollTo(0,0);}
 function njMix(n){var a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
