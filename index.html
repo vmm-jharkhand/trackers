@@ -4495,3 +4495,62 @@ function renderSlg(){$('homeBtn').classList.remove('hidden');$('upBtn').classLis
  var bc=snapCaption;snapCaption=function(){return S.view==='slg'?'Store League · '+({lg:'All stores',mx:'Parameter-wise',how:'How points work'})[SLG.tab]+' · '+fD(todayStr()):bc.apply(this,arguments);};
  var br=render;render=function(){var r=br.apply(this,arguments);if(S.view==='slg')setBand();return r;};})();
 </script>
+<style>
+.cu .rm-box{padding:12px 14px;font-size:14px;line-height:1.5}.cu .rm-box ol{margin:6px 0 0;padding-left:20px}.cu .rm-box li{margin:3px 0}
+.cu .rm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cu .rm-btns .cu-cbtn{padding:10px 16px;font-size:14px}
+.cu .rm-msg{margin-top:8px;border:1px solid var(--cl);border-radius:10px;background:#fafafa;padding:10px 12px;font-size:13px;white-space:pre-line}.cu .rm-msg b{display:block;font-size:14px}
+</style>
+<script>
+// ===== COMMUNICATION UPDATE: PHONE REMINDERS (25 Dec) – DEMO, AM only =====
+// Pick a store, see its overdue communications, ring the phone. In this demo it rings only the AM's own phone(s).
+// Backend: apps-script/CommUpdate-Reminders.gs (rmInfo / rmSub / rmUnsub / rmSend). The notification itself is shown by sw.js.
+var RM={key:'',phones:0,on:null,err:'',busy:'',load:false,open:''};
+function rmOk(){return cuOk()&&cuIsAM();}
+function rmCan(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function rmIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);}
+function rmTasks(s){var o=[],p=[];cuSorted().forEach(function(c){var t=cuSt(c,s);if(t==='over'||(t==='redo'&&cuNow()>c.due))o.push(c);else if(t==='pend'||t==='redo')p.push(c);});return {o:o,p:p};}
+function rmMsg(s){var T=rmTasks(s),od=T.o.length>0,L=od?T.o:T.p,n=L.length;
+ return {title:s+' '+cuSn(s)+': '+n+(od?' overdue':' pending')+' task'+(n>1?'s':''),body:L.slice(0,4).map(function(c){return '• '+c.subj;}).join('\n')+(n>4?'\n+ '+(n-4)+' more':'')+'\nPlease confirm on the portal now.'};}
+function rmDraw(){if(S.view==='cu'&&S.cut==='rm'){var y=window.scrollY;render();window.scrollTo(0,y);}}
+function rmKeySub(sub){var j=sub.toJSON();return {endpoint:j.endpoint,keys:j.keys};}
+function rmInit(){if(RM.load)return;RM.load=true;RM.err='';
+ var get=rmCan()&&Notification.permission==='granted'?navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}):Promise.resolve(null);
+ cuApi('rmInfo').then(function(d){RM.key=d.key;RM.phones=d.phones;return get;}).then(function(s){if(!s){RM.on=false;return;}return cuApi('rmSub',{sub:rmKeySub(s)}).then(function(){RM.on=true;return cuApi('rmInfo').then(function(d){RM.phones=d.phones;});});})
+ .catch(function(e){RM.err=e.message||String(e);}).then(rmDraw);}
+function rmOn(){if(RM.busy||!RM.key)return;var ask=Notification.requestPermission();RM.busy='on';rmDraw();   // the permission box must open directly from the tap
+ ask.then(function(p){if(p!=='granted')throw new Error('Notifications are blocked. Allow them for this portal in the phone settings, then try again.');return navigator.serviceWorker.ready;})
+ .then(function(r){var b=atob(RM.key.replace(/-/g,'+').replace(/_/g,'/')),k=new Uint8Array(b.length);for(var i=0;i<b.length;i++)k[i]=b.charCodeAt(i);return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});})
+ .then(function(s){return cuApi('rmSub',{sub:rmKeySub(s)});}).then(function(){RM.on=true;return cuApi('rmInfo');}).then(function(d){RM.phones=d.phones;toast('Notifications are on for this phone.');})
+ .catch(function(e){toast(e.message||String(e));}).then(function(){RM.busy='';rmDraw();});}
+function rmOff(){if(RM.busy)return;RM.busy='off';rmDraw();
+ navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(s){if(!s)return;return cuApi('rmUnsub',{sub:{endpoint:s.endpoint}}).then(function(){return s.unsubscribe();});})
+ .then(function(){RM.on=false;RM.phones=Math.max(0,RM.phones-1);toast('Notifications are off for this phone.');}).catch(function(e){toast(e.message||String(e));}).then(function(){RM.busy='';rmDraw();});}
+function rmSend(wait){var s=S.rmSt;if(!s||RM.busy)return;var m=rmMsg(s);RM.busy=wait?'wait':'now';rmDraw();
+ if(wait)toast('Lock your phone now. It will ring in about 10 seconds.');
+ cuApi('rmSend',{store:s,title:m.title,body:m.body,wait:wait}).then(function(){toast('Reminder sent to your phone.');}).catch(function(e){toast('Not sent: '+(e.message||e));}).then(function(){RM.busy='';rmDraw();});}
+function rmView(){
+ var h='<div class="cu"><div style="margin-bottom:10px"><span class="cu-demo">DEMO – only you see this tab, and only your own phone rings</span></div><div class="cu-cbox"><div class="cu-hd">1. This phone</div><div class="rm-box">';
+ if(RM.err)h+='Could not load: '+esc(RM.err)+'<div class="rm-btns"><button class="cu-cbtn" onclick="RM.load=false;rmInit();render()">Try again</button></div>';
+ else if(!rmCan())h+=rmIOS()&&!isStandalone()?'<b>On iPhone, first add the portal to the Home Screen:</b><ol><li>Open this portal in Safari.</li><li>Tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open the portal from the new icon and sign in.</li><li>Come back to this Reminders tab and turn on notifications.</li></ol>':'This browser does not support notifications. '+(rmIOS()?'Update the iPhone to iOS 16.4 or later.':'Open the portal in Chrome.');
+ else if(RM.on===null)h+='Checking…';
+ else if(RM.on)h+='<span class="cu-grn">✓ Notifications are on for this phone.</span><div class="rm-btns"><button class="cu-cbtn cu-s" style="padding:5px 12px;font-size:12px" '+(RM.busy?'disabled ':'')+'onclick="rmOff()">Turn off</button></div>';
+ else h+='Turn on notifications once, then press <b>Allow</b>.<div class="rm-btns"><button class="cu-cbtn cu-p" '+(RM.busy||!RM.key?'disabled ':'')+'onclick="rmOn()">'+(RM.busy==='on'?'Turning on…':'🔔 Turn on notifications')+'</button></div>';
+ h+='</div></div><div class="cu-cbox"><div class="cu-hd">2. Select store</div><div class="rm-box"><select class="cu-in" onchange="S.rmSt=this.value;render()"><option value="">Select a store</option>'+
+  CTU_ST.map(function(x){var T=rmTasks(x[0]);return {s:x[0],n:x[1],o:T.o.length,p:T.p.length};}).sort(function(a,b){return b.o-a.o||b.p-a.p||a.s.localeCompare(b.s);}).map(function(x){return '<option value="'+x.s+'"'+(x.s===S.rmSt?' selected':'')+'>'+x.s+' '+esc(x.n)+' – '+(x.o?x.o+' overdue':x.p?x.p+' pending':'all done')+'</option>';}).join('')+'</select></div></div>';
+ var s=S.rmSt;if(s){var T=rmTasks(s),row=function(c){return '<div class="cu-r" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><div class="cu-sj">'+esc(c.subj)+'</div><div class="cu-rt">'+cuDue(c.due)+'</div></div>';};
+  if(T.o.length||T.p.length){var m=rmMsg(s),dis=RM.busy||!RM.phones?'disabled ':'';
+   h+='<div class="cu-cbox"><div class="cu-hd">3. Send the reminder</div><div class="rm-box">This is what the phone shows:<div class="rm-msg"><b>'+esc(m.title)+'</b>'+esc(m.body)+'</div><div class="rm-btns"><button class="cu-cbtn cu-p" '+dis+'onclick="rmSend(0)">'+(RM.busy==='now'?'Sending…':'🔔 Remind now')+'</button><button class="cu-cbtn" '+dis+'onclick="rmSend(9)">'+(RM.busy==='wait'?'Lock your phone…':'Ring in 10 seconds')+'</button></div>'+
+    '<div style="margin-top:8px;font-size:12.5px;color:#616161">'+(RM.phones?'Use “Ring in 10 seconds” to test with the phone locked.':'Turn on notifications in step 1 first.')+'</div></div></div>';}
+  h+='<div class="cu-cbox"><div class="cu-hd"><span class="cu-red">Overdue ('+T.o.length+')</span></div>'+(T.o.length?T.o.map(row).join(''):'<div class="cu-r" style="cursor:default;color:#107c10">Nothing overdue.</div>')+(T.p.length?'<div class="cu-hd">Pending, not yet due ('+T.p.length+')</div>'+T.p.map(row).join(''):'')+'</div>';}
+ return h+'</div>';}
+function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user)render();}
+(function(){
+ var bt=cuTabs;cuTabs=function(){var r=bt.apply(this,arguments),t=$('tabs');if(rmOk()&&!cuMyStore()&&t)t.insertAdjacentHTML('beforeend','<button class="tab'+(S.cut==='rm'?' on':'')+'" onclick="S.cut=\'rm\';RM.load=false;render();window.scrollTo(0,0)">Reminders</button>');return r;};
+ var br=renderCu;renderCu=function(){if(S.cut==='rm'&&(!rmOk()||cuMyStore()))S.cut='';if(S.cut!=='rm'||!CU_SRV)return br.apply(this,arguments);
+  $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Communication Update';cuLoad();cuTabs();rmInit();$('view').innerHTML=rmView();};
+ // a tap on the notification opens the pending list of that store
+ var b0=render0;render0=function(){if(RM.open&&S.user){var s=RM.open;RM.open='';if(cuOk()){if(cuIsAM())S.cuAs=s;S.cuOpen=null;S.view='cu';S.cut='sm';CU_ERR='';cuFetch();}}return b0.apply(this,arguments);};
+ var m=/[?&]rm=([A-Z]{2}\d{2})\b/.exec(location.search);if(m){RM.open=m[1];try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}if(S.user)render();}
+ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.rm)rmGo(e.data.rm);});
+})();
+</script>

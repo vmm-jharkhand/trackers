@@ -1,7 +1,7 @@
 // VMM Jharkhand Trackers service worker: makes the portal installable and opens fast.
 // Pages are fetched fresh when online (so updates show at once); the saved copy is used only offline.
 // Requests to the Google backend are never cached.
-const CACHE = 'daily-tracker-v133';
+const CACHE = 'daily-tracker-v134';
 const DATA = 'daily-tracker-data';   // kept across app updates; one copy per file
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
@@ -24,4 +24,18 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
     const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
   }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+});
+// Phone reminders (25 Dec, demo for AM): rings even when the portal is closed; a tap opens that store's pending list
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'VMM Trackers reminder', { body: d.body || 'You have pending tasks.', icon: 'icon-192.png?v=3', tag: 'rm-' + (d.store || ''), renotify: true, vibrate: [300, 150, 300, 150, 300], data: { store: d.store || '' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const st = (e.notification.data || {}).store || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    const w = ws.find(x => new URL(x.url).pathname.startsWith(new URL('./', self.location).pathname));
+    if (w) { w.postMessage({ rm: st }); return w.focus(); }
+    return self.clients.openWindow('./?rm=' + encodeURIComponent(st));
+  }));
 });
