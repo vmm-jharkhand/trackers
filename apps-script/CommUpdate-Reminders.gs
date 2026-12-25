@@ -30,7 +30,7 @@ function rm_(q, u) {
     var me = rmSubs_().filter(function (x) { return x.emp === u.emp; }), store = up(q.store);
     if (!/^[A-Z]{2}\d{2}$/.test(store)) throw new Error('Bad request.');
     if (!me.length) throw new Error('No phone is set up yet. Turn on notifications on your phone first.');
-    var msg = JSON.stringify({ title: String(q.title || 'Reminder').slice(0, 120), body: String(q.body || '').slice(0, 900), store: store });
+    var msg = rmMsg_(store, String(q.title || 'Reminder').slice(0, 120), String(q.body || '').slice(0, 900));
     var wait = Math.min(Math.max(+q.wait || 0, 0), 15); if (wait) Utilities.sleep(wait * 1000);
     var sent = 0, dead = [], errs = [];
     me.forEach(function (x) {
@@ -46,6 +46,11 @@ function rm_(q, u) {
     return { sent: sent };
   }
   throw new Error('Unknown action');
+}
+// Declarative Web Push (iPhone iOS 18.4+): iOS shows it by itself with the default sound, without waking the portal's sw.js.
+// Older iPhones and Android get the same message through the push event in sw.js.
+function rmMsg_(store, title, body) {
+  return JSON.stringify({ web_push: 8030, notification: { title: title, body: body, navigate: RM_SITE + '?rm=' + store, silent: false }, store: store });
 }
 function rmSubs_() { try { return JSON.parse(P_().getProperty('RM_SUBS') || '[]'); } catch (e) { return []; } }
 function rmSave_(L) { P_().setProperty('RM_SUBS', JSON.stringify(L)); }
