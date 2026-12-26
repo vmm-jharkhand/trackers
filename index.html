@@ -2720,6 +2720,7 @@ function vFcs(d){
   if(c.nosale)return bar+up+warn+'<div class="glass pad">No live sale for '+fDay(d)+' yet. It appears with the next live sale update.</div>';
   if(c.loading)return bar+up+warn+'<div class="glass pad">Loading focus MC sale…</div>';
   if(c.err)return bar+up+warn+'<div class="glass pad">Could not load the MC sale: '+esc(c.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button></div>';
+  if(c.sc&&c.stores&&!c.stores.some(function(x){return x[0]===c.sc;}))return bar+up+warn+'<div class="glass pad">No focus MC sale for your store ('+esc(c.sc)+') on '+fDay(d)+'. Focus Drive covers the LFL stores.</div>';
   if(c.nossr)return bar+up+warn+'<div class="glass pad">Store × MC sale is not available for '+fDay(d)+'.</div>';
   var head='<div class="snaponly snaphead" style="margin-bottom:10px"><b>FOCUS DRIVE · '+fD(d).toUpperCase()+' · '+lTill(sn)+(tb==='mc'?' · MC-WISE':'')+'</b><span>'+fDay(d)+' · target +30% vs LY</span></div>';
   return bar+up+warn+'<div id="fcsSnap">'+head+(tb==='mc'?fcsMcTab(c):fcsDash(c,d))+'</div>';}
@@ -2852,7 +2853,7 @@ function fcsSortCol(x){if((S.fss||'Overall')===x)S.fso=(S.fso||'best')==='best'?
 <script>
 // 12 Dec: Focus Drive live for everyone (HC excluded); 2nd sub-tab = Store › MC (collapsed);
 // Live Sale: Segment & Division moved inside Store-wise (toggle next to the date); Dec'25 Reports moved into Live Sale after FMCG SSR; Dec'25 tile removed from home.
-fcsOk=function(){return !!S.user&&!isHC();};
+fcsOk=function(){return !!S.user&&(liveOk()||lMgt());};   // 26 Dec: AM (all stores) + SM, ASM, DM (own store)
 (function(){
  var bv=vFcs;vFcs=function(d){var h=bv(d).replace('<span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span>','');
    if(!(S.user&&S.user.role==='AM'))h=h.replace('<button class="btn sm blue" onclick="S.fup=!S.fup;render()">⬆ Upload focus MCs</button>','');return h;};
@@ -3976,18 +3977,18 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
 // ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
-// and Signage Printing (25 Dec: + SSR Reports for SM/ASM/DM, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM, Focus MCs and Brilliant Basics are AM only =====
+// and Signage Printing (+ SSR Reports 25 Dec and Focus Drive 26 Dec for SM/ASM/DM, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
-var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
+var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive|openFcs)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
 // Store IDs (role STORE, 24 Dec): only these 4 tiles
 var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
-function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&/^l(ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
+function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr)|fcs)$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
 // Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
 function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
 function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
 (function(){var b0=render0;render0=function(){if(S.view!=='home')S.sv=false;if(S.user&&!liveOk()&&nonAmBlocked(S.view))S.view='home';return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(liveOk()&&!S.sv)return h;var t=document.createElement('div');t.innerHTML=h;
-  [].forEach.call(t.querySelectorAll('.tile'),function(b){var oc=b.getAttribute('onclick')||'';if(!(isStoreId()?STOREID_TILES:NONAM_TILES).test(oc)||(/^openLive/.test(oc)&&!liveOk()&&!lMgt()))b.remove();});
+  [].forEach.call(t.querySelectorAll('.tile'),function(b){var oc=b.getAttribute('onclick')||'';if(!(isStoreId()?STOREID_TILES:NONAM_TILES).test(oc)||(/^open(Live|Fcs)/.test(oc)&&!liveOk()&&!lMgt()))b.remove();});
   var cu=t.querySelector('.tile[onclick^="openCu"]');if(cu&&cu.parentNode)cu.parentNode.insertBefore(cu,cu.parentNode.firstChild);   // Communication Update first (19 Dec)
   if(S.sv&&liveOk()){var g=t.querySelector('.tiles');if(g)g.classList.add('sv-tiles');t.insertAdjacentHTML('afterbegin','<div class="sv-band"><b>Store View</b><span>This is the Home screen a store login (SM, ASM, DM) sees. Look only: tiles do not open here.</span><button class="btn sm" style="margin-left:auto" onclick="closeSv()">✕ Exit Store View</button></div>');}
   return t.innerHTML;};})();
