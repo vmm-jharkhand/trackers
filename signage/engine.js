@@ -109,9 +109,10 @@
   /* One look for every English A5 / A4 sign (Ajay, 26 Dec, after real prints): same letter weight, product name and MRP size,
      line midway between its neighbours, everything centred on a landscape A5 page; A4 = the same × √2.
      The order of the rows comes from the template (Apps Flat Price has the name on top). Sizes in pt at A5. */
-  const LOOK = { offer: 105.6, step: 94.1, price: 170, text: 35.2, line: 41.3, gap: 18.4, boldBy: 150, th: 1.15, x: 22, w: 551, x1: 91.3, x2: 503.7 };
-  function fillPage(tpl) {
-    const els = tpl.elements || [], rule = els.filter(e => e.t === 'rule'), text = els.filter(e => e.baseline).sort((a, b) => a.baseline - b.baseline), L = LOOK;
+  const LOOK = { offer: 105.6, step: 94.1, price: 170, text: 35.2, line: 41.3, gap: 18.4, boldBy: 150, th: 1.15, tc: 34, x: 22, w: 551, x1: 91.3, x2: 503.7 };
+  const given = (els, item) => (els || []).filter(e => !e.opt || cleanNum(item && item[e.opt]));   // optional rows (MRP on "Off on Second") only when filled
+  function fillPage(tpl, item) {
+    const all = given(tpl.elements, item), tc = all.find(e => e.tc), els = all.filter(e => !e.tc), rule = els.filter(e => e.t === 'rule'), text = els.filter(e => e.baseline).sort((a, b) => a.baseline - b.baseline), L = LOOK;
     if (!['A5', 'A4'].includes(tpl.type) || tpl.slots || tpl.grid || tpl.background || tpl.page.w !== 595 || rule.length !== 1 || els.length !== text.length + 1 || els.filter(e => e.t === 'name').length !== 1) return landscape(tpl);
     const isText = e => e.t === 'name' || (e.parts || []).some(p => p.v && /^MRP/.test(p.v)), isPrice = e => e.t === 'price' || (e.parts || []).some(p => /^price/.test(p.f || ''));
     const out = []; let y = 0, prev = null;   // y = baseline of the row above
@@ -126,6 +127,7 @@
     });
     const dy = (A5L.h - y) / 2;
     out.forEach(e => ['baseline', 'y1', 'y2'].forEach(k => { if (typeof e[k] === 'number') e[k] += dy; }));
+    if (tc) out.push(Object.assign({}, tc, { baseline: y + dy + L.tc }));   // small *T & C Apply. on the right, below the last row
     return Object.assign({}, tpl, tpl.type === 'A4' ? { elements: out.map(grow), page: A4L } : { elements: out, page: A5L });
   }
 
@@ -217,5 +219,5 @@
     return out.map(s => up && w.length > 1 ? s.toUpperCase() : cap ? s[0].toUpperCase() + s.slice(1) : s);
   };
 
-  g.VMM = { PX, esc, installFonts, buildPages, grow, landscape, fillPage, turnForPrint, buildBox, fitAll, Speller, cleanNum };
+  g.VMM = { PX, esc, installFonts, buildPages, grow, landscape, fillPage, given, turnForPrint, buildBox, fitAll, Speller, cleanNum };
 })(window);

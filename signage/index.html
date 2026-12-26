@@ -80,7 +80,7 @@
         <div id="hiCheck"></div>
       </div>
       <div class="row">
-        <div><label for="mrp"><span id="mrpLbl">MRP</span><span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="mrp" inputmode="decimal" autocomplete="off" name="sg-mrp" placeholder=""></div>
+        <div><label for="mrp"><span id="mrpLbl">MRP</span><span id="mrpReq" style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="mrp" inputmode="decimal" autocomplete="off" name="sg-mrp" placeholder=""></div>
         <div><label for="qty">Number of Signages<span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="qty" type="number" min="1" max="500" value="" inputmode="numeric" autocomplete="off" name="sg-qty"></div>
       </div>
       <div class="row" id="offRow" style="display:none">
@@ -124,8 +124,8 @@
 <div id="toast"></div>
 <script>setTimeout(function(){["mrp","mrp2","qty","oprice","bx","gy","pct","voff"].forEach(function(i){var e=document.getElementById(i);if(e&&document.activeElement!==e&&!e.dataset.typed)e.value="";});},1500);["mrp","mrp2","qty","oprice","bx","gy","pct","voff"].forEach(function(i){var e=document.getElementById(i);e&&e.addEventListener("input",function(){e.dataset.typed=1;});});</script>
 
-<script src="engine.js?v=20261226g"></script>
-<script src="hindi.js?v=20261226c"></script>
-<script src="app.js?v=20261226f"></script>
+<script src="engine.js?v=20261226h"></script>
+<script src="hindi.js?v=20261226h"></script>
+<script src="app.js?v=20261226h"></script>
 </body>
 </html>
