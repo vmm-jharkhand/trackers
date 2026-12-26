@@ -102,6 +102,19 @@
     return Object.assign({}, tpl, { elements: els, page: A4L });
   }
 
+  /* Offer signs that fill a real landscape page (A5 = 595 × 420 pt, A4 = the same × √2): BUY … GET / … OFF as wide as the page,
+     product name and MRP large, everything centred top to bottom. Input = the usual A5 offer design (two offer lines, line, name, MRP). */
+  const BIG = ['bxvo'];   // offer types printed this way
+  function fillPage(tpl) {
+    const els = tpl.elements || [], ls = els.filter(e => e.t === 'line'), rule = els.find(e => e.t === 'rule'), name = els.find(e => e.t === 'name');
+    if (!BIG.includes(tpl.variant) || tpl.slots || ls.length !== 3 || !rule || !name) return landscape(tpl);
+    const at = { x: 22, w: 551 };
+    const out = [Object.assign({}, ls[0], at, { size: 138, baseline: 131 }), Object.assign({}, ls[1], at, { size: 138, baseline: 254 }),
+      Object.assign({}, rule, { x1: 28, x2: 567, y1: 278, y2: 278, th: 1.5 }),
+      Object.assign({}, name, at, { size: 46, minSize: 16, baseline: 335 }), Object.assign({}, ls[2], at, { size: 46, baseline: 389 })];
+    return Object.assign({}, tpl, tpl.type === 'A4' ? { elements: out.map(grow), page: A4L } : { elements: out, page: { w: 595, h: 420 } });
+  }
+
   /* One print job → array of page elements (each exactly the template's paper size). */
   function buildPages(tpl, item, copies, opts = {}, cfg = null) {
     copies = Math.max(1, Math.min(1000, parseInt(copies) || 1));
@@ -182,5 +195,5 @@
     return out.map(s => up && w.length > 1 ? s.toUpperCase() : cap ? s[0].toUpperCase() + s.slice(1) : s);
   };
 
-  g.VMM = { PX, esc, installFonts, buildPages, grow, landscape, buildBox, fitAll, Speller, cleanNum };
+  g.VMM = { PX, esc, installFonts, buildPages, grow, landscape, fillPage, buildBox, fitAll, Speller, cleanNum };
 })(window);
