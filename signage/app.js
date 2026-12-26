@@ -88,6 +88,7 @@
     const vs = tpl.variants || null; $('#offWrap').style.display = vs && vs.length > 1 ? '' : 'none';
     const ex = !!tpl.extra; $('#cditWrap').style.display = ex ? '' : 'none'; $('#pnLbl').textContent = ex ? 'Product Description' : 'Product Name';
     ta.placeholder = tpl.noPh ? '' : tpl.ph ? tpl.ph : ex ? 'e.g. PRESTIGE COOKWARESET' : 'e.g. ROUND NECK T-SHIRT';
+    if (!vs) variant = '';   // no offer types here (e.g. Apps SEL): do not keep the last one chosen
     if (vs) {
       if (vs.length === 1) variant = vs[0].id;   // only one offer type (e.g. CDIT SEL = Value Off)
       if (!vs.some(v => v.id === variant)) variant = '';
@@ -96,18 +97,19 @@
       $$('#offSeg button').forEach(b => b.onclick = () => { variant = b.dataset.v; pickTpl(); });
       const v = vs.find(x => x.id === variant);
       if (!v) { setFields(''); $('#c3').classList.add('off'); $('#c4').classList.add('off'); clearPreview(); return; }
-      tpl = Object.assign({}, tpl, { slots: v.slots, elements: v.elements, variants: null, variant: v.id, extra: tpl.extra });
+      tpl = Object.assign({}, tpl, { slots: v.slots, elements: v.elements || tpl.elements, two: v.two, variants: null, variant: v.id, extra: tpl.extra });
     }
     setFields(vs ? variant : ''); drawCheck();
     $('#c3').classList.remove('off'); $('#c4').classList.remove('off');
     clearPreview();
   }
   let variant = '';
+  const twoPrices = () => !variant || !!(tpl && tpl.two);   // Apps signs can show two prices, e.g. ₹109 / ₹199
   const buyOffer = v => v === 'bxgx' || v === 'pct' || v === 'bxvo';   // offers that start with BUY n
   function setFields(v) {
     const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
     show('#offRow', v === 'vo' || buyOffer(v)); show('#fPrice', v === 'vo'); show('#fBx', buyOffer(v)); show('#fGy', v === 'bxgx'); show('#fPct', v === 'pct'); show('#fVoff', v === 'bxvo');
-    show('#p2wrap', !v); $('#mrpLbl').textContent = v === 'flat' ? 'Price' : 'MRP';
+    show('#p2wrap', twoPrices()); $('#mrpLbl').textContent = v === 'flat' ? 'Price' : 'MRP';
   }
   function clearPreview() { $('#pvWrap').innerHTML = '<div class="empty">Click <b>Generate Signage</b> to see the print preview.</div>'; $('#pvInfo').textContent = ''; }
 
@@ -138,7 +140,7 @@
 
   /* ---------- generate / preview ---------- */
   function item() { const m = $('#mrp').value, hi = lang === 'hi';
-    return { lang, name: (hi ? $('#hname') : ta).value.trim(), mrp: m, price: variant === 'vo' ? $('#oprice').value : m, price2: variant ? '' : $('#mrp2').value, bx: $('#bx').value, gy: $('#gy').value, pct: $('#pct').value, voff: $('#voff').value, spec: $(hi ? '#hspec' : '#spec').value, warr: $(hi ? '#hwarr' : '#warr').value }; }
+    return { lang, name: (hi ? $('#hname') : ta).value.trim(), mrp: m, price: variant === 'vo' ? $('#oprice').value : m, price2: twoPrices() ? $('#mrp2').value : '', bx: $('#bx').value, gy: $('#gy').value, pct: $('#pct').value, voff: $('#voff').value, spec: $(hi ? '#hspec' : '#spec').value, warr: $(hi ? '#hwarr' : '#warr').value }; }
   function validate() {
     if (!tpl) return 'Select division and signage type first.';
     if (!ta.value.trim()) return tpl.extra ? 'Enter the product description.' : 'Enter the product name.';
@@ -147,7 +149,7 @@
     if (lang === 'hi' && tpl.extra && !$('#hspec').value.trim()) return 'Enter the specification in Hindi.';
     let p = VMM.cleanNum($('#mrp').value); if (lang === 'hi' && buyOffer(variant)) p = p.replace(/\+$/, '');   // "328+" as in the Hindi artwork
     if (!p || isNaN(+p) || +p <= 0) return variant === 'flat' ? 'Enter a valid price.' : 'Enter a valid MRP.';
-    const p2 = VMM.cleanNum($('#mrp2').value); if (!variant && p2 && (isNaN(+p2) || +p2 <= 0)) return 'Second price is not a number.';
+    const p2 = VMM.cleanNum($('#mrp2').value); if (twoPrices() && p2 && (isNaN(+p2) || +p2 <= 0)) return 'Second price is not a number.';
     const num = id => { const v = VMM.cleanNum($('#' + id).value); return v && !isNaN(+v) && +v > 0; };
     if (variant === 'vo') { if (!num('oprice')) return 'Enter the offer price.'; if (+VMM.cleanNum($('#oprice').value) >= +VMM.cleanNum($('#mrp').value)) return 'Offer price must be less than MRP.'; }
     if (buyOffer(variant) && !num('bx')) return 'Enter the Buy quantity.';
