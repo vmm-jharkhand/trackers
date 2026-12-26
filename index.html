@@ -3913,8 +3913,8 @@ function renderBb(){$('homeBtn').classList.remove('hidden');$('upBtn').classList
  $('view').innerHTML=h+'</div>';bbPump();}
 function bbList(st){var t=bbToday();
  return (st?'<div style="font-size:13px;color:#424242;margin:0 0 12px;background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:10px 12px;max-width:736px"><b>'+st+' '+esc(bbSn(st))+'</b>. On each area\'s date, work the area, share what it asks for (photos or a PPT/PDF), and write remarks.</div>':'')+'<div class="bb-list">'+BB_AREAS.map(function(a,i){var pl,d=bbAD(a);
-  if(st){var r=bbRec(d,a.id,st);pl=!r?(t>d?'<span class="pl" style="color:#c50f1f">Not sent</span>':t===d?'<span class="pl" style="color:#c50f1f">Due today</span>':'<span class="pl" style="color:#616161">Pending</span>'):r.st==='redo'?'<span class="pl" style="color:#c50f1f">Disapproved – Submit again</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
-  else if(bbIsAM()){var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':t>=d?'#c50f1f':'#616161')+'">'+n+'/'+CTU_ST.length+' stores</span>';}
+  if(st){var r=bbRec(d,a.id,st);pl=!r?(t>d?'<span class="pl" style="color:#c50f1f">Not sent</span>':t===d?'<span class="pl" style="color:#c50f1f">Due today</span>':'<span class="pl" style="color:#C77700;background:#FFF8E6;border-color:#F5D58A">Upcoming</span>'):r.st==='redo'?'<span class="pl" style="color:#c50f1f">Disapproved – Submit again</span>':r.st==='ok'?'<span class="pl" style="color:#107c10">Approved ✓</span>':'<span class="pl" style="color:#107c10">Sent ✓</span>';}
+  else if(bbIsAM()){var n=bbCnt(d,a.id);pl='<span class="pl" style="color:'+(n===CTU_ST.length?'#107c10':t>=d?'#c50f1f':'#C77700')+'">'+n+'/'+CTU_ST.length+' stores</span>';}
   else pl='';
   var dd=new Date(d+'T00:00:00');
   return '<button class="bb-it" onclick="bbGo(\''+a.id+'\')"><span class="dt"><i>'+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][dd.getMonth()]+'</i><em>'+dd.getDate()+'</em><u>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dd.getDay()]+'</u></span><span style="min-width:0"><b>'+esc(a.n)+'</b><small>'+bbWhat(a)+' + remarks'+'</small></span>'+pl+'</button>';}).join('')+'</div>';}
@@ -3989,7 +3989,12 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
  var bh=vHome;vHome=function(){var h=bh();if(!bbOk())return h;var txt,ms=bbStore();
   if(!BB_SRV){txt=BB_AREAS.length+' areas – share photos, PPT/PDF + remarks on each area\'s date.';if(!BB_BUSY&&!BB_ERR)setTimeout(bbFetch,80);}
   else if(bbIsAM()&&!ms){var n=BB_AREAS.reduce(function(s,a){return s+bbCnt(bbAD(a),a.id);},0);txt=n+'/'+(BB_AREAS.length*CTU_ST.length)+' sent across '+BB_AREAS.length+' areas.';}
-  else if(ms){var p=BB_AREAS.filter(function(a){var r=bbRec(bbAD(a),a.id,ms);return !r||r.st==='redo';}).length;txt=p?'<b style="color:#c50f1f">'+p+' of '+BB_AREAS.length+' areas pending for your store</b>':'<b style="color:#107c10">All areas sent ✓</b>';}
+  else if(ms){var t=bbToday(),due=[],up=[];BB_AREAS.forEach(function(a){var d=bbAD(a),r=bbRec(d,a.id,ms);if(r&&r.st!=='redo')return;if(r||d<=t)due.push(a);else up.push(a);});
+   // 26 Dec: red only from the area's date (or when disapproved); before that an amber reminder with the day and date
+   up.sort(function(x,y){return bbAD(x)<bbAD(y)?-1:1;});
+   txt=(due.length?'<b style="color:#c50f1f">'+due.length+' of '+BB_AREAS.length+' areas pending for your store</b>':'')+
+    (up.length?(due.length?'<br>':'')+'<b style="color:#C77700">Upcoming: '+bbDay(bbAD(up[0]))+' – '+esc(up[0].n)+(up.length>1?' (+'+(up.length-1)+' more)':'')+'</b>':'')+
+    (!due.length&&!up.length?'<b style="color:#107c10">All areas sent ✓</b>':'');}
   else txt=BB_AREAS.length+' areas – photos, PPT/PDF + remarks.';
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
