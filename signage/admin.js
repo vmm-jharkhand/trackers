@@ -99,8 +99,8 @@
   function preview() {
     const t = find(cur); if (!t) return; clearTimeout(pvT); pvT = setTimeout(() => {
       const box = $('#pv'); if (!box) return; box.innerHTML = '';
-      const pg = VMM.landscape(t).page, pw = pg.w * PX, ph = pg.h * PX, s = Math.min(Math.max(280, box.clientWidth - 24) / pw, 560 / ph * 1.2);
-      const pages = buildPages(VMM.landscape(t), { name: $('#p_name').value, price: $('#p_price').value, price2: $('#p_price2').value }, t.grid ? t.grid.cols * t.grid.rows : 1, {}, cfg);
+      const pg = VMM.fillPage(t).page, pw = pg.w * PX, ph = pg.h * PX, s = Math.min(Math.max(280, box.clientWidth - 24) / pw, 560 / ph * 1.2);
+      const pages = buildPages(VMM.fillPage(t), { name: $('#p_name').value, price: $('#p_price').value, price2: $('#p_price2').value }, t.grid ? t.grid.cols * t.grid.rows : 1, {}, cfg);
       const outer = document.createElement('div'); outer.className = 'pvPage'; outer.style.cssText = `width:${pw * s}px;height:${ph * s}px`;
       const inner = document.createElement('div'); inner.className = 'pvScale'; inner.style.cssText = `transform:scale(${s});width:${pw}px;height:${ph}px`; inner.appendChild(pages[0]); outer.appendChild(inner); box.appendChild(outer); fitAll(box);
     }, 60);
