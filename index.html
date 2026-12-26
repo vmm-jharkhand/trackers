@@ -2679,6 +2679,22 @@ function fcsTl(t){return t.q?n0(t.q)+(t.u?' packs ('+t.u+')':' qty')+' / store':
 function fcsAb(p){return p==null?['#eef0f3','#555']:p>=1?['#1E8E3E','#fff']:p>=0.85?['#A8E063','#1d3a00']:p>=0.6?['#FFD966','#3a2a00']:['#F04028','#fff'];}
 function fcsAchip(p){var b=fcsAb(p);return '<span class="fchip" style="background:'+b[0]+';color:'+b[1]+'">'+(p==null?'–':(p*100).toFixed(0)+'%')+'</span>';}
 function fcsTdf(t,a,n){var d=Math.round((t.q?a.q:a.v)-fcsTv(t,a,n));return '<span class="'+(d>=0?'fdp':'fdn')+'">'+(d>=0?'+':'-')+n0(Math.abs(d))+'</span>';}
+// 26 Dec: lists with item targets: banner and Apps / GM / FMCG cards count items at target (no flat 30%)
+function fcsItems(c,seg){var n=fcsNSt(c);return Object.keys(c.GRP).map(function(k){return c.GRP[k];}).filter(function(x){return (!seg||x.seg===seg)&&fcsTg(c,x.rem);}).map(function(x){return {x:x,p:fcsAch(fcsTg(c,x.rem),x.t,n)};});}
+function fcsHitN(L){return L.filter(function(i){return i.p>=1;}).length;}
+function fcsTgHero(c,d){var L=fcsItems(c),hit=fcsHitN(L),T=c.T,g=fcsG(T),p=L.length?hit/L.length:0,R=72,C=2*Math.PI*R,col=fcsAb(p)[0];
+  return '<div class="fhero"><div><div class="ft">Focus Drive - '+fD(d)+'</div><div class="fh">'+hit+' of '+L.length+' items<br>at target</div><div class="fs">'+FCS_SEG.map(function(s){var q=fcsItems(c,s);return s+' - '+fcsHitN(q)+' of '+q.length;}).join(' · ')+'</div>'+
+   '<span class="fpill">🎯 Each item has its own target</span></div>'+
+   '<div class="fring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="#ece9f8" stroke-width="14"/><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="14" stroke-linecap="'+(hit?'round':'butt')+'" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'"/></svg><div class="fc"><b style="color:#3f3a9e">'+hit+'/'+L.length+'</b><span>AT TARGET</span></div></div>'+
+   '<div class="fstats"><div><small>TY SALE</small><b>'+fcsL(T.v)+'</b></div><div><small>LY SALE</small><b>'+fcsL(T.lv)+'</b></div><div class="'+(T.v<T.lv?'neg':'pos')+'"><small>GROWTH VS LY</small><b>'+fcsGp(T)+'</b></div><div class="'+(L.length>hit?'neg':'pos')+'"><small>ITEMS STILL SHORT</small><b>'+(L.length-hit)+'</b></div>'+
+   '<div><small>TY QTY</small><b>'+n0(T.q)+'</b></div><div><small>LY QTY</small><b>'+n0(T.lq)+'</b></div></div></div>';}
+function fcsTgSegs(c){return '<div class="fsegs">'+FCS_SEG.map(function(s){var a=c.SEG[s],L=fcsItems(c,s),hit=fcsHitN(L),p=L.length?hit/L.length:0;
+    if(!L.length)return '<div class="glass fseg"><div class="sh" style="background:'+FCS_COL[s]+'">'+s.toUpperCase()+'</div><div class="sb sub">No focus items in '+s+' for this day.</div></div>';
+    L.sort(function(x,y){return (y.p||0)-(x.p||0);});var b=L[0],w=L[L.length-1];
+    return '<div class="glass fseg"><div class="sh" style="background:'+FCS_COL[s]+'">'+s.toUpperCase()+'<span class="n">'+a.n+' MCs</span></div><div class="sb"><div class="g">'+hit+' of '+L.length+'<small>items at target</small></div>'+
+     '<div class="fbar" style="margin-top:12px"><i style="width:'+(p*100).toFixed(1)+'%;background:'+fcsAb(p)[0]+'"></i></div>'+
+     '<div class="fkv"><div><span>TY SALE</span><b>'+fcsK(a.v)+'</b></div><div><span>LY SALE</span><b>'+fcsK(a.lv)+'</b></div><div><span>GROWTH VS LY</span><b><span class="'+(a.v>=a.lv?'fdp':'fdn')+'">'+fcsGp(a)+'</span></b></div></div>'+
+     '<div class="fbm">▲ Best: <b>'+esc(b.x.rem)+'</b> '+fcsAchip(b.p)+(L.length>1?'<br>▼ Weakest: <b>'+esc(w.x.rem)+'</b> '+fcsAchip(w.p):'')+' <span class="sub">of target</span></div></div></div>';}).join('')+'</div>';}
 function fcsTgtCard(c,grps){var n=fcsNSt(c),L=grps.filter(function(x){return fcsTg(c,x.rem);});if(!L.length)return '';
   var hit=L.filter(function(x){return fcsAch(fcsTg(c,x.rem),x.t,n)>=1;}).length;
   var rows=FCS_SEG.map(function(s){var g=L.filter(function(x){return x.seg===s;});if(!g.length)return '';
@@ -2696,7 +2712,7 @@ function fcsRing(g){var p=g==null?0:Math.max(0,Math.min(1,g/FCS_TG)),R=72,C=2*Ma
 function fcsBar(g){var lo=-0.30,hi=0.60,pos=function(x){return Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));},b=fcsBand(g);
   return '<div class="fbar"><i style="width:'+(g==null?0:pos(g)).toFixed(1)+'%;background:'+b[0]+'"></i><em class="z0" style="left:'+pos(0).toFixed(1)+'%"></em><em class="t" style="left:'+pos(FCS_TG).toFixed(1)+'%"></em></div>';}
 function fcsTile(){var d=fcsDate();
-  return '<button class="tile glass" onclick="openFcs()"><div class="ic" style="background:#D32F2F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M19 5l-5.5 5.5M16 5h3v3"/></svg></div><h3>'+esc(fcsTitle(d))+'</h3><p>Drive Focus MC\'s in Apps, GM and FMCG. Target +30% Growth over LYSD.</p></button>';}
+  return '<button class="tile glass" onclick="openFcs()"><div class="ic" style="background:#D32F2F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M19 5l-5.5 5.5M16 5h3v3"/></svg></div><h3>'+esc(fcsTitle(d))+'</h3><p>Drive Focus MC\'s in Apps, GM and FMCG. '+((fcsList(d)||{rec:{}}).rec.tg?'Each item has its own target.':'Target +30% Growth over LYSD.')+'</p></button>';}
 function renderFcs(){
   $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');
   var d=fcsDate();$('trkName').textContent=fcsTitle(d);
@@ -2722,7 +2738,7 @@ function vFcs(d){
   if(c.err)return bar+up+warn+'<div class="glass pad">Could not load the MC sale: '+esc(c.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button></div>';
   if(c.sc&&c.stores&&!c.stores.some(function(x){return x[0]===c.sc;}))return bar+up+warn+'<div class="glass pad">No focus MC sale for your store ('+esc(c.sc)+') on '+fDay(d)+'. Focus Drive covers the LFL stores.</div>';
   if(c.nossr)return bar+up+warn+'<div class="glass pad">Store × MC sale is not available for '+fDay(d)+'.</div>';
-  var head='<div class="snaponly snaphead" style="margin-bottom:10px"><b>FOCUS DRIVE · '+fD(d).toUpperCase()+' · '+lTill(sn)+(tb==='mc'?' · MC-WISE':'')+'</b><span>'+fDay(d)+' · target +30% vs LY</span></div>';
+  var head='<div class="snaponly snaphead" style="margin-bottom:10px"><b>FOCUS DRIVE · '+fD(d).toUpperCase()+' · '+lTill(sn)+(tb==='mc'?' · MC-WISE':'')+'</b><span>'+fDay(d)+(c.fl.rec.tg?' · item-wise targets':' · target +30% vs LY')+'</span></div>';
   return bar+up+warn+'<div id="fcsSnap">'+head+(tb==='mc'?fcsMcTab(c):fcsDash(c,d))+'</div>';}
 function fcsDash(c,d){
   var sn=c.sn,T=c.T,g=fcsG(T),df=fcsDiff(T),nSt=Object.keys(c.ST).length,hit=Object.keys(c.ST).filter(function(s){var x=c.ST[s].t;return x.lv>0&&x.v/x.lv-1>=FCS_TG;}).length;
@@ -2747,6 +2763,7 @@ function fcsDash(c,d){
     return '<div class="fg'+(FCS_GK[i]===S.fgk?' fgon':'')+'" onclick="fcsGk('+i+')" style="border-left:4px solid '+FCS_COL[x.seg]+'"><div class="gn">'+esc(x.rem)+' <span class="sub">· '+x.seg+'</span></div><div class="gg" style="color:'+fcsGcol(gg)+'">'+fcsGp(x.t)+'</div>'+
      '<div class="gs">'+fcsK(x.t.v)+' vs '+fcsK(x.t.lv)+' · '+nm+' MC'+(nm>1?'s':'')+(tt?'<br>Target '+fcsTl(tt)+' · <b>'+(ta==null?'–':(ta*100).toFixed(0)+'%')+'</b> done':'')+'</div><div class="mini"><i style="width:'+p.toFixed(0)+'%;background:'+b[0]+'"></i></div></div>';}).join('')+'</div>'+
    (S.fgk&&c.GRP[S.fgk]?fcsGrpPanel(c,S.fgk):'')+'</div>';
+  if(c.fl.rec.tg){hero=fcsTgHero(c,d);segs=fcsTgSegs(c);}
   return hero+segs+fcsTgtCard(c,grps)+gh+fcsStoreTab(c);}
 var FCS_GK=[];
 function fcsGk(i){var k=FCS_GK[i];S.fgk=S.fgk===k?'':k;S.fgop={};render();}
@@ -3523,7 +3540,7 @@ function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt,ok=false;
 (function(){
  var bv=vFcs;vFcs=function(){var h=bv.apply(this,arguments);try{
   h=h.replace(/<div class="ft">FOCUS DRIVE · ([^<]*?)(?: · [^<·]*)?<\/div>/,function(m,d){return '<div class="ft">Focus Drive - '+d.replace(/^(\d+) (\w)(\w+)/,function(x,a,b,c){return a+' '+b+c.toLowerCase();})+'</div>';});
-  h=h.replace(/<div class="fh">[\s\S]*?<\/div>/,'<div class="fh">Target = 30% Growth<br>over LYSD</div>');
+  h=h.replace(/<div class="fh">Grow focus MCs[\s\S]*?<\/div>/,'<div class="fh">Target = 30% Growth<br>over LYSD</div>');
   h=h.replace(/<div class="fs">\d+ focus MCs · (\d+) Apps · (\d+) GM · (\d+) FMCG<br>[\s\S]*?<\/div>/,function(m,a,g,f){var p=function(n){return n+' MC'+(n==1?'':"'s");};return '<div class="fs">Apps - '+p(a)+' · GM - '+p(g)+' · FMCG - '+p(f)+'</div>';});
  }catch(e){}return h;};
  var bg=fcsGrpPanel;fcsGrpPanel=function(c,k){var o=fcsOrd,h;
