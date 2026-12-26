@@ -84,14 +84,14 @@
     tpl = findTpl(div, type);
     if (!tpl) { info.innerHTML = '<span class="badge draft">No template</span> No template saved for this division and type yet. Please ask the admin.'; $('#c3').classList.add('off'); $('#c4').classList.add('off'); return; }
     info.innerHTML = (tpl.approved ? '<span class="badge ok">Approved template</span> ' : '<span class="badge draft">Draft template – not yet approved</span> ');
-    // offer types (e.g. Group 2: SEL = Buy X Get Y Free / Value Off / % Off; GM and FMCG A5, A4 = Flat Price / Value Off / Buy X Get Y Free / % Off)
+    // offer types (e.g. Group 2: SEL = Buy X Get Y Free / Value Off / % Off; GM and FMCG A5, A4 = Flat Price / Value Off / Buy X Get Y Free / % Off / Buy X Get X Value Off)
     const vs = tpl.variants || null; $('#offWrap').style.display = vs && vs.length > 1 ? '' : 'none';
     const ex = !!tpl.extra; $('#cditWrap').style.display = ex ? '' : 'none'; $('#pnLbl').textContent = ex ? 'Product Description' : 'Product Name';
     ta.placeholder = tpl.noPh ? '' : tpl.ph ? tpl.ph : ex ? 'e.g. PRESTIGE COOKWARESET' : 'e.g. ROUND NECK T-SHIRT';
     if (vs) {
       if (vs.length === 1) variant = vs[0].id;   // only one offer type (e.g. CDIT SEL = Value Off)
       if (!vs.some(v => v.id === variant)) variant = '';
-      $('#offSeg').style.gridTemplateColumns = `repeat(${vs.length},1fr)`;
+      $('#offSeg').style.gridTemplateColumns = `repeat(${vs.length > 4 ? 3 : vs.length},1fr)`;
       $('#offSeg').innerHTML = vs.map(v => `<button data-v="${esc(v.id)}" class="${v.id === variant ? 'on' : ''}">${esc(v.label)}</button>`).join('');
       $$('#offSeg button').forEach(b => b.onclick = () => { variant = b.dataset.v; pickTpl(); });
       const v = vs.find(x => x.id === variant);
@@ -103,9 +103,10 @@
     clearPreview();
   }
   let variant = '';
+  const buyOffer = v => v === 'bxgx' || v === 'pct' || v === 'bxvo';   // offers that start with BUY n
   function setFields(v) {
     const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
-    show('#offRow', v === 'vo' || v === 'bxgx' || v === 'pct'); show('#fPrice', v === 'vo'); show('#fBx', v === 'bxgx' || v === 'pct'); show('#fGy', v === 'bxgx'); show('#fPct', v === 'pct');
+    show('#offRow', v === 'vo' || buyOffer(v)); show('#fPrice', v === 'vo'); show('#fBx', buyOffer(v)); show('#fGy', v === 'bxgx'); show('#fPct', v === 'pct'); show('#fVoff', v === 'bxvo');
     show('#p2wrap', !v); $('#mrpLbl').textContent = v === 'flat' ? 'Price' : 'MRP';
   }
   function clearPreview() { $('#pvWrap').innerHTML = '<div class="empty">Click <b>Generate Signage</b> to see the print preview.</div>'; $('#pvInfo').textContent = ''; }
@@ -132,26 +133,27 @@
     else { const re = new RegExp('\\b' + b.dataset.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'); ta.value = ta.value.replace(re, b.dataset.s); }
     checkSpelling(); toHindi(); live();
   });
-  ['mrp', 'mrp2', 'qty', 'oprice', 'bx', 'gy', 'pct'].forEach(id => $('#' + id).addEventListener('input', () => live()));
+  ['mrp', 'mrp2', 'qty', 'oprice', 'bx', 'gy', 'pct', 'voff'].forEach(id => $('#' + id).addEventListener('input', () => live()));
   ['spec', 'warr'].forEach(id => $('#' + id).addEventListener('input', () => { const e = $('#' + id), u = e.value.toUpperCase(); if (u !== e.value) { const p = e.selectionStart; e.value = u; e.setSelectionRange(p, p); } live(); }));
 
   /* ---------- generate / preview ---------- */
   function item() { const m = $('#mrp').value, hi = lang === 'hi';
-    return { lang, name: (hi ? $('#hname') : ta).value.trim(), mrp: m, price: variant === 'vo' ? $('#oprice').value : m, price2: variant ? '' : $('#mrp2').value, bx: $('#bx').value, gy: $('#gy').value, pct: $('#pct').value, spec: $(hi ? '#hspec' : '#spec').value, warr: $(hi ? '#hwarr' : '#warr').value }; }
+    return { lang, name: (hi ? $('#hname') : ta).value.trim(), mrp: m, price: variant === 'vo' ? $('#oprice').value : m, price2: variant ? '' : $('#mrp2').value, bx: $('#bx').value, gy: $('#gy').value, pct: $('#pct').value, voff: $('#voff').value, spec: $(hi ? '#hspec' : '#spec').value, warr: $(hi ? '#hwarr' : '#warr').value }; }
   function validate() {
     if (!tpl) return 'Select division and signage type first.';
     if (!ta.value.trim()) return tpl.extra ? 'Enter the product description.' : 'Enter the product name.';
     if (tpl.extra && !$('#spec').value.trim()) return 'Enter the product specification.';
     if (lang === 'hi' && !$('#hname').value.trim()) return 'Enter the product name in Hindi.';
     if (lang === 'hi' && tpl.extra && !$('#hspec').value.trim()) return 'Enter the specification in Hindi.';
-    let p = VMM.cleanNum($('#mrp').value); if (lang === 'hi' && (variant === 'bxgx' || variant === 'pct')) p = p.replace(/\+$/, '');   // "328+" as in the Hindi artwork
+    let p = VMM.cleanNum($('#mrp').value); if (lang === 'hi' && buyOffer(variant)) p = p.replace(/\+$/, '');   // "328+" as in the Hindi artwork
     if (!p || isNaN(+p) || +p <= 0) return variant === 'flat' ? 'Enter a valid price.' : 'Enter a valid MRP.';
     const p2 = VMM.cleanNum($('#mrp2').value); if (!variant && p2 && (isNaN(+p2) || +p2 <= 0)) return 'Second price is not a number.';
     const num = id => { const v = VMM.cleanNum($('#' + id).value); return v && !isNaN(+v) && +v > 0; };
     if (variant === 'vo') { if (!num('oprice')) return 'Enter the offer price.'; if (+VMM.cleanNum($('#oprice').value) >= +VMM.cleanNum($('#mrp').value)) return 'Offer price must be less than MRP.'; }
-    if ((variant === 'bxgx' || variant === 'pct') && !num('bx')) return 'Enter the Buy quantity.';
+    if (buyOffer(variant) && !num('bx')) return 'Enter the Buy quantity.';
     if (variant === 'bxgx' && !num('gy')) return 'Enter the Get (free) quantity.';
     if (variant === 'pct' && (!num('pct') || +VMM.cleanNum($('#pct').value) >= 100)) return 'Enter the % off (1–99).';
+    if (variant === 'bxvo') { if (!num('voff')) return 'Enter the value off in ₹.'; if (+VMM.cleanNum($('#voff').value) >= +p * +VMM.cleanNum($('#bx').value)) return 'Value off must be less than MRP × Buy Qty.'; }
     const q = parseInt($('#qty').value); if (!q || q < 1) return 'Number of signages must be 1 or more.';
     return '';
   }

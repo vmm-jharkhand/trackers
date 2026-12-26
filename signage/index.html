@@ -88,6 +88,7 @@
         <div id="fBx"><label for="bx">Buy Qty<span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="bx" inputmode="numeric" autocomplete="off" name="sg-bx"></div>
         <div id="fGy"><label for="gy">Get Qty (Free)<span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="gy" inputmode="numeric" autocomplete="off" name="sg-gy"></div>
         <div id="fPct"><label for="pct">% Off<span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="pct" inputmode="decimal" autocomplete="off" name="sg-pct"></div>
+        <div id="fVoff"><label for="voff">Value Off (₹)<span style="color:#d93025;font-weight:900" title="Required"> ●</span></label><input id="voff" inputmode="decimal" autocomplete="off" name="sg-voff"></div>
       </div>
       <div id="p2wrap"><label for="mrp2">Second price <span style="font-weight:400">(optional – for slab offers like ₹109 / ₹199)</span></label>
       <input id="mrp2" inputmode="decimal" autocomplete="off" name="sg-mrp2" placeholder=""></div>
@@ -123,8 +124,8 @@
 <div id="toast"></div>
 <script>setTimeout(function(){["mrp","mrp2","qty","oprice","bx","gy","pct"].forEach(function(i){var e=document.getElementById(i);if(e&&document.activeElement!==e&&!e.dataset.typed)e.value="";});},1500);["mrp","mrp2","qty","oprice","bx","gy","pct"].forEach(function(i){var e=document.getElementById(i);e&&e.addEventListener("input",function(){e.dataset.typed=1;});});</script>
 
-<script src="engine.js?v=20261225"></script>
-<script src="hindi.js?v=20261225"></script>
-<script src="app.js?v=20261225"></script>
+<script src="engine.js?v=20261226"></script>
+<script src="hindi.js?v=20261226"></script>
+<script src="app.js?v=20261226"></script>
 </body>
 </html>
