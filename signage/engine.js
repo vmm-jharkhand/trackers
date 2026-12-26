@@ -62,7 +62,7 @@
       const d = mk('price', { left: el.x + 'pt', width: el.w + 'pt', textAlign: el.align || 'center', whiteSpace: 'nowrap', lineHeight: 1, fontFamily: `'${fam}'` });
       d.innerHTML = priceHTML(item, fam); d._el = el;
       d._fit = () => { let s = el.size; const min = el.minSize || 10; d.style.fontSize = s + 'pt'; d.style.top = (el.baseline - ASC * s) + 'pt';
-        while (d.scrollWidth > el.w * PX + 0.5 && s > min) { s -= Math.max(0.5, s * 0.02); d.style.fontSize = s + 'pt'; d.style.top = (el.baseline - ASC * s) + 'pt'; } d.dataset.size = s.toFixed(1); };
+        while (d.scrollWidth > el.w * PX + 0.5 && s > min) { s -= Math.max(0.5, s * 0.02); d.style.fontSize = s + 'pt'; d.style.top = (el.baseline - ASC * s) + 'pt'; } d.dataset.size = s.toFixed(1); if (el.boldBy) d.style.webkitTextStroke = s / el.boldBy + 'pt #000'; };
       return d;
     }
     // name
@@ -106,19 +106,26 @@
     return Object.assign({}, tpl, { elements: els, page: pg });
   }
 
-  /* Offer signs that fill a real landscape page (A5 = 595 × 420 pt, A4 = the same × √2): BUY … GET / … OFF as wide as the page,
-     product name and MRP large, everything centred top to bottom. Input = the usual A5 offer design (two offer lines, line, name, MRP). */
-  const BIG = ['bxvo'];   // offer types printed this way
+  /* One look for every English A5 / A4 sign (Ajay, 26 Dec, after real prints): same letter weight, product name and MRP size,
+     line midway between its neighbours, everything centred on a landscape A5 page; A4 = the same × √2.
+     The order of the rows comes from the template (Apps Flat Price has the name on top). Sizes in pt at A5. */
+  const LOOK = { offer: 105.6, step: 94.1, price: 170, text: 35.2, line: 41.3, gap: 18.4, boldBy: 150, th: 1.15, x: 22, w: 551, x1: 91.3, x2: 503.7 };
   function fillPage(tpl) {
-    const els = tpl.elements || [], ls = els.filter(e => e.t === 'line'), rule = els.find(e => e.t === 'rule'), name = els.find(e => e.t === 'name');
-    if (!BIG.includes(tpl.variant) || tpl.slots || ls.length !== 3 || !rule || !name) return landscape(tpl);
-    const at = { x: 22, w: 551 };
-    const out = [Object.assign({}, ls[0], at, { boldBy: 150, size: 138, baseline: 131 }), Object.assign({}, ls[1], at, { boldBy: 150, size: 138, baseline: 254 }),
-      Object.assign({}, rule, { x1: 28, x2: 567, y1: 278, y2: 278, th: 1.5 }),
-      Object.assign({}, name, at, { size: 46, minSize: 16, baseline: 335 }), Object.assign({}, ls[2], at, { size: 46, baseline: 389 })];
-    // 26 Dec: whole sign 15%, then 10% smaller and the offer letters about 22% thinner (boldBy) after real prints, kept in the middle of the page (text may still use the full width before it shrinks)
-    const K = 0.85 * 0.9, cx = A5L.w / 2, cy = A5L.h / 2;
-    out.forEach(e => { ['size', 'minSize', 'th'].forEach(k => { if (e[k]) e[k] *= K; }); ['x1', 'x2'].forEach(k => { if (k in e) e[k] = cx + (e[k] - cx) * K; }); ['baseline', 'y1', 'y2'].forEach(k => { if (k in e) e[k] = cy + (e[k] - cy) * K; }); });
+    const els = tpl.elements || [], rule = els.filter(e => e.t === 'rule'), text = els.filter(e => e.baseline).sort((a, b) => a.baseline - b.baseline), L = LOOK;
+    if (!['A5', 'A4'].includes(tpl.type) || tpl.slots || tpl.grid || tpl.background || tpl.page.w !== 595 || rule.length !== 1 || els.length !== text.length + 1 || els.filter(e => e.t === 'name').length !== 1) return landscape(tpl);
+    const isText = e => e.t === 'name' || (e.parts || []).some(p => p.v && /^MRP/.test(p.v)), isPrice = e => e.t === 'price' || (e.parts || []).some(p => /^price/.test(p.f || ''));
+    const out = []; let y = 0, prev = null;   // y = baseline of the row above
+    const line = () => { y += L.gap; out.push(Object.assign({}, rule[0], { x1: L.x1, x2: L.x2, y1: y, y2: y, th: L.th })); y += L.gap; prev = null; };
+    text.forEach((e, i) => {
+      if (i && text[i - 1].baseline < rule[0].y1 && e.baseline > rule[0].y1) line();
+      const small = isText(e), size = small ? L.text : isPrice(e) ? L.price : L.offer;
+      y += prev === null ? ASC * size : small ? L.line : L.step; prev = e;
+      const n = Object.assign({}, e, { x: L.x, w: L.w, size, baseline: y }, small ? {} : { bold: true, boldBy: L.boldBy });
+      if (n.parts) n.parts = n.parts.map(p => p.s ? Object.assign({}, p, { s: p.s * size / e.size }) : p);   // small paise
+      out.push(n);
+    });
+    const dy = (A5L.h - y) / 2;
+    out.forEach(e => ['baseline', 'y1', 'y2'].forEach(k => { if (typeof e[k] === 'number') e[k] += dy; }));
     return Object.assign({}, tpl, tpl.type === 'A4' ? { elements: out.map(grow), page: A4L } : { elements: out, page: A5L });
   }
 
