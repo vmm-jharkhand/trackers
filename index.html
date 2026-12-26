@@ -3709,7 +3709,7 @@ var VC_ITEMS=[["1","Outside display of winter articles (Apps, GM & FMCG)",1],["2
 var VC_N=VC_ITEMS.filter(function(x){return x[2];}).length,VC=null,VC_BUSY=false,VC_ERR='',VC_REC={},VC_RBUSY={};
 // DEMO (15 Dec): AM only until Ajay says go live. AM 'View as' a store shows the SM/ASM form; demo saves stay on this device.
 var VC_DEMO=false;
-function vcOn(){return !VC_DEMO||cuIsAM();}
+function vcOn(){return cuIsAM()&&!cuMyStore();}   // AM only from 26 Dec; hidden in View as too, so that shows what the store sees
 function vcCanFill(){var u=S.user||{};if(VC_DEMO&&cuIsAM())return !!S.cuAs;return !cuIsAM()&&(u.role==='SM'||u.role==='ASM');}
 function vcFetch(){if(VC_BUSY||!S.token)return;VC_BUSY=true;VC_ERR='';
  cuApi('vcLoad',{days:60}).then(function(d){VC=d;VC_BUSY=false;if(S.view==='cu'&&S.cut==='vc'){var y=window.scrollY;render();window.scrollTo(0,y);}})
@@ -4486,7 +4486,7 @@ function trnMc(){TRNP.sub.mc=null;trnMain('mc');window.scrollTo(0,0);}
 // A parameter that does not apply to a store (e.g. LY growth for a new store) is left out and its score is worked out of the points that do apply.
 // To change the points, edit w (total 100).
 var SLG_P=[
- {id:'sale',n:'Sales growth',w:25,t:'rank',d:'Sale of Apps, GM and FMCG against the same dates last year. Not counted for new stores.'},
+ {id:'sale',n:'Sales growth',w:30,t:'rank',d:'Sale of Apps, GM and FMCG against the same dates last year. Not counted for new stores.'},
  {id:'cu',n:'Communication',w:10,t:'pct',d:'Communications due this month. On time or marked not applicable = full, late = half, not sent or redo = 0.'},
  {id:'bb',n:'Brilliant Basics',w:10,t:'pct',d:'Areas due this month. Sent on time = full, late = half, not sent or disapproved = 0.'},
  {id:'zs',n:'Zero sale',w:10,t:'rank',d:'Articles cleared this month, as % of the articles at zero at the start. Apps, GM and FMCG lists together.'},
@@ -4496,8 +4496,7 @@ var SLG_P=[
  {id:'grv',n:'Google Review',w:5,t:'rank',d:'Good reviews (4★ and 5★) minus bad reviews (1★ and 2★). No review, or not more good than bad = 0 points.'},
  {id:'eoss',n:'Winter EOSS',w:5,t:'rank',d:'Apps Winter EOSS qty sold this month, as % of the opening stock.'},
  {id:'cdl',n:'CDIT liquidation',w:5,t:'rank',d:'CDIT liquidation qty sold this month, as % of the opening stock.'},
- {id:'ttg',n:'Tata Tea Gold',w:5,t:'rank',d:'Tata Tea Gold 500g sale against the daily target for the same days.'},
- {id:'vc',n:'Visit checklist',w:5,t:'pct',d:'Average score of the visit checklists filled this month. None filled = 0.'}];
+ {id:'ttg',n:'Tata Tea Gold',w:5,t:'rank',d:'Tata Tea Gold 500g sale against the daily target for the same days.'}];   // Visit checklist taken out 26 Dec, its 5 points went to Sales growth
 var SLG={tab:'lg',open:'',sort:'tot',load:0,ok:0,err:{},c:null,cd:null};
 var SLG_TAG='__SLG__',SLR_TAG='__SLR__';
 function slgOk(){return !!S.user&&!isStoreId();}
@@ -4509,14 +4508,14 @@ function slgLoad(){if(SLG.load||!S.token||!liveOk())return;SLG.load=1;SLG.err={}
   Promise.all([g('sale',api('liveSsrMtd',{}).then(function(r){SSRC.MTD=r||{none:1};})),
    g('cu',cuApi('cuLoad',{}).then(function(d){CU_SRV=d;cuLoad();})),
    g('bb',cuApi('bbLoad',{}).then(function(d){BB_SRV=d;})),
-   g('vc',cuApi('vcLoad',{days:60}).then(function(d){VC=d;})),TTG_BL,CDL_L]).then(function(){
+   TTG_BL,CDL_L]).then(function(){
     if(TTG_BUILT&&TTG_BUILT.err&&!ttgBase())SLG.err.ttg=TTG_BUILT.err;if(CDL&&CDL.err)SLG.err.cdl=CDL.err;
     SLG.load=0;SLG.ok=1;SLG.c=null;try{slgPublish();}catch(e){}if(S.view==='slg'){var y=window.scrollY;render();window.scrollTo(0,y);}});}
 function slgRefresh(){if(!liveOk()){toast('Refreshing…');refresh();return;}SLG.ok=0;render();}
 // AM only: save the league for the store logins; skipped when any part could not load or nothing has changed
 function slgPublish(){if(!liveOk()||!S.data||Object.keys(SLG.err).length)return;var c=slgCalc();if(!c.m||!c.on.length)return;
   var on=c.on.filter(function(p){return !SLR[p.id];}),per={};on.forEach(function(p){per[p.id]=c.per[p.id];});if(!on.length)return;
-  var o={mon:c.mon,per:per,on:on.map(function(p){return p.id;}),L:c.L.map(function(x){var q={};on.forEach(function(p){var y=x.p[p.id];if(y)q[p.id]=p.id==='sale'?[y.f,y.rk,y.of,'','Rank '+y.rk]:[Math.round(y.f*1e6)/1e6,y.rk,y.of,y.x,y.k];});return {s:x.s,nw:x.nw?1:0,p:q};})},
+  var o={mon:c.mon,per:per,on:on.map(function(p){return p.id;}),L:c.L.map(function(x){var q={};on.forEach(function(p){var y=x.p[p.id];if(y)q[p.id]=p.id==='sale'?[y.f,y.rk,y.of,'','Rank '+y.rk]:[Math.round(y.f*1e9)/1e9,y.rk,y.of,y.x,y.k];});return {s:x.s,nw:x.nw?1:0,p:q};})},
    j=JSON.stringify(o),u=(S.data.slgUp||[]).slice(-1)[0];if(j===SLG.pub||(!SLG.pub&&u&&JSON.stringify(u.st.slg)===j))return;
   api('ecomUpload',{snap:{date:'2099-12-30',time:'00:03',file:'Store League',zname:SLG_TAG,st:{slg:o}},at:nowStr()}).then(function(){SLG.pub=j;}).catch(function(e){if(S.view==='slg')toast('Store logins could not be updated: '+(e.message||e));});}
 // store logins: the league as last saved by the AM's portal
@@ -4531,7 +4530,7 @@ function slgRank(c){c.L.forEach(function(o){o.gap=c.on.filter(function(p){return
 function slgRaw(){
   var R={},M=SSRC.MTD,m=!SLG.err.sale&&M&&M.rows&&M.rows.length?M:null,mon=m?m.month:todayStr().slice(0,7),t=todayStr(),m1=mon+'-01',me=mon+'-'+pad(new Date(+mon.slice(0,4),+mon.slice(5),0).getDate()),mx=nextDay(me),end=t<me?t:me,P={},sp=function(a,b){return fD(a)+' to '+fD(b);},since=function(a){return a>m1?' since '+fD(a):'';};   // m1 to me: the league month
   SLG_P.forEach(function(p){R[p.id]={};});
-  P.cu=P.bb=P.vc=sp(m1,end);if(m)P.sale=sp(m.from,m.through);
+  P.cu=P.bb=sp(m1,end);if(m)P.sale=sp(m.from,m.through);
   if(m){var A={};m.rows.forEach(function(r){var s=m.stores[r[0]][0],a=A[s]=A[s]||[0,0];a[0]+=r[3];a[1]+=r[5];});
     Object.keys(A).forEach(function(s){var a=A[s];if(a[1]>0)R.sale[s]={v:a[0]/a[1]-1,x:gp(a[0]/a[1]-1)+' · '+rsL(a[0])+' vs '+rsL(a[1])+' LY',k:gp(a[0]/a[1]-1)};});}
   var pct=function(v){return Math.round(v*100)+'%';};
@@ -4552,8 +4551,6 @@ function slgRaw(){
      Object.keys(C).forEach(function(s){var z=C[s];if(z.o>0)R.cdl[s]={v:z.q/z.o,x:n0(z.q)+' of '+n0(z.o)+' qty sold'+since(c0),k:pc(z.q/z.o*100)};});}}
   var B=ttgBase();if(B){var td=ttgDates(B).filter(function(d){return d<t&&d.slice(0,7)===mon&&ttgSaleDay(d);}).pop();
     if(td){P.ttg=sp(m1,td);B.rows.forEach(function(r){var o=ttgRow(B,r,td),g=o.tgt*(+td.slice(8));if(g>0)R.ttg[o.s]={v:o.mtd/g,x:n0(o.mtd)+' sold vs '+n0(g)+' target till '+fD(td),k:pc(o.mtd/g*100)};});}}
-  if(!SLG.err.vc&&VC){CTU_ST.forEach(function(x){var s=x[0],n=0,p=0;(VC.list||[]).forEach(function(r){if(r.store!==s||String(r.date).slice(0,7)!==mon)return;var q=vcPct(r);if(q==='')return;n++;p+=q;});
-      R.vc[s]={v:n?p/n/100:0,x:n?n+' filled, average '+(p/n).toFixed(1)+'%':'None filled',k:n?pc(p/n):'None'};});}
   var W=slrRaw(mon);Object.assign(R,W.R);Object.assign(P,W.per);
   return {R:R,mon:mon,m:m,per:P};}
 // points
@@ -4561,7 +4558,7 @@ function slgHas(Q){return CTU_ST.some(function(x){var r=Q[x[0]];return r&&r.v!==
 function slgPts(p,Q,L){var V=L.map(function(o){var r=Q[o.s];return r?r.v:null;}).filter(function(v){return v!=null;}),n=V.length;
   L.forEach(function(o){var r=Q[o.s];if(!r)return;var f,rk=0;if(p.t==='rank'){rk=1+V.filter(function(v){return v-r.v>1e-9;}).length;f=r.z?0:(n-rk+1)/n;}else f=Math.max(0,Math.min(1,r.v));
     o.p[p.id]={f:f,pt:f*p.w,rk:rk,of:n,x:r.x,k:r.k};o.got+=f*p.w;o.max+=p.w;});}
-function slgTot(L){L.forEach(function(o){o.tot=o.max?Math.round(o.got/o.max*1000)/10:0;});}
+function slgTot(L){L.forEach(function(o){o.tot=o.max?Math.round(o.got/o.max*1000+1e-4)/10:0;});}
 function slgCalc(){if(!liveOk())return slgSaved();if(SLG.c&&SLG.cd===S.data)return SLG.c;
   var W=slgRaw(),R=W.R,on=SLG_P.filter(function(p){return slgHas(R[p.id]);}),L=CTU_ST.map(function(x){return {s:x[0],n:x[1],p:{},got:0,max:0,nw:!!R.sale[CTU_ST[0][0]]&&!R.sale[x[0]]};});
   on.forEach(function(p){slgPts(p,R[p.id],L);});slgTot(L);
