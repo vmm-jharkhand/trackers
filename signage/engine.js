@@ -113,6 +113,9 @@
     const out = [Object.assign({}, ls[0], at, { size: 138, baseline: 131 }), Object.assign({}, ls[1], at, { size: 138, baseline: 254 }),
       Object.assign({}, rule, { x1: 28, x2: 567, y1: 278, y2: 278, th: 1.5 }),
       Object.assign({}, name, at, { size: 46, minSize: 16, baseline: 335 }), Object.assign({}, ls[2], at, { size: 46, baseline: 389 })];
+    // 26 Dec: whole sign 15% smaller after a real print, kept in the middle of the page (text may still use the full width before it shrinks)
+    const K = 0.85, cx = A5L.w / 2, cy = A5L.h / 2;
+    out.forEach(e => { ['size', 'minSize', 'th'].forEach(k => { if (e[k]) e[k] *= K; }); ['x1', 'x2'].forEach(k => { if (k in e) e[k] = cx + (e[k] - cx) * K; }); ['baseline', 'y1', 'y2'].forEach(k => { if (k in e) e[k] = cy + (e[k] - cy) * K; }); });
     return Object.assign({}, tpl, tpl.type === 'A4' ? { elements: out.map(grow), page: A4L } : { elements: out, page: A5L });
   }
 
