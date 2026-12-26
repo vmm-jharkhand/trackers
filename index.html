@@ -2613,9 +2613,19 @@ var KPI_TILE='<button class="tile glass" onclick="openKpi()"><div class="ic" sty
 var FCS_TG=0.30,FCS_SEG=['Apps','GM','FMCG'],FCS_COL={Apps:'#2F4FC4',GM:'#2E7D32',FMCG:'#C2006F'};
 var FCS_BASE=(function(){var L=[["Apps","116030002","MLW_TW_THERMAL_UPPER","Winter Acc."],["Apps","116030003","MLW_TW_THERMAL_LOWER","Winter Acc."],["Apps","116080001","MWS_WS_WINTER CAP","Winter Acc."],["Apps","116090001","MWS_G_GLOVES","Winter Acc."],["Apps","116100001","MWS_M_MUFFLER","Winter Acc."],["Apps","123010002","L_WIN_WES_CAP","Winter Acc."],["Apps","123010011","L_WIN_WES_STOLES","Winter Acc."],["Apps","123020006","L_WIN_EW_SOCKS","Winter Acc."],["Apps","123020007","L_WIN_EW_GLOVES","Winter Acc."],["Apps","131010029","KB_JR_CAP","Winter Acc."],["Apps","132010001","KBW_JR_GLOVES","Winter Acc."],["Apps","134010004","KGW_JR_THERMAL LOWER","Winter Acc."],["Apps","134010005","KGW_JR_THERMAL UPPER","Winter Acc."],["Apps","134010008","KGW_JR_WINTER CAP","Winter Acc."],["Apps","134010012","KGW_JR_GLOVES","Winter Acc."],["Apps","134020004","KGW_SR_THERMAL LOWER","Winter Acc."],["Apps","134020005","KGW_SR_THERMAL UPPER","Winter Acc."],["Apps","136020004","KIW_AC_WINTER CAP","Winter Acc."],["Apps","136020007","KIW_AC_THERMAL UPPER","Winter Acc."],["Apps","136020008","KIW_AC_THERMAL LOWER","Winter Acc."],["Apps","132010004","KBW_JR_THERMAL LOWER","Winter Acc."],["Apps","132010005","KBW_JR_THERMAL UPPER","Winter Acc."],["Apps","132020007","KBW_SR_THERMAL LOWER","Winter Acc."],["Apps","132020008","KBW_SR_THERMAL UPPER","Winter Acc."],["FMCG","312020312","TEA(P)","Tea"],["FMCG","342020301","ALMOND (P)","Almond"],["FMCG","342020302","CASHEW (P)","Cashew"],["FMCG","313030606","SOAN PAPDI","Soan Papdi"],["FMCG","313030607","SWEETS","Sweets"],["GM","263010006","CDIT_ELECT.KETTLE","CDIT"],["GM","263010012","CDIT_MIXER GRINDER","CDIT"],["GM","263010037","CD_INFRARED COOKTOP","CDIT"],["GM","263020004","CDIT_HEATER","CDIT"],["GM","263010036","CDIT_EGG BOILER","CDIT"],["GM","222000007","HF_BF_BLANKET","BLANKET"],["GM","272040002","FW_WF_WINT SLIPPER","Winter Slipper"],["GM","271030002","FW_MF_WINT SLIPPER","Winter Slipper"],["GM","273050007","FW_KF_WINT SLIPPER","Winter Slipper"]];
   var r={at:'2026-12-12 14:00',by:'Ajay Kumar',file:'Focus_MCs.xlsx',list:L};return {'2026-12-12':r,'2026-12-13':r};})();
+// 26 Dec: Ajay's list with a target per item. tg = target by Remarks: {g:growth} or {q:qty per store, u:as given}. '*W' etc. = every Apps MC of that MC type.
+// 27 Dec 2025 (Sat) is the LY day for 26 Dec 2026 (Sat). Almond / Cashew: portal counts packs, so kg is taken as 500 g packs. Apps types had no target given = 30%.
+(function(){var L=[["FMCG","342020301","ALMOND (P)","Almonds"],["FMCG","342020302","CASHEW (P)","Cashews"],["FMCG","321010102","DETERGENT LIQUIDS","Detergent Liquid"],["FMCG","322011001","BABY DIAPER","Diapers"],["FMCG","313030402","CHOCOLATE","Chocolate"],
+  ["GM","263010028","CDIT_FRYER","Air Fryer"],["GM","263010006","CDIT_ELECT.KETTLE","Kettle"],["GM","263010036","CDIT_EGG BOILER","Egg Boiler"],["GM","222000002","HF_BF_SINGL BEDSHEET","Bedsheet"],["GM","222000003","HF_BF_DOUB BEDSHEET","Bedsheet"],["GM","222000007","HF_BF_BLANKET","Blanket"],["GM","224000001","HF_KF_KITCHEN NAPKIN","Kitchen Napkin"],
+  ["GM","225000001","HF_T_FACE TOWEL","Face & Hand Towel"],["GM","225000002","HF_T_HAND TOWEL","Face & Hand Towel"],["GM","246080001","T_BO_B_CAR","BO / RO Car"],["GM","246030002","T_RO_CAR","BO / RO Car"],["GM","214020033","HH_F_STUDY TABLE","Study Table"],
+  ["GM","245010001","T_ST_TEDDY BEAR","Soft Toys"],["GM","245010004","T_ST_OTHR ANIMALS","Soft Toys"],["GM","245020001","T_ST_DOLLS","Soft Toys"],["GM","245030001","T_ST_CUSHIONSPILLOWS","Soft Toys"],["GM","245030002","T_ST_SOFT BALLS","Soft Toys"],["GM","245030004","T_ST_BAG","Soft Toys"],
+  ["GM","214010002","HH_GN_ART PLANTS","Art Plant"],["GM","222000001","HF_BF_PILLOW","MF Pillow"],["GM","222000004","HF_BF_MATTRESS","Mattress"],["GM","211050058","HH_S_WATER BOTTLE","Steel Bottle"],["GM","212020036","HH_P_CONTAINER","Containers"],
+  ["Apps","111010009","MU_CAS SH_H/S_STRIPE","S"],["Apps","*W","","Winter"],["Apps","*CORE","","Core"],["Apps","*PW","","PW"],["Apps","*R","","R"],["Apps","*S","","S"]];
+ var tg={"Almonds":{q:60,u:"30 kg"},"Cashews":{q:40,u:"20 kg"},"Detergent Liquid":{q:10},"Diapers":{q:10},"Air Fryer":{q:2},"Kettle":{q:10},"Egg Boiler":{q:15},"Bedsheet":{g:0.3},"Blanket":{g:0.5},"Kitchen Napkin":{q:50},"Face & Hand Towel":{q:50},"BO / RO Car":{g:0.5},"Study Table":{q:5},"Soft Toys":{g:0.5},"Chocolate":{g:0.5},"Art Plant":{g:0.5},"MF Pillow":{q:5},"Mattress":{q:5},"Steel Bottle":{q:10},"Containers":{g:0.2},"Winter":{g:0.3},"Core":{g:0.3},"PW":{g:0.3},"R":{g:0.3},"S":{g:0.3}};
+ var r={at:'2026-12-26 13:30',by:'Ajay Kumar',file:'Focus_MC_Targets_26-Dec-2026.xlsx',list:L,tg:tg};FCS_BASE['2026-12-26']=r;FCS_BASE['2026-12-27']=r;})();
 function fcsOk(){return !!(S.user&&S.user.role==='AM');}
 function fcsLocal(){try{return JSON.parse(localStorage.getItem('fcs_lists')||'{}')||{};}catch(e){return {};}}
-function fcsAll(){var o={},k,l=fcsLocal();for(k in FCS_BASE)o[k]=FCS_BASE[k];for(k in l)o[k]=l[k];return o;}
+function fcsAll(){var o={},k,l=fcsLocal();for(k in FCS_BASE)o[k]=FCS_BASE[k];for(k in l)if(!o[k]||String(l[k].at||'')>=String(o[k].at||''))o[k]=l[k];return o;}
 // list for a date: that day's upload, else the latest earlier one (carried forward)
 function fcsList(d){var A=fcsAll();if(A[d])return {d:d,rec:A[d],carried:false};var ks=Object.keys(A).filter(function(k){return k<d;}).sort();if(!ks.length)return null;var k=ks[ks.length-1];return {d:k,rec:A[k],carried:true};}
 function fcsLive(){return S.data&&S.data.live;}
@@ -2646,7 +2656,7 @@ function fcsCalc(d){
   var o=fcsSsr(sn);if(o===null)return {loading:1,fl:fl,sn:sn};if(o.err)return {err:o.err,fl:fl,sn:sn};if(o.none||!o.rows)return {nossr:1,fl:fl,sn:sn};
   var mi={};(o.mcs||[]).forEach(function(m,i){mi[String(m[0])]=i;});
   var sc=lScope(),scI=-1;if(sc){(o.stores||[]).forEach(function(s,i){if(s[0]===sc)scI=i;});}
-  var MCS=[],byMc={};fl.rec.list.forEach(function(x){var c=String(x[1]).replace(/\D/g,'');if(!c||byMc[c])return;var i=mi[c],dv=i!=null?o.mcs[i][1]:null;
+  var MCS=[],byMc={};fcsExpand(fl.rec.list,o.mcs).forEach(function(x){var c=String(x[1]).replace(/\D/g,'');if(!c||byMc[c])return;var i=mi[c],dv=i!=null?o.mcs[i][1]:null;
     var m={c:c,n:x[2]||(i!=null?o.mcs[i][2]:c),seg:fcsSegOf(x[0],dv),rem:String(x[3]||'').trim()||'Others',t:fcsZ(),st:{},found:i!=null};MCS.push(m);byMc[c]=m;});
   var idx={};MCS.forEach(function(m){var i=mi[m.c];if(i!=null)idx[i]=m;});
   var ST={},T=fcsZ(),SEG={},GRP={},stores=o.stores||[];
@@ -2656,7 +2666,28 @@ function fcsCalc(d){
     fcsAdd(m.t,a);fcsAdd(T,a);fcsAdd(SEG[m.seg],a);(m.st[r[0]]||(m.st[r[0]]=fcsZ()));fcsAdd(m.st[r[0]],a);
     var s=ST[r[0]]||(ST[r[0]]={t:fcsZ(),seg:{Apps:fcsZ(),GM:fcsZ(),FMCG:fcsZ()}});fcsAdd(s.t,a);fcsAdd(s.seg[m.seg],a);
     var gk=m.seg+'|'+m.rem,g=GRP[gk]||(GRP[gk]={seg:m.seg,rem:m.rem,t:fcsZ(),n:{}});fcsAdd(g.t,a);g.n[m.c]=1;});
+  if(fl.rec.tg)MCS.forEach(function(m){var gk=m.seg+'|'+m.rem;if(fl.rec.tg[m.rem]){(GRP[gk]||(GRP[gk]={seg:m.seg,rem:m.rem,t:fcsZ(),n:{}})).n[m.c]=1;}});
   return {fl:fl,sn:sn,o:o,MCS:MCS,ST:ST,T:T,SEG:SEG,GRP:GRP,stores:stores,sc:sc};}
+function fcsExpand(L,mcs){var out=[];L.forEach(function(x){var c=String(x[1]);if(c.charAt(0)!=='*'){out.push(x);return;}
+  (mcs||[]).forEach(function(m){var k=String(m[0]);if((MCTYPE[k]||m[3])===c.slice(1)&&m[1]<=9&&!/^27/.test(k))out.push([x[0],k,m[2],x[3]]);});});return out;}
+// ---- targets by item (growth % on LY sale, or qty per store) ----
+function fcsTg(c,rem){var t=(c.fl.rec.tg||{})[rem];return t&&(t.q>0||t.g!=null)?t:null;}
+function fcsNSt(c){return c.sc?1:(c.stores||[]).length;}
+function fcsTv(t,a,n){return t.q?t.q*n:a.lv*(1+t.g);}                       // target: qty for n stores, or sale value
+function fcsAch(t,a,n){var tv=fcsTv(t,a,n),x=t.q?a.q:a.v;return tv>0?x/tv:(x>0?1:null);}
+function fcsTl(t){return t.q?n0(t.q)+(t.u?' packs ('+t.u+')':' qty')+' / store':'+'+Math.round(t.g*100)+'% growth';}
+function fcsAb(p){return p==null?['#eef0f3','#555']:p>=1?['#1E8E3E','#fff']:p>=0.85?['#A8E063','#1d3a00']:p>=0.6?['#FFD966','#3a2a00']:['#F04028','#fff'];}
+function fcsAchip(p){var b=fcsAb(p);return '<span class="fchip" style="background:'+b[0]+';color:'+b[1]+'">'+(p==null?'–':(p*100).toFixed(0)+'%')+'</span>';}
+function fcsTdf(t,a,n){var d=Math.round((t.q?a.q:a.v)-fcsTv(t,a,n));return '<span class="'+(d>=0?'fdp':'fdn')+'">'+(d>=0?'+':'-')+n0(Math.abs(d))+'</span>';}
+function fcsTgtCard(c,grps){var n=fcsNSt(c),L=grps.filter(function(x){return fcsTg(c,x.rem);});if(!L.length)return '';
+  var hit=L.filter(function(x){return fcsAch(fcsTg(c,x.rem),x.t,n)>=1;}).length;
+  var rows=FCS_SEG.map(function(s){var g=L.filter(function(x){return x.seg===s;});if(!g.length)return '';
+    var i0=function(x){return Object.keys(c.fl.rec.tg).indexOf(x.rem);};g.sort(function(a,b){return i0(a)-i0(b);});
+    return '<tr class="sub"><td class="l" colspan="9" style="font-weight:900;color:'+FCS_COL[s]+'">'+s+'</td></tr>'+g.map(function(x){var t=fcsTg(c,x.rem),a=x.t,gi=grps.indexOf(x);
+     return '<tr class="r" onclick="fcsGk('+gi+')"><td class="l"><b>'+esc(x.rem)+'</b></td><td class="l">'+fcsTl(t)+'</td><td>'+fcsAchip(fcsAch(t,a,n))+'</td><td><b>'+n0(fcsTv(t,a,n))+'</b> <span class="sub">'+(t.q?'qty':'sale')+'</span></td><td>'+fcsTdf(t,a,n)+'</td><td>'+n0(a.q)+'</td><td>'+n0(a.v)+'</td><td>'+n0(a.lq)+'</td><td>'+n0(a.lv)+'</td></tr>';}).join('');}).join('');
+  return '<div class="glass pad" style="margin-bottom:14px" id="fcsTgSnap"><h2 style="margin:0 0 4px">TARGET <em>VS ACHIEVEMENT</em></h2><div class="sub" style="margin-bottom:10px">'+hit+' of '+L.length+' items at target · '+(c.sc?'your store':n+' stores')+' · tap an item for its stores.</div>'+
+   '<div class="tw"><table class="ftab"><thead><tr><th class="l">Item</th><th class="l">Target</th><th>Ach %</th><th>Full-day target</th><th>Diff</th><th>TY Q</th><th>TY Sale</th><th>LY Q</th><th>LY Sale</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+   '<div class="sub" style="margin-top:8px">Qty items: target = qty per store × stores, compared with TY qty. Growth items: target = LY sale + growth %, compared with TY sale. Minus = still short.</div></div>';}
 function fcsGcol(g){return g==null?'#555':g>=FCS_TG?'#1E8E3E':g>=0.15?'#5c9d1a':g>=0?'#b07800':'#d93025';}
 function fcsRing(g){var p=g==null?0:Math.max(0,Math.min(1,g/FCS_TG)),R=72,C=2*Math.PI*R,col=g==null?'#888':g>=FCS_TG?'#1E8E3E':g>=0.15?'#7cc23a':g>=0?'#F2B705':'#F04028';
   return '<div class="fring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="#ece9f8" stroke-width="14"/>'+
@@ -2711,28 +2742,29 @@ function fcsDash(c,d){
   // Drive MC's cards (tap = store-wise for that card)
   var grps=Object.keys(c.GRP).map(function(k){return c.GRP[k];}).sort(function(a,b){return FCS_SEG.indexOf(a.seg)-FCS_SEG.indexOf(b.seg)||b.t.v-a.t.v;});
   FCS_GK=grps.map(function(x){return x.seg+'|'+x.rem;});
-  var gh='<div class="glass pad" style="margin-bottom:14px"><h2 style="margin:0 0 4px">DRIVE <em>MC\'S</em></h2><div class="sub" style="margin-bottom:10px">Tap a card to see its store-wise performance.</div><div class="fgrp">'+grps.map(function(x,i){var gg=fcsG(x.t),b=fcsBand(gg),p=gg==null?0:Math.max(0,Math.min(100,gg/FCS_TG*100)),nm=Object.keys(x.n).length;
+  var gh='<div class="glass pad" style="margin-bottom:14px"><h2 style="margin:0 0 4px">DRIVE <em>MC\'S</em></h2><div class="sub" style="margin-bottom:10px">Tap a card to see its store-wise performance.</div><div class="fgrp">'+grps.map(function(x,i){var gg=fcsG(x.t),b=fcsBand(gg),p=gg==null?0:Math.max(0,Math.min(100,gg/FCS_TG*100)),nm=Object.keys(x.n).length,tt=fcsTg(c,x.rem),ta=tt?fcsAch(tt,x.t,fcsNSt(c)):null;if(tt){b=fcsAb(ta);p=Math.max(0,Math.min(100,(ta||0)*100));}
     return '<div class="fg'+(FCS_GK[i]===S.fgk?' fgon':'')+'" onclick="fcsGk('+i+')" style="border-left:4px solid '+FCS_COL[x.seg]+'"><div class="gn">'+esc(x.rem)+' <span class="sub">· '+x.seg+'</span></div><div class="gg" style="color:'+fcsGcol(gg)+'">'+fcsGp(x.t)+'</div>'+
-     '<div class="gs">'+fcsK(x.t.v)+' vs '+fcsK(x.t.lv)+' · '+nm+' MC'+(nm>1?'s':'')+'</div><div class="mini"><i style="width:'+p.toFixed(0)+'%;background:'+b[0]+'"></i></div></div>';}).join('')+'</div>'+
+     '<div class="gs">'+fcsK(x.t.v)+' vs '+fcsK(x.t.lv)+' · '+nm+' MC'+(nm>1?'s':'')+(tt?'<br>Target '+fcsTl(tt)+' · <b>'+(ta==null?'–':(ta*100).toFixed(0)+'%')+'</b> done':'')+'</div><div class="mini"><i style="width:'+p.toFixed(0)+'%;background:'+b[0]+'"></i></div></div>';}).join('')+'</div>'+
    (S.fgk&&c.GRP[S.fgk]?fcsGrpPanel(c,S.fgk):'')+'</div>';
-  return hero+segs+gh+fcsStoreTab(c);}
+  return hero+segs+fcsTgtCard(c,grps)+gh+fcsStoreTab(c);}
 var FCS_GK=[];
 function fcsGk(i){var k=FCS_GK[i];S.fgk=S.fgk===k?'':k;S.fgop={};render();}
 function fcsGrpPanel(c,k){var x=c.GRP[k];if(!x)return '';
   var ms=c.MCS.filter(function(m){return m.seg+'|'+m.rem===k;}),ST={};
   ms.forEach(function(m){Object.keys(m.st).forEach(function(si){(ST[si]||(ST[si]=fcsZ()));fcsAdd(ST[si],m.st[si]);});});
+  var tt=fcsTg(c,x.rem),nst=fcsNSt(c);if(tt&&tt.q)(c.stores||[]).forEach(function(s,i){if((!c.sc||s[0]===c.sc)&&!ST[i])ST[i]=fcsZ();});
   var ord=fcsOrd(Object.keys(ST),function(s){return ST[s];});
-  var hit=ord.filter(function(s){var a=ST[s];return (a.lv>0&&a.v/a.lv-1>=FCS_TG)||(a.lv<=0&&a.v>0);}).length;S.fgop=S.fgop||{};
+  var hit=ord.filter(function(s){var a=ST[s];return tt?fcsAch(tt,a,1)>=1:(a.lv>0&&a.v/a.lv-1>=FCS_TG)||(a.lv<=0&&a.v>0);}).length;S.fgop=S.fgop||{};
   var multi=ms.length>1;
   var rows=ord.map(function(si,ix){var a=ST[si],nm=c.stores[si]||[si,''],op=S.fgop[si];
-    var h='<tr'+(multi?' class="r" onclick="S.fgop[\''+si+'\']=!S.fgop[\''+si+'\'];render()"':'')+'><td class="l"><span class="frank'+(ix<3?' r'+(ix+1):'')+'">'+(ix+1)+'</span></td><td class="l"><b>'+esc(nm[0])+'</b> '+esc(srTitle(nm[1]||''))+(multi?' <span class="sub">'+(op?'▾':'▸')+'</span>':'')+'</td><td>'+n0(a.q)+'</td><td>'+n0(a.lq)+'</td><td>'+n0(a.v)+'</td><td>'+n0(a.lv)+'</td><td>'+fcsChip(a.v,a.lv)+'</td><td>'+fcsDf(a)+'</td></tr>';
-    if(op&&multi)h+=ms.filter(function(m){return m.st[si];}).sort(function(p,q){return fcsDiff(p.st[si])-fcsDiff(q.st[si]);}).map(function(m){var b=m.st[si];return '<tr class="sub"><td></td><td class="l">'+esc(m.n)+'</td><td>'+n0(b.q)+'</td><td>'+n0(b.lq)+'</td><td>'+n0(b.v)+'</td><td>'+n0(b.lv)+'</td><td>'+fcsChip(b.v,b.lv)+'</td><td>'+fcsDf(b)+'</td></tr>';}).join('');
+    var h='<tr'+(multi?' class="r" onclick="S.fgop[\''+si+'\']=!S.fgop[\''+si+'\'];render()"':'')+'><td class="l"><span class="frank'+(ix<3?' r'+(ix+1):'')+'">'+(ix+1)+'</span></td><td class="l"><b>'+esc(nm[0])+'</b> '+esc(srTitle(nm[1]||''))+(multi?' <span class="sub">'+(op?'▾':'▸')+'</span>':'')+'</td><td>'+n0(a.q)+'</td><td>'+n0(a.lq)+'</td><td>'+n0(a.v)+'</td><td>'+n0(a.lv)+'</td><td>'+fcsChip(a.v,a.lv)+'</td>'+(tt?'<td>'+n0(fcsTv(tt,a,1))+'</td><td>'+fcsAchip(fcsAch(tt,a,1))+'</td><td>'+fcsTdf(tt,a,1)+'</td>':'<td>'+fcsDf(a)+'</td>')+'</tr>';
+    if(op&&multi)h+=ms.filter(function(m){return m.st[si];}).sort(function(p,q){return fcsDiff(p.st[si])-fcsDiff(q.st[si]);}).map(function(m){var b=m.st[si];return '<tr class="sub"><td></td><td class="l">'+esc(m.n)+'</td><td>'+n0(b.q)+'</td><td>'+n0(b.lq)+'</td><td>'+n0(b.v)+'</td><td>'+n0(b.lv)+'</td><td>'+fcsChip(b.v,b.lv)+'</td>'+(tt?'<td></td><td></td><td></td>':'<td>'+fcsDf(b)+'</td>')+'</tr>';}).join('');
     return h;}).join('');
   var T=x.t;
   return '<div class="fgpanel"><div class="ph"><span style="width:10px;height:10px;border-radius:50%;background:'+FCS_COL[x.seg]+'"></span><b>'+esc(x.rem)+' · '+x.seg+' – store-wise performance</b>'+fcsChip(T.v,T.lv)+
-   '<span class="sub">'+hit+' of '+ord.length+' stores at +30% · '+ms.length+' MC'+(multi?'s · tap a store for MCs':'')+'</span><span style="margin-left:auto;display:flex;gap:6px">'+fcsSortSel()+'<button class="btn ghost sm" onclick="S.fgk=\'\';render()">✕ Close</button></span></div>'+
-   '<div class="tw"><table class="ftab"><thead><tr><th class="l">#</th><th class="l">Store</th><th>TY Q</th><th>LY Q</th><th>TY Sale</th><th>LY Sale</th><th>Gr%</th><th>Diff for 30% Gr</th></tr></thead><tbody>'+rows+
-   '<tr class="tot"><td></td><td class="l">'+(c.sc?'Store total':'Region total')+'</td><td>'+n0(T.q)+'</td><td>'+n0(T.lq)+'</td><td>'+n0(T.v)+'</td><td>'+n0(T.lv)+'</td><td>'+fcsChip(T.v,T.lv)+'</td><td>'+fcsDf(T)+'</td></tr></tbody></table></div></div>';}
+   '<span class="sub">'+hit+' of '+ord.length+' stores at '+(tt?'target ('+fcsTl(tt)+')':'+30%')+' · '+ms.length+' MC'+(multi?'s · tap a store for MCs':'')+'</span><span style="margin-left:auto;display:flex;gap:6px">'+fcsSortSel()+'<button class="btn ghost sm" onclick="S.fgk=\'\';render()">✕ Close</button></span></div>'+
+   '<div class="tw"><table class="ftab"><thead><tr><th class="l">#</th><th class="l">Store</th><th>TY Q</th><th>LY Q</th><th>TY Sale</th><th>LY Sale</th><th>Gr%</th>'+(tt?'<th>'+(tt.q?'Target Q':'Target Sale')+'</th><th>Ach %</th><th>Diff'+(tt.q?' Q':'')+'</th>':'<th>Diff for 30% Gr</th>')+'</tr></thead><tbody>'+rows+
+   '<tr class="tot"><td></td><td class="l">'+(c.sc?'Store total':'Region total')+'</td><td>'+n0(T.q)+'</td><td>'+n0(T.lq)+'</td><td>'+n0(T.v)+'</td><td>'+n0(T.lv)+'</td><td>'+fcsChip(T.v,T.lv)+'</td>'+(tt?'<td>'+n0(fcsTv(tt,T,nst))+'</td><td>'+fcsAchip(fcsAch(tt,T,nst))+'</td><td>'+fcsTdf(tt,T,nst)+'</td>':'<td>'+fcsDf(T)+'</td>')+'</tr></tbody></table></div></div>';}
 // Store-wise: choose Overall / Apps / GM / FMCG and Best to worst / Worst to best
 function fcsStoreTab(c){
   var sg=S.fss||'Overall',pick=function(si){var s=c.ST[si];return sg==='Overall'?s.t:s.seg[sg];};
@@ -2767,23 +2799,26 @@ function fcsMcTab(c){
 // ---- upload the day's focus MC list (Excel: SEG, MC, MC Name, Remarks) ----
 var FCS_PEND=null;
 function fcsUpBox(d){var t=todayStr(),tm=new Date(t+'T12:00:00');tm.setDate(tm.getDate()+1);var t2=tm.getFullYear()+'-'+pad(tm.getMonth()+1)+'-'+pad(tm.getDate());
-  return '<div class="fup"><b>Upload focus MCs</b><div class="sub" style="margin:2px 0 10px">Excel with columns <b>SEG, MC, MC Name, Remarks</b> (same as Focus_MCs.xlsx). Tracking starts at once for the chosen days.</div>'+
+  return '<div class="fup"><b>Upload focus MCs</b><div class="sub" style="margin:2px 0 10px">Excel with columns <b>SEG, MC, MC Name, Remarks</b> (same as Focus_MCs.xlsx). Optional: <b>Growth Target %</b> or <b>Qty Target / Store</b> for each item (Remarks). Tracking starts at once for the chosen days.</div>'+
    '<div class="row"><div><label>Excel file</label><input type="file" id="fcsFile" accept=".xlsx,.xls,.csv" onchange="fcsRead(this.files[0])"></div>'+
    '<div><label>From</label><input type="date" id="fcsFrom" value="'+t+'"></div><div><label>To</label><input type="date" id="fcsTo" value="'+t+'"></div>'+
    '<div><button class="btn ghost sm" onclick="$(\'fcsTo\').value=\''+t2+'\'">+ tomorrow too</button></div></div><div id="fcsPrev" style="margin-top:10px"></div></div>';}
 function fcsRead(f){if(!f)return;$('fcsPrev').innerHTML='<span class="sub">Reading…</span>';
-  f.arrayBuffer().then(function(buf){if(typeof XLSX==='undefined')throw new Error('Excel reader not loaded – check internet.');var wb=XLSX.read(buf,{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
+  f.arrayBuffer().then(function(buf){if(typeof XLSX==='undefined')throw new Error('Excel reader not loaded – check internet.');var wb=XLSX.read(buf,{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames.filter(function(n){return /upload/i.test(n);})[0]||wb.SheetNames[0]],{header:1,raw:false,defval:''});
     var hi=-1,H;for(var i=0;i<Math.min(g.length,15);i++){var h=g[i].map(function(x){return String(x).trim().toUpperCase();});if(h.indexOf('MC')>=0||h.some(function(x){return /^MC ?(CODE|NO)/.test(x);})){hi=i;H=h;break;}}
     if(hi<0)throw new Error('Header row with "MC" not found.');
     var ci=function(re){for(var j=0;j<H.length;j++)if(re.test(H[j]))return j;return -1;};
     var cS=ci(/^SEG/),cM=ci(/^MC$|^MC ?(CODE|NO)/),cN=ci(/^MC ?NAME|^DESC|^NAME/),cR=ci(/^REMARK|^BUCKET|^GROUP|^CATEG/);
-    var L=[],seen={};g.slice(hi+1).forEach(function(r){var mc=String(r[cM]||'').replace(/\D/g,'');if(mc.length<6||seen[mc])return;seen[mc]=1;L.push([cS>=0?fcsSegOf(r[cS]):'',mc,cN>=0?String(r[cN]).trim():'',cR>=0?String(r[cR]).trim():'']);});
+    var cG=ci(/^GROWTH ?(TARGET|TGT|%)/),cQ=ci(/^QTY ?(TARGET|TGT)/),cU=ci(/^TARGET GIVEN/),tg={},nt=0;
+    var L=[],seen={};g.slice(hi+1).forEach(function(r){var mc=String(r[cM]||'').replace(/\D/g,'');if(mc.length<6||seen[mc])return;seen[mc]=1;L.push([cS>=0?fcsSegOf(r[cS]):'',mc,cN>=0?String(r[cN]).trim():'',cR>=0?String(r[cR]).trim():'']);
+      var rm=cR>=0?String(r[cR]).trim()||'Others':'Others',q=cQ>=0?parseFloat(String(r[cQ]).replace(/,/g,'')):NaN,gs=cG>=0?String(r[cG]).trim():'',gv=parseFloat(gs);
+      if(!tg[rm]){if(q>0){tg[rm]={q:q};var u=cU>=0?String(r[cU]).trim():'';if(/kg/i.test(u))tg[rm].u=u.replace(/ *(\/|per).*$/i,'');nt++;}else if(!isNaN(gv)){tg[rm]={g:/%/.test(gs)||Math.abs(gv)>3?gv/100:gv};nt++;}}});
     if(!L.length)throw new Error('No MC codes found in the file.');
-    FCS_PEND={file:f.name,list:L};var cnt={};L.forEach(function(x){var s=x[0]||'?';cnt[s]=(cnt[s]||0)+1;});
+    FCS_PEND={file:f.name,list:L};if(nt)FCS_PEND.tg=tg;var cnt={};L.forEach(function(x){var s=x[0]||'?';cnt[s]=(cnt[s]||0)+1;});
     $('fcsPrev').innerHTML='<div class="kpis" style="margin-bottom:8px"><div class="kpi glass"><span>FOCUS MCs</span><b>'+L.length+'</b></div>'+Object.keys(cnt).map(function(s){return '<div class="kpi glass"><span>'+esc(s.toUpperCase())+'</span><b>'+cnt[s]+'</b></div>';}).join('')+'</div><button class="btn" onclick="fcsSave()">Save &amp; start tracking</button>';
   }).catch(function(e){$('fcsPrev').innerHTML='<div class="err">'+esc(e.message||String(e))+'</div>';});}
 function fcsSave(){if(!FCS_PEND)return;var a=$('fcsFrom').value,b=$('fcsTo').value||a;if(!a){toast('Choose the date.');return;}if(b<a){var x=a;a=b;b=x;}
-  var o=fcsLocal(),d=new Date(a+'T12:00:00'),n=0,rec={at:nowStr().slice(0,16),by:(S.user&&S.user.name)||'',file:FCS_PEND.file,list:FCS_PEND.list};
+  var o=fcsLocal(),d=new Date(a+'T12:00:00'),n=0,rec={at:nowStr().slice(0,16),by:(S.user&&S.user.name)||'',file:FCS_PEND.file,list:FCS_PEND.list};if(FCS_PEND.tg)rec.tg=FCS_PEND.tg;
   while(n<15){var k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());if(k>b)break;o[k]=rec;n++;d.setDate(d.getDate()+1);}
   try{localStorage.setItem('fcs_lists',JSON.stringify(o));}catch(e){toast('Could not save on this device.');return;}
   FCS_PEND=null;S.fup=false;toast('Focus MCs saved for '+n+' day'+(n>1?'s':'')+'.');render();}
