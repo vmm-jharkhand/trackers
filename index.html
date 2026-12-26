@@ -1117,11 +1117,13 @@ var SSRC={};
 function srAgg(l){var a={q:0,v:0,lq:0,lv:0};l.forEach(function(r){a.q+=r.q;a.v+=r.v;a.lq+=r.lq;a.lv+=r.lv;});a.df=a.v-a.lv;return a;}
 function srGr(a,b){var ga=a.lv>0?a.v/a.lv-1:1e9,gb=b.lv>0?b.v/b.lv-1:1e9;return ga-gb||a.df-b.df;}
 function srGroup(l,key){var g={},o=[];l.forEach(function(r){var k=key(r);if(!g[k]){g[k]=[];o.push(k);}g[k].push(r);});return o.map(function(k){var a=srAgg(g[k]);a.k=k;a.list=g[k];return a;}).sort(function(a,b){return a.df-b.df;});}
-// 26 Dec: tap Gr% to sort a table worst to top / top to worst (t = MC Type, d = Division, s = Store, b = build your own); every level follows, rows without LY stay last
-function srSortBy(l,w,dflt){var d=(S.srG||{})[w];if(!d)return dflt?l.sort(dflt):l;
+// 26 Dec: tap Diff or Gr% to sort a table worst to top / top to worst (t = MC Type, d = Division, s = Store, b = Build your own); every level follows. By Gr%, rows without LY stay last
+function srCur(w){return (S.srG||{})[w]||{k:w==='s'||w==='b'?'g':'d',d:1};}
+function srSortBy(l,w,dflt){var o=(S.srG||{})[w];if(!o)return dflt?l.sort(dflt):l;var d=o.d;
+  if(o.k==='d')return l.sort(function(a,b){return (a.df-b.df)*d;});
   return l.sort(function(a,b){var x=a.lv>0,y=b.lv>0;return x!==y?(x?-1:1):x?((a.v/a.lv-b.v/b.lv)||(a.df-b.df))*d:(a.df-b.df)*d;});}
-function srSort(w){S.srG=S.srG||{};S.srG[w]=(S.srG[w]||(w==='s'||w==='b'?1:0))===1?-1:1;var y=window.scrollY;render();window.scrollTo(0,y);}
-function srNote(w,dflt){var d=(S.srG||{})[w];return d?'sorted by Gr%, '+(d>0?'worst to top':'top to worst'):dflt;}
+function srSort(w,k){var c=srCur(w);S.srG=S.srG||{};S.srG[w]={k:k,d:c.k===k?-c.d:1};var y=window.scrollY;render();window.scrollTo(0,y);}
+function srNote(w,dflt){var o=(S.srG||{})[w];return o?'sorted by '+(o.k==='d'?'Diff':'Gr%')+', '+(o.d>0?'worst to top':'top to worst'):dflt;}
 function srChip(t,l){if(!l&&!t)return '<span class="sub">–</span>';if(l<=0)return '<span class="chip" style="background:#57CA08;color:#102a00">New</span>';var p=Math.round((t/l-1)*1000)/10,b=LBAND[p>=10?0:p>0?1:p===0?2:p>-10?3:4];return '<span class="chip" style="background:'+b[0]+';color:'+b[1]+'">'+(p>0?'+':'')+p.toFixed(1)+'%</span>';}
 function srDf(x){return '<span class="'+(x<0?'srneg':x>0?'srpos':'')+'">'+n0(x)+'</span>';}
 function srL(x){return (x<0?'-':'')+'₹'+(Math.abs(x)/1e5).toFixed(2)+' L';}
@@ -1154,8 +1156,8 @@ function lSsr(sn,mode,mtd){
   if(mtd&&(o.none||!R.length))return BAR()+'<div class="glass pad">'+NM+' is not available yet.</div>';
   if(o.none||!R.length)return lBar(sn)+'<div class="glass pad">'+NM+' is not available for '+fDay(sn.date)+'. It is collected with each sales portal pull from '+MD.from+' and covers LFL stores only.</div>';
   var T=srAgg(R),past=mtd||lFull(sn)||!lIsLatest(sn),QH=past&&!mtd?'YD-Q':'TY_Q';
-  var H='<th>'+QH+'</th><th>LY_Q</th><th class="hs">TY_V</th><th class="hs">LY_V</th><th>Diff</th>';
-  function HG(w){var d=(S.srG||{})[w]||(w==='s'||w==='b'?1:0),nx=d===1?'top to worst':'worst to top';return H+'<th class="srgs"><button type="button" onclick="srSort(\''+w+'\')" title="Sort by Gr%, '+nx+'" aria-label="Gr%, sort '+nx+'">Gr%<span class="ar">'+(d>0?'▲':d<0?'▼':'⇅')+'</span></button></th>';}
+  var H='<th>'+QH+'</th><th>LY_Q</th><th class="hs">TY_V</th><th class="hs">LY_V</th>';
+  function HG(w){var c=srCur(w);return H+[['d','Diff'],['g','Gr%']].map(function(x){var d=c.k===x[0]?c.d:0,nx=d===1?'top to worst':'worst to top';return '<th class="srgs"><button type="button" onclick="srSort(\''+w+'\',\''+x[0]+'\')" title="Sort by '+x[1]+', '+nx+'" aria-label="'+x[1]+', sort '+nx+'">'+x[1]+'<span class="ar">'+(d>0?'▲':d<0?'▼':'⇅')+'</span></button></th>';}).join('');}
   function C(a){return '<td>'+n0(a.q)+'</td><td>'+n0(a.lq)+'</td><td class="hs">'+n0(a.v)+'</td><td class="hs">'+n0(a.lv)+'</td><td>'+srDf(a.df)+'</td><td>'+srChip(a.v,a.lv)+'</td>';}
   var sname=function(i){return srTitle(o.stores[i][1]);};
   var types=srGroup(R,function(r){return MC[r.m].t;}),divs=srGroup(R,function(r){return MC[r.m].d;}),stores=srGroup(R,function(r){return r.s;});srSortBy(types,'t');srSortBy(divs,'d');srSortBy(stores,'s',srGr);
