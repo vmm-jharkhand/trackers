@@ -683,6 +683,209 @@
        ]
       }
      ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1073,6 +1276,209 @@
         {
          "k": "f",
          "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
         }
        ]
       }
@@ -5964,6 +6370,209 @@
        ]
       }
      ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
     }
    ],
    "ph": "e.g. DINNER SET"
@@ -6362,6 +6971,209 @@
         {
          "k": "f",
          "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
         }
        ]
       }
@@ -7434,6 +8246,209 @@
        ]
       }
      ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -7831,6 +8846,209 @@
         {
          "k": "f",
          "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
         }
        ]
       }
@@ -12426,6 +13644,209 @@
        ]
       }
      ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
     }
    ],
    "noPh": true
@@ -12834,6 +14255,209 @@
         {
          "k": "f",
          "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pos",
+     "label": "% Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "f",
+         "f": "pct"
+        },
+        {
+         "k": "lit",
+         "v": "% OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vos",
+     "label": "Value Off on Second",
+     "ph": "e.g. ON ANY KIDS WINTER SLIPPERS",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ],
+       "sec": "a"
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "ON SECOND"
+        }
+       ],
+       "sec": "b"
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "opt": "mrp",
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "tc": true,
+       "x": 375,
+       "w": 200,
+       "align": "right",
+       "baseline": 340,
+       "size": 8,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "*T & C Apply."
         }
        ]
       }

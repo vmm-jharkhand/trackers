@@ -127,6 +127,7 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
   }
   /* Hindi puts these after the noun: WITH LID → लिड के साथ, FOR KIDS → किड्स के लिए, EXCEPT X → X को छोड़कर, SET OF 3 → 3 का सेट */
   function line(txt, check) {
+    const any = txt.match(/^\s*ON ANY\s+(.+)$/); if (any) return 'किसी भी ' + line(any[1], check).trim() + ' पर';
     let m = txt.match(/^(.*?)\(([^()]*)\)(.*)$/);
     if (m) return line(m[1], check) + (/\s$/.test(m[1]) ? ' ' : '') + '(' + line(m[2], check).trim() + ')' + (/^\s/.test(m[3]) ? ' ' : '') + line(m[3], check);
     const slash = txt.split('/'); if (slash.length > 1) return slash.map(s => (/^\s/.test(s) ? ' ' : '') + line(s, check).trim()).join('/');
@@ -153,6 +154,8 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
   const litsOf = el => el.t === 'line' ? (el.parts || []).filter(p => p.k === 'lit').map(p => p.v).join('|') : '';
   function offerParts(el, item) {
     const t = litsOf(el);
+    if (el.sec === 'a') return [l('दूसरे पर')];   // "30% OFF / ON SECOND" → दूसरे पर / 30% की छूट, as in the artwork
+    if (el.sec === 'b') return item.off2 === 'voff' ? [{ k: 'rs' }, f('voff'), l(' की छूट')] : [f('pct'), l('% की छूट')];
     if (/^BUY /.test(t)) return [l(cleanQty(item) === '1' ? 'खरीदें कोई ' : 'खरीदें कोई भी '), f('bx')];   // as in the artwork: कोई 1, कोई भी 2, कोई भी 3
     if (t === 'FREE') return [l('पाएं '), f('gy'), l(' मुफ्त')];
     if (t === ' OFF') return [l('पाएं '), { k: 'rs' }, f('voff'), l(' की छूट')];   // Buy X Get ₹ value off
@@ -167,10 +170,10 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
     return el;
   }
   function a5(els, item) {
-    const offer = els.some(el => offerParts(el, item)), terms = els.some(el => /MRP/.test(litsOf(el)));   // terms line on every sign with an offer
-    const out = els.map(el => {
+    const offer = els.some(el => offerParts(el, item)), terms = els.some(el => /MRP/.test(litsOf(el)) || el.tc);   // terms line on every sign with an offer
+    const out = els.filter(el => !el.tc).map(el => {
       const parts = offerParts(el, item);
-      if (parts) return Object.assign({}, el, { parts, bold: false, x: 28, w: 539, size: OFFER, baseline: /^BUY /.test(litsOf(el)) ? 118 : 200 });
+      if (parts) return Object.assign({}, el, { parts, bold: false, x: 28, w: 539, size: OFFER, baseline: /^BUY /.test(litsOf(el)) || el.sec === 'a' ? 118 : 200 });
       if (el.t === 'rule' && offer) return Object.assign({}, el, { x1: 86, x2: 509, y1: 233, y2: 233, th: 2.25 / R2 });
       if (el.t === 'name' && el.size === 25) return Object.assign({}, el, { size: NAME }, offer ? { baseline: 261 } : {});
       if (/MRP/.test(litsOf(el))) return Object.assign({}, el, { size: NAME, parts: el.parts.map(p => p.k === 'lit' ? l('MRP ') : p) }, offer ? { baseline: 286 } : { baseline: 299 });
@@ -181,7 +184,7 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
   }
   function template(tpl, item) {
     if (tpl.slots) return Object.assign({}, tpl, { slots: tpl.slots.map(a => a.map(el => sel(el, item))) });
-    const els = a5(tpl.elements || [], item);
+    const els = a5(VMM.given(tpl.elements, item), item);
     return tpl.type === 'A4' ? Object.assign({}, tpl, { elements: els.map(VMM.grow), page: { w: 842, h: 595 } }) : Object.assign({}, tpl, { elements: els, page: { w: 595, h: 420 } });
   }
 
