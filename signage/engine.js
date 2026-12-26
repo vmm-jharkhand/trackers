@@ -7,13 +7,16 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------------- fonts ---------------- */
+  const EXACT = ' Exact';
   function installFonts(cfg) {
     let st = document.getElementById('vmm-fonts');
     if (!st) { st = document.createElement('style'); st.id = 'vmm-fonts'; document.head.appendChild(st); }
     st.textContent = (cfg.fonts || []).map(f =>
       `@font-face{font-family:'${f.family}';src:url('${f.url}');font-display:block;` +
-      (f.id === 'rupee' ? 'ascent-override:71.4%;descent-override:28.6%;line-gap-override:0%;' : '') + '}').join('\n');
-    return Promise.all((cfg.fonts || []).map(f => document.fonts.load(`40px '${f.family}'`, '0123456789`ABC').catch(() => 0))).then(() => document.fonts.ready);
+      (f.id === 'rupee' ? 'ascent-override:71.4%;descent-override:28.6%;line-gap-override:0%;' : '') + '}').join('\n') +
+      // Windows reads other height values from this font (0.943 instead of 0.714) and prints the text 0.15 em too low, so A5/A4 use a copy with fixed values
+      '\n' + (cfg.fonts || []).filter(f => f.id !== 'rupee').map(f => `@font-face{font-family:'${f.family}${EXACT}';src:url('${f.url}');font-display:block;ascent-override:71.4%;descent-override:28.6%;line-gap-override:0%}`).join('\n');
+    return Promise.all((cfg.fonts || []).flatMap(f => f.id === 'rupee' ? [f.family] : [f.family, f.family + EXACT]).map(n => document.fonts.load(`40px '${n}'`, '0123456789`ABC').catch(() => 0))).then(() => document.fonts.ready);
   }
 
   /* ---------------- price text ---------------- */
@@ -29,7 +32,7 @@
 
   function buildElement(el, item, opts, cfg) {
     const hi = item && item.lang === 'hi', HF = hi ? ",'VMM Hindi'" : '', WS = hi ? '.12em' : '';   // Hindi signage: Hindi letters come from the Hindi font, numbers and MRP stay Helvetica
-    const fam = (cfg && (cfg.fonts || []).find(f => f.id === el.font))?.family || 'HN Cn';
+    const fam = ((cfg && (cfg.fonts || []).find(f => f.id === el.font))?.family || 'HN Cn') + (opts && opts.exact ? EXACT : '');
     if (el.t === 'rule') {
       const th = el.th || 1;
       if (el.x1 === el.x2) return mk('rule', { left: (el.x1 - th / 2) + 'pt', top: el.y1 + 'pt', width: th + 'pt', height: (el.y2 - el.y1) + 'pt', background: '#000' });   // vertical line
@@ -130,7 +133,7 @@
   /* One print job → array of page elements (each exactly the template's paper size). */
   function buildPages(tpl, item, copies, opts = {}, cfg = null) {
     copies = Math.max(1, Math.min(1000, parseInt(copies) || 1));
-    const pages = [];
+    const pages = []; if (!tpl.slots && !tpl.grid) opts = Object.assign({}, opts, { exact: true });   // A5 / A4
     if (tpl.slots) {   // fixed positions on the sheet, exactly as in the artwork (e.g. SEL strips): fill slot 1, 2, 3 … then next sheet
       const per = tpl.slots.length;
       for (let i = 0; i < copies; i += per) {
