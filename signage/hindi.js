@@ -155,6 +155,7 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
     const t = litsOf(el);
     if (/^BUY /.test(t)) return [l(cleanQty(item) === '1' ? 'खरीदें कोई ' : 'खरीदें कोई भी '), f('bx')];   // as in the artwork: कोई 1, कोई भी 2, कोई भी 3
     if (t === 'FREE') return [l('पाएं '), f('gy'), l(' मुफ्त')];
+    if (t === ' OFF') return [l('पाएं '), { k: 'rs' }, f('voff'), l(' की छूट')];   // Buy X Get ₹ value off
     if (/% OFF/.test(t)) return [l('पाएं '), f('pct'), l('% की छूट')];
     return null;
   }

@@ -3800,6 +3800,1068 @@
        }
       ]
      ]
+    },
+    {
+     "id": "bxvo",
+     "label": "Buy X Get X Value Off",
+     "slots": [
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 28,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 49,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 72,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 17,
+        "y2": 87,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 54.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 28,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 49,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 72,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 17,
+        "y2": 87,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 54.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 149,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 170,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 193,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 138,
+        "y2": 208,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 175.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 149,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 170,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 193,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 138,
+        "y2": 208,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 175.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 270,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 291,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 314,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 259,
+        "y2": 329,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 296.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 270,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 291,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 314,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 259,
+        "y2": 329,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 296.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 391,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 412,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 435,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 380,
+        "y2": 450,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 417.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 391,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 412,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 435,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 380,
+        "y2": 450,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 417.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 508,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 529,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 552,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 497,
+        "y2": 567,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 534.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 508,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 529,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 552,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 497,
+        "y2": 567,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 534.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 629,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 650,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 673,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 618,
+        "y2": 688,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 655.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 629,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 650,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 673,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 618,
+        "y2": 688,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 655.1,
+        "size": 14,
+        "align": "center",
+        "lines": 2,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper"
+       }
+      ]
+     ]
     }
    ],
    "ph": "e.g. DINNER SET"
@@ -4110,6 +5172,98 @@
        ]
       }
      ]
+    },
+    {
+     "id": "bxvo",
+     "label": "Buy X Get X Value Off",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ]
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      }
+     ]
     }
    ],
    "ph": "e.g. DINNER SET"
@@ -4375,6 +5529,98 @@
         {
          "k": "lit",
          "v": "% OFF"
+        }
+       ]
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bxvo",
+     "label": "Buy X Get X Value Off",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
         }
        ]
       },
@@ -8442,6 +9688,1092 @@
        }
       ]
      ]
+    },
+    {
+     "id": "bxvo",
+     "label": "Buy X Get X Value Off",
+     "slots": [
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 28,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 49,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 72,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 17,
+        "y2": 87,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 54.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 28,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 49,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 72,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 17,
+        "y2": 87,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 54.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 149,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 170,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 193,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 138,
+        "y2": 208,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 175.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 149,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 170,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 193,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 138,
+        "y2": 208,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 175.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 270,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 291,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 314,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 259,
+        "y2": 329,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 296.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 270,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 291,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 314,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 259,
+        "y2": 329,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 296.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 391,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 412,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 435,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 380,
+        "y2": 450,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 417.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 391,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 412,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 435,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 380,
+        "y2": 450,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 417.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 508,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 529,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 552,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 497,
+        "y2": 567,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 534.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 508,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 529,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 552,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 497,
+        "y2": 567,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 534.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 75,
+        "w": 100,
+        "align": "left",
+        "baseline": 629,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 650,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 60,
+        "w": 120,
+        "align": "center",
+        "baseline": 673,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 177.5,
+        "x2": 177.5,
+        "y1": 618,
+        "y2": 688,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 179.5,
+        "w": 115,
+        "baseline": 655.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ],
+      [
+       {
+        "t": "line",
+        "x": 311,
+        "w": 100,
+        "align": "left",
+        "baseline": 629,
+        "size": 14,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "MRP "
+         },
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "mrp"
+         }
+        ]
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 650,
+        "size": 22,
+        "parts": [
+         {
+          "k": "lit",
+          "v": "BUY "
+         },
+         {
+          "k": "f",
+          "f": "bx"
+         },
+         {
+          "k": "lit",
+          "v": " GET"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "line",
+        "x": 296,
+        "w": 120,
+        "align": "center",
+        "baseline": 673,
+        "size": 22,
+        "parts": [
+         {
+          "k": "rs"
+         },
+         {
+          "k": "f",
+          "f": "voff"
+         },
+         {
+          "k": "lit",
+          "v": " OFF"
+         }
+        ],
+        "bold": true
+       },
+       {
+        "t": "rule",
+        "x1": 413.5,
+        "x2": 413.5,
+        "y1": 618,
+        "y2": 688,
+        "th": 1
+       },
+       {
+        "t": "name",
+        "x": 415.5,
+        "w": 115,
+        "baseline": 655.1,
+        "size": 14,
+        "align": "center",
+        "lines": 3,
+        "lineHeight": 1,
+        "minSize": 9,
+        "case": "upper",
+        "upAfter": 2,
+        "upBy": 18
+       }
+      ]
+     ]
     }
    ],
    "noPh": true
@@ -8762,6 +11094,98 @@
        ]
       }
      ]
+    },
+    {
+     "id": "bxvo",
+     "label": "Buy X Get X Value Off",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
+        }
+       ]
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      }
+     ]
     }
    ],
    "noPh": true
@@ -9037,6 +11461,98 @@
         {
          "k": "lit",
          "v": "% OFF"
+        }
+       ]
+      },
+      {
+       "t": "rule",
+       "x1": 44,
+       "x2": 552,
+       "y1": 231.2,
+       "y2": 231.2,
+       "th": 1
+      },
+      {
+       "t": "name",
+       "x": 44,
+       "w": 507,
+       "baseline": 266,
+       "size": 25,
+       "align": "center",
+       "lines": 1,
+       "lineHeight": 1.1,
+       "minSize": 12,
+       "case": "upper"
+      },
+      {
+       "t": "line",
+       "x": 1,
+       "w": 595,
+       "align": "center",
+       "baseline": 298,
+       "size": 25,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "MRP  "
+        },
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "mrp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bxvo",
+     "label": "Buy X Get X Value Off",
+     "elements": [
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 120,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "lit",
+         "v": "BUY "
+        },
+        {
+         "k": "f",
+         "f": "bx"
+        },
+        {
+         "k": "lit",
+         "v": " GET"
+        }
+       ]
+      },
+      {
+       "t": "line",
+       "x": 0,
+       "w": 595,
+       "align": "center",
+       "baseline": 210,
+       "size": 92,
+       "bold": true,
+       "parts": [
+        {
+         "k": "rs"
+        },
+        {
+         "k": "f",
+         "f": "voff"
+        },
+        {
+         "k": "lit",
+         "v": " OFF"
         }
        ]
       },
