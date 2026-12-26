@@ -44,14 +44,14 @@
       const d = mk('line', { left: el.x + 'pt', width: el.w + 'pt', textAlign: el.align || 'center', whiteSpace: 'nowrap', lineHeight: 1, fontFamily: `'${fam}'${HF}`, wordSpacing: WS });
       const val = f => { if (f === 'price.i' || f === 'price.d') { const p = cleanNum(item.price).split('.'); return f === 'price.i' ? p[0] : (p[1] ? '.' + (p[1] + '00').slice(0, 2) : ''); }   // price split: rupees / paise (paise printed smaller)
         const v = item[f]; return /^(mrp|price|price2|bx|gy|pct|voff)$/.test(f) ? cleanNum(v) : hi ? String(v || '').trim() : String(v || '').trim().toUpperCase(); };
-      const part = p => { const sz = p.s || el.size, st = `position:relative;${p.mr ? 'margin-right:' + p.mr + 'pt;' : ''}`, at = `data-s="${sz}"${p.r ? ` data-r="${p.r}"` : ''}${(p.b || (el.bold && p.b !== 0)) ? ' data-b="1"' : ''} style="${st}"`;
+      const part = p => { const sz = p.s || el.size, st = `position:relative;${p.mr ? 'margin-right:' + p.mr + 'pt;' : ''}`, at = `data-s="${sz}"${p.r ? ` data-r="${p.r}"` : ''}${(p.b || (el.bold && p.b !== 0)) ? ` data-b="${el.boldBy || 30}"` : ''} style="${st}"`;
         if (p.k === 'rs') return `<span class="rs" ${at}>\`</span>`;
         if (p.k === 'f') return `<span ${at}>${esc(val(p.f))}</span>`;
         if (p.k === 'strk') return `<span ${at}><span style="position:relative;display:inline-block">${(p.parts || []).map(part).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;overflow:visible;left:${p.l || 0}em;width:calc(100% - ${(p.l || 0) + (p.r2 || 0)}em);top:${p.t || 0}em;height:${p.h || 0.6}em"><line x1="0" y1="100" x2="100" y2="0" stroke="#000" stroke-width="1.33" vector-effect="non-scaling-stroke"/></svg></span></span>`;
         return `<span ${at}>${esc(p.v || '')}</span>`; };
       d.innerHTML = (el.parts || []).map(part).join('');
       d._fit = () => { let k = 1; const set = () => { d.style.fontSize = base * k + 'pt'; d.style.top = (el.baseline - ASC * base * k) + 'pt';
-          d.querySelectorAll('[data-s]').forEach(s => { s.style.fontSize = (+s.dataset.s * k) + 'pt'; if (s.dataset.r) s.style.top = (-s.dataset.r * k) + 'pt'; if (s.dataset.b) s.style.webkitTextStroke = (+s.dataset.s * k / 30) + 'pt #000'; }); };   // bold = outline stroke of size/30, as in the artwork
+          d.querySelectorAll('[data-s]').forEach(s => { s.style.fontSize = (+s.dataset.s * k) + 'pt'; if (s.dataset.r) s.style.top = (-s.dataset.r * k) + 'pt'; if (s.dataset.b) s.style.webkitTextStroke = (+s.dataset.s * k / +s.dataset.b) + 'pt #000'; }); };   // bold = outline stroke of size/30, as in the artwork (el.boldBy = another divisor)
         set(); while (d.scrollWidth > el.w * PX + 0.5 && k > 0.4) { k -= 0.03; set(); } };
       return d;
     }
@@ -110,11 +110,11 @@
     const els = tpl.elements || [], ls = els.filter(e => e.t === 'line'), rule = els.find(e => e.t === 'rule'), name = els.find(e => e.t === 'name');
     if (!BIG.includes(tpl.variant) || tpl.slots || ls.length !== 3 || !rule || !name) return landscape(tpl);
     const at = { x: 22, w: 551 };
-    const out = [Object.assign({}, ls[0], at, { size: 138, baseline: 131 }), Object.assign({}, ls[1], at, { size: 138, baseline: 254 }),
+    const out = [Object.assign({}, ls[0], at, { boldBy: 150, size: 138, baseline: 131 }), Object.assign({}, ls[1], at, { boldBy: 150, size: 138, baseline: 254 }),
       Object.assign({}, rule, { x1: 28, x2: 567, y1: 278, y2: 278, th: 1.5 }),
       Object.assign({}, name, at, { size: 46, minSize: 16, baseline: 335 }), Object.assign({}, ls[2], at, { size: 46, baseline: 389 })];
-    // 26 Dec: whole sign 15% smaller after a real print, kept in the middle of the page (text may still use the full width before it shrinks)
-    const K = 0.85, cx = A5L.w / 2, cy = A5L.h / 2;
+    // 26 Dec: whole sign 15%, then 10% smaller and the offer letters about 22% thinner (boldBy) after real prints, kept in the middle of the page (text may still use the full width before it shrinks)
+    const K = 0.85 * 0.9, cx = A5L.w / 2, cy = A5L.h / 2;
     out.forEach(e => { ['size', 'minSize', 'th'].forEach(k => { if (e[k]) e[k] *= K; }); ['x1', 'x2'].forEach(k => { if (k in e) e[k] = cx + (e[k] - cx) * K; }); ['baseline', 'y1', 'y2'].forEach(k => { if (k in e) e[k] = cy + (e[k] - cy) * K; }); });
     return Object.assign({}, tpl, tpl.type === 'A4' ? { elements: out.map(grow), page: A4L } : { elements: out, page: A5L });
   }
