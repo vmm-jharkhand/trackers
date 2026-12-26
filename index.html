@@ -4663,3 +4663,89 @@ function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.rm)rmGo(e.data.rm);});
 })();
 </script>
+<style>
+/* Weekend Agenda (26-27 Dec): plain data tables */
+.wka h2{margin:0 0 4px}.wka .card{margin-bottom:14px}.wka .scr{overflow-x:auto}
+.wka table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.wka th{background:#2F4FC4;color:#fff;font-size:12px;padding:8px;text-align:right;white-space:nowrap}
+.wka th.l,.wka td.l{text-align:left}.wka th.c{text-align:center}.wka th.s{cursor:pointer;user-select:none}
+.wka td{padding:7px 8px;border-bottom:1px solid #E9ECF5;text-align:right;white-space:nowrap;background:#fff}
+.wka tr.r{cursor:pointer}.wka tr.r:hover td{background:#F6F8FD}.wka tr.mc td{background:#F6F8FD;font-size:12px}.wka tr.mc td.l{padding-left:22px}
+.wka tr.tot td{font-weight:800;background:#EEF0FC;border-top:2px solid #2F4FC4}
+.wka .b{border-left:2px solid #C9D1F0}
+.wka .all th:first-child,.wka .all td:first-child{position:sticky;left:0;z-index:1}
+body.snapping .wka .scr{overflow:visible}body.snapping .wka .all th:first-child,body.snapping .wka .all td:first-child{position:static}
+body.snapping #wkaSt.wide{width:max-content}
+@media(max-width:600px){.wka table{font-size:12px}.wka td,.wka th{padding:6px 5px}.wka .all .nm{display:none}.wka table:not(.all) td.l{white-space:normal;overflow-wrap:anywhere;min-width:78px}.wka tr.mc td.l{padding-left:10px}.wka tr.mc .sub{display:none}.wka td .chip{padding:3px 6px;font-size:11px}}
+</style>
+<script>
+// ===== WEEKEND AGENDA (26 Dec) – AM only, 26 and 27 Dec 2026 only: the tile goes away by itself after that =====
+// Store-wise TY, LY, Diff and % for six Apps items (sale value) and ABV. LY = same weekday last year, as in Live Sale.
+var WKA_DAYS=['2026-12-26','2026-12-27'];
+var WKA=[['Mens Socks',{'113070001':'MSE_A_SOCKS','113010025':'MSE_SW_UNISEX SOCKS'}],
+ ['Ladies Socks',{'121080001':'L_EW_A_SOCKS','122060005':'LW_SW_SPORT SOCKS'}],
+ ['Kids Socks',{'131010028':'KB_JR_SOCKS','131020023':'KB_SR_SOCKS','133010039':'KG_JR_SOCKS','133020033':'KG_SR_SOCKS','135010034':'KI_AC_SOCKS'}],
+ ['Mens Boxer',{'113010002':'MSE_SW_BOXER'}],
+ ['Mens Hankey',{'113070002':'MSE_A_HANKY'}],
+ ['Ladies Lingerie',{'121020001':'L_EW_L_BRA','122060004':'LW_SW_SPORTS BRA','121020003':'L_EW_L_PANTY','121020004':'L_EW_L_SLIPS'}]];
+var WKS={it:-1,sk:'',sd:1,op:{},op2:{},d:'',t:0};   // it: item shown in the store table (-1 = all, 6 = ABV); sk: sort "item|column"
+function wkaOk(){var t=todayStr();return liveOk()&&t>=WKA_DAYS[0]&&t<=WKA_DAYS[WKA_DAYS.length-1];}
+function wkaSn(d){var L=S.data&&S.data.live;return !L?null:L.date===d?L:(L.days&&L.days[d])||null;}
+function wkaDates(){return WKA_DAYS.filter(wkaSn);}
+function openWka(){if(!wkaOk())return;S.view='wka';WKS.d='';render();window.scrollTo(0,0);}
+function wkaSsr(sn){var k=sn.date+'|'+sn.time,re=function(){if(S.view==='wka')render();};
+ if(!(k in SSRC)){SSRC[k]=null;api('liveSsr',{date:sn.date}).then(function(r){SSRC[k]=r||{none:1};re();}).catch(function(e){SSRC[k]={err:e.message||String(e)};re();});}
+ else if(SSRC[k]===null&&!WKS.t)WKS.t=setTimeout(function(){WKS.t=0;re();},1500);   // another page is already loading it
+ return SSRC[k];}
+// rows: one per store, v[0..5] = [TY,LY] of each item, v[6] = ABV; mc = the same per MC
+function wkaCalc(sn,o){var mi={},R={},T={v:WKA.map(function(){return [0,0];}),mc:{}},row=function(c,n){return R[c]||(R[c]={s:c,n:n||'',v:WKA.map(function(){return [0,0];}),mc:{}});},
+  add=function(x,g,c,a,b){x.v[g][0]+=a;x.v[g][1]+=b;var m=x.mc[c]||(x.mc[c]=[0,0]);m[0]+=a;m[1]+=b;};
+ (o.mcs||[]).forEach(function(m,i){var c=String(m[0]);WKA.forEach(function(w,g){if(w[1][c])mi[i]=[g,c];});});
+ (o.stores||[]).forEach(function(s){row(s[0],s[1]);});Object.keys(sn.st).forEach(function(c){row(c,(sn.names||{})[c]);});
+ (o.rows||[]).forEach(function(r){var m=mi[r[1]];if(!m)return;var a=+r[3]||0,b=+r[5]||0;add(R[o.stores[r[0]][0]],m[0],m[1],a,b);add(T,m[0],m[1],a,b);});
+ Object.keys(R).forEach(function(c){R[c].v.push(sn.st[c]?lRow(sn.st[c]).abv:[0,0]);});T.v.push(lRow(lAgg(sn)).abv);
+ return {R:Object.keys(R).sort().map(function(c){return R[c];}),T:T};}
+function wkaName(i){return i<WKA.length?WKA[i][0]:'ABV';}
+function wkaDf(v){var d=Math.round(v[0])-Math.round(v[1]);return '<span class="'+(d>=0?'fdp':'fdn')+'">'+(d>0?'+':d<0?'-':'')+n0(Math.abs(d))+'</span>';}
+function wkaPc(v){return v[1]>0?lChip(lGr(v[0],v[1])):v[0]>0?'<span class="chip" style="background:'+LBAND[0][0]+';color:'+LBAND[0][1]+'">New</span>':'–';}
+function wkaTd(v){return '<td class="b">'+n0(v[0])+'</td><td>'+n0(v[1])+'</td><td>'+wkaDf(v)+'</td><td>'+wkaPc(v)+'</td>';}
+function wkaMcs(x,g){return Object.keys(WKA[g][1]).map(function(c){return [WKA[g][1][c],c,x.mc[c]||[0,0]];});}
+function wkaVal(v,c){return c==='t'?v[0]:c==='l'?v[1]:c==='d'?v[0]-v[1]:v[1]>0?v[0]/v[1]-1:v[0]>0?1e9:-1e9;}
+function wkaSort(k){if(WKS.sk===k)WKS.sd=-WKS.sd;else{WKS.sk=k;WKS.sd=1;}render();}
+function wkaIt(i){WKS.it=i;WKS.sk='';WKS.sd=1;WKS.op2={};render();}
+function wkaTh(i){return [['t','TY'],['l','LY'],['d','Diff'],['g','%']].map(function(c,j){var k=i+'|'+c[0];return '<th class="s'+(j?'':' b')+'" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+c[1]+(WKS.sk===k?(WKS.sd>0?' ▲':' ▼'):'')+'</th>';}).join('');}
+function wkaItems(c){return '<div class="glass pad card" id="wkaIt"><h2>ITEM-WISE <em>TOTAL</em></h2><div class="sub" style="margin-bottom:10px">'+c.R.length+' stores together · sale value in ₹<span class="nosnap"> · tap an item for its MCs</span></div><div class="scr"><table><thead><tr><th class="l">Item</th><th>TY</th><th>LY</th><th>Diff</th><th>%</th></tr></thead><tbody>'+
+  c.T.v.map(function(v,i){var mc=i<WKA.length,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+
+   (op?wkaMcs(c.T,i).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+' <span class="sub">'+m[1]+'</span></td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+'</tbody></table></div></div>';}
+function wkaStores(c){var it=WKS.it,L=it<0?c.T.v.map(function(v,i){return i;}):[it],k=(WKS.sk||(it<0?'':it+'|d')).split('|'),multi=it>=0&&it<WKA.length&&Object.keys(WKA[it][1]).length>1;
+ var R=c.R.slice();if(k[1])R.sort(function(a,b){return WKS.sd*(wkaVal(a.v[k[0]],k[1])-wkaVal(b.v[k[0]],k[1]))||a.s.localeCompare(b.s);});
+ return '<div class="glass pad card'+(it<0?' wide':'')+'" id="wkaSt"><h2 style="display:flex;align-items:center;gap:8px"><span>STORE-WISE <em>'+(it<0?'ALL ITEMS':esc(wkaName(it).toUpperCase()))+'</em></span><button class="btn sm nosnap" style="margin-left:auto;font-size:12.5px" onclick="snapshot(\'wkaSt\',\'Store-wise\')">📷 Snapshot</button></h2>'+
+  '<div class="fseg2 nosnap" style="margin-top:8px">'+[-1].concat(c.T.v.map(function(v,i){return i;})).map(function(i){return '<button class="'+(it===i?'on':'')+'" onclick="wkaIt('+i+')">'+(i<0?'All items':esc(wkaName(i)))+'</button>';}).join('')+'</div>'+
+  '<div class="sub nosnap" style="margin-bottom:8px">Tap TY, LY, Diff or % to sort'+(multi?' · tap a store for its MCs':'')+'.</div>'+
+  '<div class="scr"><table class="'+(it<0?'all':'')+'"><thead>'+(it<0?'<tr><th class="l"></th>'+L.map(function(i){return '<th class="c b" colspan="4">'+wkaName(i)+'</th>';}).join('')+'</tr>':'')+'<tr><th class="l">Store</th>'+L.map(wkaTh).join('')+'</tr></thead><tbody>'+
+  R.map(function(x){var op=multi&&WKS.op2[x.s];return '<tr'+(multi?' class="r" onclick="WKS.op2[\''+x.s+'\']=!WKS.op2[\''+x.s+'\'];render()"':'')+'><td class="l"><b>'+esc(x.s)+'</b> <span class="nm">'+esc(srTitle(x.n))+'</span>'+(multi?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+L.map(function(i){return wkaTd(x.v[i]);}).join('')+'</tr>'+
+   (op?wkaMcs(x,it).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+'</td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+
+  '<tr class="tot"><td class="l">Total</td>'+L.map(function(i){return wkaTd(c.T.v[i]);}).join('')+'</tr></tbody></table></div></div>';}
+function wkaDay(){var ds=wkaDates();return ds.indexOf(WKS.d)>=0?WKS.d:ds[ds.length-1]||'';}
+function vWka(){var ds=wkaDates(),d=wkaDay(),sn=d&&wkaSn(d);
+ var bar='<div class="toolbar">'+(sn?(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE · '+lTill(sn)+'</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+lTill(sn)+'</span>'):'')+
+  (ds.length>1?'<select aria-label="Date" onchange="WKS.d=this.value;render()">'+ds.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+'</option>';}).join('')+'</select>':sn?'<b>'+fDay(d)+'</b>':'')+
+  '<span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
+ var msg=function(m){return bar+'<div class="glass pad">'+m+'</div>';};
+ if(!sn)return msg('No live sale for the weekend ('+WKA_DAYS.map(fD).join(' and ')+') yet. It appears with the next live sale update.');
+ var o=wkaSsr(sn);if(!o)return msg('Loading MC sale…');
+ if(o.err)return msg('Could not load the MC sale: '+esc(o.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button>');
+ if(o.none||!o.rows)return msg('Store and MC sale is not available for '+fDay(d)+'.');
+ var c=wkaCalc(sn,o);return '<div class="wka">'+bar+wkaItems(c)+wkaStores(c)+'<div class="sub">LY is the same weekday last year. ABV is for the whole store (total sale ÷ bills).</div></div>';}
+(function(){
+ var b0=render0;render0=function(){if(S.view==='wka'&&S.user&&!wkaOk())S.view='home';if(S.view!=='wka'||!S.data)return b0.apply(this,arguments);
+  ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('tabs').classList.add('hidden');$('trkName').textContent='Weekend Agenda';
+  var sc=document.querySelector('#wkaSt .scr'),x=sc?sc.scrollLeft:0;$('view').innerHTML=vWka();if(x&&(sc=document.querySelector('#wkaSt .scr')))sc.scrollLeft=x;};
+ var bh=vHome;vHome=function(){var h=bh.apply(this,arguments);if(!wkaOk()||S.sv)return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
+  var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>Weekend Agenda</h3><p>'+WKA_DAYS.map(fD).join(' and ')+': socks, boxer, hankey, lingerie and ABV, store-wise.</p></button>';
+  var a=g.querySelector('.tile[onclick^="openFcs"]');if(a)a.insertAdjacentHTML('beforebegin',tl);else g.insertAdjacentHTML('afterbegin',tl);return t.innerHTML;};
+ var bc=snapCaption;snapCaption=function(){if(S.view!=='wka')return bc.apply(this,arguments);var d=wkaDay(),sn=d&&wkaSn(d);return 'Weekend Agenda'+(sn?' · '+fD(d)+(lFull(sn)?' Full Day':' Till '+fT('0000-00-00 '+sn.time)):'');};
+ var bs=showSnap;showSnap=function(){if(S.view==='wka'&&SNAP)SNAP.name='Weekend-Agenda-'+wkaDay()+'.png';return bs.apply(this,arguments);};
+ setInterval(function(){if(S.token&&S.view==='wka'&&!document.hidden)refresh();},10*60*1000);
+})();
+</script>
