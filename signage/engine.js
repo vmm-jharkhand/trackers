@@ -91,15 +91,16 @@
      which is exactly a landscape A4 page, and centred top to bottom so it covers the page. */
   const R2 = Math.SQRT2, NUM = ['x', 'w', 'x1', 'x2', 'y1', 'y2', 'th', 'baseline', 'size', 'minSize', 's', 'r', 'mr', 'upBy'];
   function grow(o) { const n = Object.assign({}, o); NUM.forEach(k => { if (typeof n[k] === 'number') n[k] *= R2; }); if (n.parts) n.parts = n.parts.map(grow); return n; }
-  const A4L = { w: 842, h: 595 };
+  const A4L = { w: 842, h: 595 }, A5L = { w: 595, h: 420 };   // A5 signs keep their size and sit in the middle of a real A5 page
   function landscape(tpl) {
-    if (tpl.type !== 'A4' || tpl.slots || tpl.grid || tpl.background || !tpl.elements || !tpl.elements.length || tpl.page.w > tpl.page.h) return tpl;
-    const els = tpl.elements.map(grow), text = els.filter(e => e.baseline);
+    const a4 = tpl.type === 'A4', pg = a4 ? A4L : A5L;
+    if (!(a4 || (tpl.type === 'A5' && tpl.page.w === 595)) || tpl.slots || tpl.grid || tpl.background || !tpl.elements || !tpl.elements.length || tpl.page.w > tpl.page.h) return tpl;
+    const els = tpl.elements.map(a4 ? grow : e => Object.assign({}, e)), text = els.filter(e => e.baseline);
     if (text.length) {
-      const top = Math.min(...text.map(e => e.baseline - ASC * e.size)), bottom = Math.max(...text.map(e => e.baseline)), dy = (A4L.h - top - bottom) / 2;
+      const top = Math.min(...text.map(e => e.baseline - ASC * e.size)), bottom = Math.max(...text.map(e => e.baseline)), dy = (pg.h - top - bottom) / 2;
       els.forEach(e => ['baseline', 'y1', 'y2'].forEach(k => { if (typeof e[k] === 'number') e[k] += dy; }));
     }
-    return Object.assign({}, tpl, { elements: els, page: A4L });
+    return Object.assign({}, tpl, { elements: els, page: pg });
   }
 
   /* Offer signs that fill a real landscape page (A5 = 595 × 420 pt, A4 = the same × √2): BUY … GET / … OFF as wide as the page,
@@ -112,7 +113,15 @@
     const out = [Object.assign({}, ls[0], at, { size: 138, baseline: 131 }), Object.assign({}, ls[1], at, { size: 138, baseline: 254 }),
       Object.assign({}, rule, { x1: 28, x2: 567, y1: 278, y2: 278, th: 1.5 }),
       Object.assign({}, name, at, { size: 46, minSize: 16, baseline: 335 }), Object.assign({}, ls[2], at, { size: 46, baseline: 389 })];
-    return Object.assign({}, tpl, tpl.type === 'A4' ? { elements: out.map(grow), page: A4L } : { elements: out, page: { w: 595, h: 420 } });
+    return Object.assign({}, tpl, tpl.type === 'A4' ? { elements: out.map(grow), page: A4L } : { elements: out, page: A5L });
+  }
+
+  /* Printers take the sheet short side first, so a landscape sign is turned 90° on an upright page of its own size (A5 or A4). */
+  function turnForPrint(page, w, h) {
+    const sheet = document.createElement('div'); sheet.className = 'sg-page';
+    Object.assign(sheet.style, { position: 'relative', width: (h - 1) + 'pt', height: (w - 1) + 'pt', overflow: 'hidden', contain: 'strict', background: '#fff' });
+    page.classList.remove('sg-page'); Object.assign(page.style, { position: 'absolute', left: h + 'pt', top: 0, transformOrigin: '0 0', transform: 'rotate(90deg)' });
+    sheet.appendChild(page); return sheet;
   }
 
   /* One print job → array of page elements (each exactly the template's paper size). */
@@ -195,5 +204,5 @@
     return out.map(s => up && w.length > 1 ? s.toUpperCase() : cap ? s[0].toUpperCase() + s.slice(1) : s);
   };
 
-  g.VMM = { PX, esc, installFonts, buildPages, grow, landscape, fillPage, buildBox, fitAll, Speller, cleanNum };
+  g.VMM = { PX, esc, installFonts, buildPages, grow, landscape, fillPage, turnForPrint, buildBox, fitAll, Speller, cleanNum };
 })(window);

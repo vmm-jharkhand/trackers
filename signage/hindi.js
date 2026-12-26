@@ -182,7 +182,7 @@ MAGGI=मैगी|YIPPEE=यिप्पी|NESCAFE=नेस्कैफे|BR
   function template(tpl, item) {
     if (tpl.slots) return Object.assign({}, tpl, { slots: tpl.slots.map(a => a.map(el => sel(el, item))) });
     const els = a5(tpl.elements || [], item);
-    return tpl.type === 'A4' ? Object.assign({}, tpl, { elements: els.map(VMM.grow), page: { w: 842, h: 595 } }) : Object.assign({}, tpl, { elements: els });
+    return tpl.type === 'A4' ? Object.assign({}, tpl, { elements: els.map(VMM.grow), page: { w: 842, h: 595 } }) : Object.assign({}, tpl, { elements: els, page: { w: 595, h: 420 } });
   }
 
   g.VMMHindi = { load, loadFont, findKokila, translate, template, hasHindi: s => DEV.test(s) };

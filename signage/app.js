@@ -157,7 +157,7 @@
     const q = parseInt($('#qty').value); if (!q || q < 1) return 'Number of signages must be 1 or more.';
     return '';
   }
-  const printTpl = () => lang === 'hi' ? VMMHindi.template(tpl, item()) : VMM.fillPage(tpl);   // A4 = landscape, full page
+  const printTpl = () => lang === 'hi' ? VMMHindi.template(tpl, item()) : VMM.fillPage(tpl);   // A5 and A4 = landscape, full page
   function render() {
     const err = validate(); $('#msg').textContent = err; if (err) { $('#print').disabled = true; return false; }
     const qty = parseInt($('#qty').value), T = printTpl(), pages = buildPages(T, item(), qty, { spell: lang === 'hi' ? null : speller }, cfg);
@@ -200,9 +200,10 @@
     await installFonts(cfg);
     const area = $('#printArea'); area.innerHTML = '';
     const T = printTpl(), pages = buildPages(T, item(), parseInt($('#qty').value), { noGuides: false }, cfg);
-    pages.forEach(p => area.appendChild(p)); fitAll(area);
+    const turn = T.page.w > T.page.h;   // landscape sign: print it turned on an upright A5 / A4 sheet
+    pages.forEach(p => area.appendChild(turn ? VMM.turnForPrint(p, T.page.w, T.page.h) : p)); fitAll(area);
     let st = $('#pageStyle'); if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
-    st.textContent = `@page{size:${T.page.w > T.page.h && !T.slots ? T.type + ' landscape' : `${T.page.w}pt ${T.page.h}pt`};margin:0}`;
+    st.textContent = `@page{size:${turn ? T.type + ' portrait' : `${T.page.w}pt ${T.page.h}pt`};margin:0}`;
     // Save as PDF file name = division short name + signage type, e.g. "HH A5"
     const SHORT = { mens: 'MENS', ladies: 'LADIES', kids: 'KIDS', footwear: 'FW', lifestyle: 'LS', household: 'HH', homefurn: 'HF', sportstoys: 'S&T', travel: 'TA', stationery: 'STAT', cdit: 'CDIT', food: 'FOOD', nonfood: 'NF', staple: 'STAPLE' };
     const fname = ((SHORT[divSel] || (divSel || '').toUpperCase()) + ' ' + tpl.type + (lang === 'hi' ? ' HINDI' : '')).trim();
