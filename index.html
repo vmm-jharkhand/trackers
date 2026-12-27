@@ -4322,7 +4322,7 @@ function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$(
 // ===== New Joining Training Module (25 Dec) – AM and the selected store managers only =====
 // All text, quiz questions and PDFs are inside training/nj*.enc, locked with their own key; nj.key is that key locked with the portal key.
 // This page holds only the player, because index.html is public. Progress is kept on this device.
-var NJ_VER='1',NJ_TXT='5',NJ_MTXT='3',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
+var NJ_VER='1',NJ_TXT='6',NJ_MTXT='3',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
 // Who can open it: AM, and the E-Codes in training/nj-who.enc (locked with the module key, because E-Codes must not be readable here).
 var NJ_WHO='1';
 function njAM(){return !!(S.user&&S.user.role==='AM');}
@@ -4331,7 +4331,7 @@ function njWhoLoad(){if(NJ.who||NJ.wl||!S.user||!(S.data&&S.data.key))return;
   NJ.wl=Promise.all([njKey(),njGet('nj-who.enc')]).then(function(v){return njDec(v[0],v[1]);}).then(function(b){NJ.who=JSON.parse(new TextDecoder().decode(b));NJ.wl=null;if(S.view==='trn'&&njOk())render();},function(){NJ.wl=null;});}   // not loaded = no access; tried again on the next opening
 // SM and ASM (27 Dec): 15 days each, in their own file nj-mgr.enc (text version NJ_MTXT); 5th field 1 = only AM can open the card for now, others see "Coming soon".
 // pages: trnr = the four roles, trnm = all days of a role, trnd = one day, trnx = the Final Review. The other Training tabs are hidden on these pages.
-var NJ_ROLES=[['sm','Store Manager','#2F4FC4','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.',1],['asm','Assistant Store Manager','#2E7D32','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.',1],['dmapps','Department Manager - Apparel','#C2006F','20 days: strategy, brands, display, store operations, reports, billing and e-com.'],['dmfmcg','Department Manager - FMCG','#6A1B9A']];   // no 4th field = material not shared yet
+var NJ_ROLES=[['sm','Store Manager','#2F4FC4','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.',1],['asm','Assistant Store Manager','#2E7D32','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.',1],['dmapps','Department Manager - Apparel','#C2006F','15 days: strategy, brands, display, store operations, reports, billing and e-com.'],['dmfmcg','Department Manager - FMCG','#6A1B9A']];   // no 4th field = material not shared yet
 var NJ_IC='<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>';
 function njOn(){return /^trn[rmdx]$/.test(S.view);}
 function njRoles(){NJ.full=false;S.view='trnr';render();window.scrollTo(0,0);}
@@ -4359,8 +4359,13 @@ function njR(){return NJ.data.roles[NJ.role];}
 // progress: {t:{day:[1,0,..]}, q:{day:best score}, r:{day:[slide set read to its last slide]}, x: paper being written, xr: Final Review results}
 function njPk(){return 'nj_'+NJ.role+'_'+(S.user&&S.user.name||'');}
 var NJ_MOVE={7:8,8:9,9:10,10:11,11:7};   // 25 Dec: Rostering became Day 8, SM Recap to Zero Sale moved one day later; progress saved before that moves along (p.o = already moved)
+// 27 Dec: 20 days became 15 (p.o = 2 when moved). For each new day: the old day, or two old days joined, then the slide sets and floor tasks of the first one
+var NJ_20=[[0,1,1,2],[2],[3],[4],[5],[6,7,3,3],[8],[9],[10,11,2,2],[12],[13],[14,15,1,2],[16],[17,18,4,2],[19]];
 function njP(){var p;try{p=JSON.parse(ls(njPk())||'null');}catch(e){}p=p||{};p.t=p.t||{};p.q=p.q||{};p.r=p.r||{};
-  if(NJ.role==='dmapps'&&!p.o){['t','q','r'].forEach(function(k){var n={};Object.keys(p[k]).forEach(function(d){n[NJ_MOVE[d]||d]=p[k][d];});p[k]=n;});p.o=1;}return p;}
+  if(NJ.role==='dmapps'&&!p.o){['t','q','r'].forEach(function(k){var n={};Object.keys(p[k]).forEach(function(d){n[NJ_MOVE[d]||d]=p[k][d];});p[k]=n;});p.o=1;}
+  if(NJ.role==='dmapps'&&p.o<2){['t','q','r'].forEach(function(k){var n={};NJ_20.forEach(function(d,i){var a=p[k][d[0]],b=p[k][d[1]],v;
+      if(d.length<2)v=a;else if(k==='q')v=a!=null&&b!=null?Math.min(a,b):null;else if(a||b){v=(a||[]).slice(0,d[k==='r'?2:3]);(b||[]).forEach(function(x,j){v[d[k==='r'?2:3]+j]=x;});}
+      if(v!=null)n[i]=v;});p[k]=n;});p.o=2;}return p;}
 function njSave(p){ls(njPk(),JSON.stringify(p));}
 var NJ_CERT=false;   // certificate button switched off (25 Dec), to be updated and used later
 var NJ_PASS=3;   // right answers needed out of 4
@@ -4370,7 +4375,7 @@ function njDone(p,i){return (p.q[i]||0)>=NJ_PASS&&njTasks(p,i)&&njRead(p,i);}
 function njLeft(p,i){var a=[];if(!njRead(p,i))a.push(njR().days[i].m.some(njIsVid)?'see every slide set and video to the end':'read every slide set to its last slide');if(!njTasks(p,i))a.push('tick the floor tasks');if((p.q[i]||0)<NJ_PASS)a.push('pass the quiz');return a;}
 function njCount(p){return njR().days.filter(function(_,i){return njDone(p,i);}).length;}
 function njNext(p){var n=-1;njR().days.some(function(_,i){if(!njDone(p,i)){n=i;return true;}});return n;}
-function njPer(){return njR().days.length/njR().stages.length;}   // days in one stage: 4 for DM Apparel, 3 for SM and ASM
+function njPer(){return njR().days.length/njR().stages.length;}   // days in one stage: 3 in every program
 function njIsVid(m){return njR().files[m[0]][3]==='mp4';}
 function njCol(i){return 'var(--c'+(Math.floor(i/njPer())+1)+')';}
 function njOpen(i){NJ.day=i;NJ.mat=0;NJ.pg=0;NJ.ans={};NJ.shown=false;NJ.full=false;S.view='trnd';render();window.scrollTo(0,0);}
