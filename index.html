@@ -1144,7 +1144,7 @@ function srBuild(mode,scoped,lv){var ds=srDims(mode,scoped),sc=scoped?1:0;
 function mBar(o,extra){return '<div class="toolbar"><span class="chip" style="background:#efe9ff;color:#5B3CC4">MTD</span>'+(o&&o.scoped?'<span class="chip" style="background:#fff4e5;color:#8a4b00">Your store only: '+esc(o.scoped)+(o.stores[0]?' '+esc(srTitle(o.stores[0][1])):'')+'</span>':'')+(o&&o.through?'<b>'+fD(o.from)+' – '+fD(o.through)+'</b>':'')+'<span class="sub" style="margin-left:auto">'+(o&&o.scoped?'':'LFL stores · ')+'month to date, full days only · updated each morning with yesterday\'s final sale</span><span class="snapbtns"><button class="btn ghost sm" onclick="delete SSRC.MTD;render()">↻ Refresh</button>'+(extra||'')+'</span></div>';}
 function lSsr(sn,mode,mtd){
   mode=mode||'a';var MD=SRMODE[mode],NM=MD.lab+' SSR'+(mtd?' - MTD':'');
-  var SB='<button class="btn sm" onclick="snapshot(\'ssrSnap\',\''+MD.lab+'-SSR'+(mtd?'-MTD':'')+'\')">📷 Snapshot</button>';
+  var SB='<button class="btn sm" onclick="snapshot(\'ssrSnap\',\''+MD.lab+'-SSR'+(mtd?'-MTD':'')+'\')">📷 Snapshot</button>',XB='<button class="btn sm" style="background:#1b7f3b" onclick="srExcel()">⬇ Excel</button>';
   if(typeof API_URL!=='undefined'&&!API_URL)return lBar(sn)+'<div class="glass pad">'+NM+' shows live sales portal data only.</div>';
   var key=mtd?'MTD':sn.date+'|'+sn.time,BAR=mtd?function(x){return mBar(SSRC.MTD,x);}:function(x){return lBar(sn,x);};
   if(!(key in SSRC)){SSRC[key]=null;api(mtd?'liveSsrMtd':'liveSsr',{date:sn.date}).then(function(r){SSRC[key]=r||{none:1};if(/^l(s|g|f|m|gm|fm)sr$/.test(S.view))render();}).catch(function(e){SSRC[key]={err:e.message||String(e)};if(/^l(s|g|f|m|gm|fm)sr$/.test(S.view))render();});}
@@ -1188,12 +1188,47 @@ function lSsr(sn,mode,mtd){
       if(op)walk(x.list,dep+1,k);});})(BR,0,'b');
     cols='<div class="glass pad srcard" style="margin-top:14px"><h2>'+BL.map(function(k,j){var n=SRDIM[k][0].toUpperCase();return j?'<em>› '+n+'</em>':n;}).join(' ')+'<small>'+srNote('b','sorted by Gr%, worst to top')+'</small></h2><div class="srctl">'+(BL.length>1?'<button onclick="srAll(\'b\',1)">Expand all '+SRDIM[BL[0]][1]+'</button><button onclick="srAll(\'b\',0)">Collapse all</button>':'')+sopt+'</div><div class="tw"><table class="srt srb"><thead><tr><th>Row Labels</th>'+HG('b')+'</tr></thead><tbody>'+bh+'<tr class="gt"><td>'+(SF===''?'Grand Total':'Store Total')+'</td>'+C(SF===''?T:shown[0])+'</tr></tbody></table></div></div>';
   }
-  return BAR(SB)+'<div id="ssrSnap"><div class="snaponly snaphead" style="margin-bottom:10px"><b>'+(mtd?MD.up+' SSR - MTD · '+fD(o.from).toUpperCase()+' – '+fD(o.through).toUpperCase():MD.up+' SSR · '+fD(sn.date).toUpperCase()+' · '+lTill(sn))+'</b><span>'+(mtd?'Month to date':fDay(sn.date))+' · '+MD.lab+(o.scoped?' · '+esc(o.scoped+' '+(o.stores[0]?sname(0):'')):' · LFL stores ('+o.stores.length+')')+'</span></div>'+kp+srBuild(mode,o.scoped,BL)+
+  // what the Excel button writes: the tables on this tab in the same order (chosen store and "Build your own" included), and every store x MC row
+  SRX=function(){
+    var XK={ty:['MC Type',function(r){return MC[r.m].t;},function(k){return k;}],dv:['Division',function(r){return MC[r.m].d;},function(k){return SRDIV[k];}],st:['Store',function(r){return r.s;},function(k){return o.stores[k][0]+' '+sname(k);}],mc:['MC',function(r){return r.m;},function(k){return MC[k].n;}]};
+    var XR=SF===''?R:R.filter(function(r){return String(r.s)===SF;}),one=o.scoped?0:SF===''?-1:+SF;
+    var when=mtd?fD(o.from)+' – '+fD(o.through)+' (month to date)':fDay(sn.date)+' · '+lTill(sn),VH=[QH,'LY_Q','TY_V','LY_V','Diff','Gr%'];
+    var tab=function(nm,lv,w,l,srt,who){var L=[[NM+' · '+when+' · '+who],lv.map(function(k){return XK[k][0];}).concat(VH)],lev=[0,0];
+      (function walk(x,j){srt(srGroup(x,XK[lv[j]][1]),w,j).forEach(function(a){L.push(lv.map(function(k,i){return i===j?XK[k][2](a.k):'';}).concat(srXv(a)));lev.push(j);if(j<lv.length-1)walk(a.list,j+1);});})(l,0);
+      L.push(lv.map(function(k,i){return i?'':'Grand Total';}).concat(srXv(srAgg(l))));lev.push(0);
+      return {n:nm,L:L,lev:lev,k:lv.length,h:1,fold:lv.length>2&&one<0};};
+    var all='LFL stores ('+o.stores.length+')',me=one<0?all:(o.stores[one]?XK.st[2](one):''),T1=[];
+    var byGr=function(l,w){return srSortBy(l,w,srGr);},byDf=function(l,w){return srSortBy(l,w);};
+    if(BL.length)T1.push(tab('Build your own',BL,'b',XR,byGr,me));
+    else{var who=o.scoped?me:all,l2=mode==='a'?'ty':'dv';
+      if(mode==='a')T1.push(tab('MC Type - Store',['ty','st'],'t',R,function(l,w,j){return j?byGr(l,w):byDf(l,w);},who));
+      T1.push(tab('Division - MC',['dv','mc'],'d',R,byDf,who));
+      T1.push(tab('Store - '+XK[l2][0]+' - MC',['st',l2,'mc'],'s',XR,function(l,w,j){return j?byDf(l,w):byGr(l,w);},me));}
+    var ty=mode==='a',D=[['Store Code','Store'].concat(ty?['MC Type']:[],['Division','MC Code','MC'],VH)];
+    XR.slice().sort(function(a,b){return o.stores[a.s][0].localeCompare(o.stores[b.s][0])||MC[a.m].d-MC[b.m].d||String(o.mcs[a.m][0]).localeCompare(String(o.mcs[b.m][0]));}).forEach(function(r){
+      D.push([o.stores[r.s][0],sname(r.s)].concat(ty?[MC[r.m].t]:[],[SRDIV[MC[r.m].d],String(o.mcs[r.m][0]),MC[r.m].n],srXv(srAgg([r]))));});
+    T1.push({n:'All MC data',L:D,k:ty?6:5,h:0});
+    var dm=function(d){return d.slice(8,10)+'-'+MON[+d.slice(5,7)-1]+'-'+d.slice(0,4);};
+    return {f:(MD.lab+'_SSR'+(mtd?'_MTD':'')+(one<0?'':'_'+(o.stores[one]||[''])[0])+'_'+(mtd?'till_'+dm(o.through):dm(sn.date)+(lFull(sn)?'':'_'+sn.time.replace(':',''))))+'.xlsx',t:T1};};
+  return BAR(XB+SB)+'<div id="ssrSnap"><div class="snaponly snaphead" style="margin-bottom:10px"><b>'+(mtd?MD.up+' SSR - MTD · '+fD(o.from).toUpperCase()+' – '+fD(o.through).toUpperCase():MD.up+' SSR · '+fD(sn.date).toUpperCase()+' · '+lTill(sn))+'</b><span>'+(mtd?'Month to date':fDay(sn.date))+' · '+MD.lab+(o.scoped?' · '+esc(o.scoped+' '+(o.stores[0]?sname(0):'')):' · LFL stores ('+o.stores.length+')')+'</span></div>'+kp+srBuild(mode,o.scoped,BL)+
    (cols||'<div class="srcols"><div>'+(mode!=='a'?'':'<div class="glass pad srcard"><h2>MC <em>TYPE › STORE</em><small>'+srNote('t','types by Diff, stores by Gr%, worst first')+'</small></h2><div class="srctl"><button onclick="srAll(\'t\',1)">Expand all types</button><button onclick="srAll(\'t\',0)">Collapse all</button></div><div class="tw">'+pt+'</div></div>')+
    '<div class="glass pad srcard"><h2>DIVISION <em>› MC</em><small>'+srNote('d','sorted by Diff, worst first')+'</small></h2><div class="srctl"><button onclick="srAll(\'d\',1)">Expand all divisions</button><button onclick="srAll(\'d\',0)">Collapse all</button></div><div class="tw">'+pd+'</div></div></div>'+
    '<div class="glass pad srcard"><h2>STORE <em>› '+(mode==='a'?'MC TYPE':'DIVISION')+' › MC</em><small>'+srNote('s','stores sorted by Gr%, worst first')+'</small></h2><div class="srctl">'+(o.scoped?'':'<button onclick="srAll(\'s\',1)">Expand all stores</button><button onclick="srAll(\'s\',0)">Collapse all</button>')+sopt+'</div><div class="tw">'+ps+'</div></div></div>')+
    '<div class="sub" style="margin-top:6px">'+MD.lab+' divisions, LFL stores, from the sales portal MC export'+(mode==='a'?'; MC Type from the MC Code vs MC Type list':'')+'. Diff = TY_V − LY_V. '+(mtd&&mode!=='a'?'LY = same dates last year. ':'')+(mtd?'Month to date, '+fD(o.from)+' – '+fD(o.through)+' (full days only; today\'s live sale is not included). Each morning yesterday\'s final full-day sale is added.':past?'':'Today\'s figures are partial until store close.')+'</div></div>';
 }
+// 27 Dec: Excel download on every SSR and SSR - MTD tab. SRX is set by lSsr for the tab on screen
+var SRX=null;
+function srXv(a){return [a.q,a.lq,a.v,a.lv,a.df,a.lv>0?a.v/a.lv-1:a.v?'New':''];}
+function srExcel(){if(!SRX)return;var x=SRX();
+  var go=function(){var wb=XLSX.utils.book_new();
+    x.t.forEach(function(t){var ws=XLSX.utils.aoa_to_sheet(t.L),n=t.k+6,E=XLSX.utils.encode_cell;
+      for(var i=t.h+1;i<t.L.length;i++)for(var j=t.k;j<n;j++){var c=ws[E({r:i,c:j})];if(c&&c.t==='n')c.z=j===n-1?'0.0%;[Red]-0.0%':j===n-2?'#,##0;[Red]-#,##0':'#,##0';}
+      ws['!cols']=t.L[t.h].map(function(h,j){if(j>=t.k)return {wch:12};var w=String(h).length;for(var i=t.h+1;i<t.L.length;i++)w=Math.max(w,String(t.L[i][j]).length);return {wch:Math.min(w,40)+2};});
+      if(t.lev){ws['!outline']={above:true};ws['!rows']=t.lev.map(function(l){return l?{level:l,hidden:!!(t.fold&&l>1)}:{};});}
+      else ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:t.L.length-1,c:n-1}})};
+      XLSX.utils.book_append_sheet(wb,ws,t.n);});
+    try{XLSX.writeFile(wb,x.f);toast('Excel downloaded: '+x.f);}catch(e){toast('Download not available here');}};
+  if(window.XLSX)go();else{toast('Loading Excel tools…');xlLoad().then(go).catch(function(e){toast(e.message);});}}
 // 20 Dec: store cards coloured like the Vishal live sale portal: red below 0%, light green 0% to 9.99%, dark green 10% and above
 function lVBand(g){var p=g==null?100:Math.round(g*10000)/100;return p>=10?['#548235','#000']:p>=0?['#8BC34A','#000']:['#C62828','#000'];}
 function lDash(sn){
