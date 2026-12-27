@@ -4329,13 +4329,13 @@ function njAM(){return !!(S.user&&S.user.role==='AM');}
 function njOk(){if(njAM())return !S.sv;njWhoLoad();return !!(S.user&&S.user.emp&&NJ.who&&NJ.who.indexOf(String(S.user.emp).trim().toUpperCase())>=0);}
 function njWhoLoad(){if(NJ.who||NJ.wl||!S.user||!(S.data&&S.data.key))return;
   NJ.wl=Promise.all([njKey(),njGet('nj-who.enc')]).then(function(v){return njDec(v[0],v[1]);}).then(function(b){NJ.who=JSON.parse(new TextDecoder().decode(b));NJ.wl=null;if(S.view==='trn'&&njOk())render();},function(){NJ.wl=null;});}   // not loaded = no access; tried again on the next opening
-// SM and ASM (27 Dec): 15 days each, in their own file nj-mgr.enc (text version NJ_MTXT); 5th field 1 = only AM can open the card for now, others see "Coming soon".
+// SM and ASM (27 Dec): 15 days each, in their own file nj-mgr.enc (text version NJ_MTXT), open to AM and the selected store managers like DM Apparel. The Final Review papers open only for AM (njExOpen).
 // pages: trnr = the four roles, trnm = all days of a role, trnd = one day, trnx = the Final Review. The other Training tabs are hidden on these pages.
-var NJ_ROLES=[['sm','Store Manager','#2F4FC4','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.',1],['asm','Assistant Store Manager','#2E7D32','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.',1],['dmapps','Department Manager - Apparel','#C2006F','15 days: strategy, brands, display, store operations, reports, billing and e-com.'],['dmfmcg','Department Manager - FMCG','#6A1B9A']];   // no 4th field = material not shared yet
+var NJ_ROLES=[['sm','Store Manager','#2F4FC4','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.'],['asm','Assistant Store Manager','#2E7D32','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.'],['dmapps','Department Manager - Apparel','#C2006F','15 days: strategy, brands, display, store operations, reports, billing and e-com.'],['dmfmcg','Department Manager - FMCG','#6A1B9A']];   // no 4th field = material not shared yet
 var NJ_IC='<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>';
 function njOn(){return /^trn[rmdx]$/.test(S.view);}
 function njRoles(){NJ.full=false;S.view='trnr';render();window.scrollTo(0,0);}
-function njCan(x){return !!x[3]&&(!x[4]||njAM());}
+function njCan(x){return !!x[3];}
 function njRow(){return NJ_ROLES.filter(function(x){return x[0]===NJ.role;})[0];}
 function njMgr(){return NJ.role==='sm'||NJ.role==='asm';}
 function njTx(){return njMgr()?NJ_MTXT:NJ_TXT;}
@@ -4383,7 +4383,7 @@ function njHome(){NJ.full=false;S.view='trnm';render();window.scrollTo(0,0);}
 function renderNj(){
   $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Training';$('tabs').classList.remove('hidden');
   if(S.view!=='trnr'&&!njCan(njRow()))S.view='trnr';
-  var demo=njAM()?'<div class="nj-demo">'+(S.view==='trnr'?'Only the AM login and the selected store managers can see this module. The Store Manager and Assistant Store Manager cards open only on the AM login.':njRow()[4]?'Only the AM login can open this program for now.':'Only the AM login and the selected store managers can see this module.')+'</div>':'';
+  var demo=njAM()?'<div class="nj-demo">'+'Only the AM login and the selected store managers can see this module. The Final Review test papers open only on the AM login.'+'</div>':'';
   if(S.view==='trnr'){njLoad();$('view').innerHTML='<div class="nj">'+demo+njRolesHtml()+'</div>';return;}
   if(!njHas()){njLoad();$('view').innerHTML='<div class="glass pad">'+esc(NJ.err||'Opening the training module…')+(NJ.err?' <button class="btn sm" onclick="NJ.err=\'\';render()">Try again</button>':'')+'</div>';return;}
   if(S.view==='trnx'&&!njExOpen())S.view='trnm';
