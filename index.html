@@ -4759,7 +4759,7 @@ function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user
 .wka .all th:first-child,.wka .all td:first-child{position:sticky;left:0;z-index:1}
 body.snapping .wka .scr{overflow:visible}body.snapping .wka .all th:first-child,body.snapping .wka .all td:first-child{position:static}
 body.snapping #wkaSt.wide{width:max-content}
-@media(max-width:600px){.wka table{font-size:12px}.wka td,.wka th{padding:6px 5px}.wka .all .nm,.wka .tg .nm{display:none}.wka table.tg td.l{min-width:0!important}.wka table:not(.all) td.l{white-space:normal;overflow-wrap:anywhere;min-width:78px}.wka tr.mc td.l{padding-left:10px}.wka tr.mc .sub{display:none}.wka td .chip{padding:3px 6px;font-size:11px}}
+@media(max-width:600px){.wka table{font-size:12px}.wka td,.wka th{padding:6px 5px}.wka .all .nm,.wka .tg .nm{display:none}.wka table.tg td.l{min-width:0!important;white-space:nowrap!important}.wka table.tg td,.wka table.tg th{padding:6px 3px}.wka table:not(.all) td.l{white-space:normal;overflow-wrap:anywhere;min-width:78px}.wka tr.mc td.l{padding-left:10px}.wka tr.mc .sub{display:none}.wka td .chip{padding:3px 6px;font-size:11px}}
 </style>
 <script>
 // ===== WEEKEND AGENDA (26 Dec) – 26 and 27 Dec 2026 only: the tile goes away by itself after that =====
@@ -4804,7 +4804,7 @@ function wkaMcs(x,g){return Object.keys(WKA[g][1]).map(function(c){return [WKA[g
 function wkaVal(x,i,c){var v=x.v[i];return c==='a'?x.tg||0:c==='b'?(x.tg&&v[0]?v[0]-x.tg:0):c==='t'?v[0]:c==='l'?v[1]:c==='d'?v[0]-v[1]:v[1]>0?v[0]/v[1]-1:v[0]>0?1e9:-1e9;}
 function wkaSort(k){if(WKS.sk===k)WKS.sd=-WKS.sd;else{WKS.sk=k;WKS.sd=1;}render();}
 function wkaIt(i){WKS.it=i;WKS.sk='';WKS.sd=1;WKS.op2={};render();}
-function wkaTh(i){return [['t','TY'],['l','LY'],['d','Diff'],['g','%']].concat(i===WKB&&wkaTgs()?[['a','Target'],['b','vs Target']]:[]).map(function(c,j){var k=i+'|'+c[0];return '<th class="s'+(j?'':' b')+'" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+c[1]+(WKS.sk===k?(WKS.sd>0?' ▲':' ▼'):'')+'</th>';}).join('');}
+function wkaTh(i){return [['t','TY'],['l','LY'],['d','Diff'],['g','%']].concat(i===WKB&&wkaTgs()?[['a','Target'],['b','vs Tgt']]:[]).map(function(c,j){var k=i+'|'+c[0];return '<th class="s'+(j?'':' b')+'" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+c[1]+(WKS.sk===k?(WKS.sd>0?' ▲':' ▼'):'')+'</th>';}).join('');}
 function wkaItems(c){return '<div class="glass pad card" id="wkaIt"><h2>'+(liveOk()?'ITEM-WISE <em>TOTAL</em>':'YOUR STORE <em>'+esc(c.R[0].s+' '+srTitle(c.R[0].n)).toUpperCase()+'</em>')+'</h2><div class="sub" style="margin-bottom:10px">'+(liveOk()?c.R.length+' stores together · ':'')+'sale value in ₹<span class="nosnap"> · tap an item for its MCs</span></div><div class="scr"><table><thead><tr><th class="l">Item</th><th>TY</th><th>LY</th><th>Diff</th><th>%</th></tr></thead><tbody>'+
   WKO.map(function(i){var v=c.T.v[i],mc=i<WKB,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+(!mc&&c.T.tg?'<tr><td class="l tgl" colspan="5">ABV Target <b>'+n0(c.T.tg)+'</b> · TY vs target '+(v[0]?wkaDf([v[0],c.T.tg])+' '+wkaPc([v[0],c.T.tg]):'–')+'</td></tr>':'')+
    (op?wkaMcs(c.T,i).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+' <span class="sub">'+m[1]+'</span></td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+'</tbody></table></div></div>';}
