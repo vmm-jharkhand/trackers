@@ -2870,7 +2870,7 @@ function fcsSortCol(x){if((S.fss||'Overall')===x)S.fso=(S.fso||'best')==='best'?
 <script>
 // 12 Dec: Focus Drive live for everyone (HC excluded); 2nd sub-tab = Store › MC (collapsed);
 // Live Sale: Segment & Division moved inside Store-wise (toggle next to the date); Dec'25 Reports moved into Live Sale after FMCG SSR; Dec'25 tile removed from home.
-fcsOk=function(){return !!S.user&&(liveOk()||lMgt());};   // 26 Dec: AM (all stores) + SM, ASM, DM (own store)
+fcsOk=function(){return !!S.user&&liveOk();};   // 27 Dec: AM only again
 (function(){
  var bv=vFcs;vFcs=function(d){var h=bv(d).replace('<span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span>','');
    if(!(S.user&&S.user.role==='AM'))h=h.replace('<button class="btn sm blue" onclick="S.fup=!S.fup;render()">⬆ Upload focus MCs</button>','');return h;};
@@ -3999,12 +3999,12 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
 // ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
-// and Signage Printing (+ SSR Reports 25 Dec and Focus Drive 26 Dec for SM/ASM/DM, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
+// and Signage Printing (+ SSR Reports 25 Dec for SM/ASM/DM, own store, and Weekend Agenda 27 Dec for all, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
-var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive|openFcs)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
+var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive|openWka)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
 // Store IDs (role STORE, 24 Dec): only these 4 tiles
 var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
-function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr)|fcs)$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
+function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|wka|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
 // Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
 function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
 function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
@@ -4755,78 +4755,97 @@ function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user
 .wka td{padding:7px 8px;border-bottom:1px solid #E9ECF5;text-align:right;white-space:nowrap;background:#fff}
 .wka tr.r{cursor:pointer}.wka tr.r:hover td{background:#F6F8FD}.wka tr.mc td{background:#F6F8FD;font-size:12px}.wka tr.mc td.l{padding-left:22px}
 .wka tr.tot td{font-weight:800;background:#EEF0FC;border-top:2px solid #2F4FC4}
-.wka .b{border-left:2px solid #C9D1F0}
+.wka td.tgl{background:#FFF8E1;white-space:normal!important}.wka .b{border-left:2px solid #C9D1F0}
 .wka .all th:first-child,.wka .all td:first-child{position:sticky;left:0;z-index:1}
 body.snapping .wka .scr{overflow:visible}body.snapping .wka .all th:first-child,body.snapping .wka .all td:first-child{position:static}
 body.snapping #wkaSt.wide{width:max-content}
-@media(max-width:600px){.wka table{font-size:12px}.wka td,.wka th{padding:6px 5px}.wka .all .nm{display:none}.wka table:not(.all) td.l{white-space:normal;overflow-wrap:anywhere;min-width:78px}.wka tr.mc td.l{padding-left:10px}.wka tr.mc .sub{display:none}.wka td .chip{padding:3px 6px;font-size:11px}}
+@media(max-width:600px){.wka table{font-size:12px}.wka td,.wka th{padding:6px 5px}.wka .all .nm,.wka .tg .nm{display:none}.wka table.tg td.l{min-width:0!important}.wka table:not(.all) td.l{white-space:normal;overflow-wrap:anywhere;min-width:78px}.wka tr.mc td.l{padding-left:10px}.wka tr.mc .sub{display:none}.wka td .chip{padding:3px 6px;font-size:11px}}
 </style>
 <script>
-// ===== WEEKEND AGENDA (26 Dec) – AM only, 26 and 27 Dec 2026 only: the tile goes away by itself after that =====
-// Store-wise TY, LY, Diff and % for six Apps items (sale value) and ABV. LY = same weekday last year, as in Live Sale.
+// ===== WEEKEND AGENDA (26 Dec) – 26 and 27 Dec 2026 only: the tile goes away by itself after that =====
+// Every login since 27 Dec: AM sees all stores, everyone else only their own (the server sends them only that store).
+// TY, LY, Diff and % for ABV (with a target per store) and the items below (sale value). LY = same weekday last year, as in Live Sale.
+// ABV targets are not in this public file: AM uploads the Excel on the page and it is kept in ECOM_Uploads with tag __WKA__.
 var WKA_DAYS=['2026-12-26','2026-12-27'];
 var WKA=[['Mens Socks',{'113070001':'MSE_A_SOCKS','113010025':'MSE_SW_UNISEX SOCKS'}],
  ['Ladies Socks',{'121080001':'L_EW_A_SOCKS','122060005':'LW_SW_SPORT SOCKS'}],
  ['Kids Socks',{'131010028':'KB_JR_SOCKS','131020023':'KB_SR_SOCKS','133010039':'KG_JR_SOCKS','133020033':'KG_SR_SOCKS','135010034':'KI_AC_SOCKS'}],
  ['Mens Boxer',{'113010002':'MSE_SW_BOXER'}],
  ['Mens Hankey',{'113070002':'MSE_A_HANKY'}],
- ['Ladies Lingerie',{'121020001':'L_EW_L_BRA','122060004':'LW_SW_SPORTS BRA','121020003':'L_EW_L_PANTY','121020004':'L_EW_L_SLIPS'}]];
-var WKS={it:-1,sk:'',sd:1,op:{},op2:{},d:'',t:0};   // it: item shown in the store table (-1 = all, 6 = ABV); sk: sort "item|column"
-function wkaOk(){var t=todayStr();return liveOk()&&t>=WKA_DAYS[0]&&t<=WKA_DAYS[WKA_DAYS.length-1];}
+ ['Ladies Lingerie',{'121020001':'L_EW_L_BRA','122060004':'LW_SW_SPORTS BRA','121020003':'L_EW_L_PANTY','121020004':'L_EW_L_SLIPS'}],
+ ['Almond',{'342020301':'ALMOND (P)'}],
+ ['Tea',{'312020312':'TEA(P)'}],
+ ['Mixer Grinder',{'263010012':'CDIT_MIXER GRINDER'}]];
+var WKB=WKA.length,WKO=[WKB].concat(WKA.map(function(x,i){return i;})),WKA_TAG='__WKA__';   // WKB: index of ABV; WKO: display order, ABV first
+var WKS={it:-1,sk:'',sd:1,op:{},op2:{},d:'',t:0};   // it: item shown in the store table (-1 = all, WKB = ABV); sk: sort "item|column"
+function wkaOk(){var t=todayStr();return !!S.user&&t>=WKA_DAYS[0]&&t<=WKA_DAYS[WKA_DAYS.length-1];}
 function wkaSn(d){var L=S.data&&S.data.live;return !L?null:L.date===d?L:(L.days&&L.days[d])||null;}
 function wkaDates(){return WKA_DAYS.filter(wkaSn);}
-function openWka(){if(!wkaOk())return;S.view='wka';WKS.d='';render();window.scrollTo(0,0);}
+function openWka(){if(!wkaOk())return;S.view='wka';WKS.d='';if(!liveOk())refresh();render();window.scrollTo(0,0);}
 function wkaSsr(sn){var k=sn.date+'|'+sn.time,re=function(){if(S.view==='wka')render();};
  if(!(k in SSRC)){SSRC[k]=null;api('liveSsr',{date:sn.date}).then(function(r){SSRC[k]=r||{none:1};re();}).catch(function(e){SSRC[k]={err:e.message||String(e)};re();});}
  else if(SSRC[k]===null&&!WKS.t)WKS.t=setTimeout(function(){WKS.t=0;re();},1500);   // another page is already loading it
  return SSRC[k];}
-// rows: one per store, v[0..5] = [TY,LY] of each item, v[6] = ABV; mc = the same per MC
+// rows: one per store, v[i] = [TY,LY] of each item, v[WKB] = ABV; tg = ABV target; mc = the same per MC
 function wkaCalc(sn,o){var mi={},R={},T={v:WKA.map(function(){return [0,0];}),mc:{}},row=function(c,n){return R[c]||(R[c]={s:c,n:n||'',v:WKA.map(function(){return [0,0];}),mc:{}});},
   add=function(x,g,c,a,b){x.v[g][0]+=a;x.v[g][1]+=b;var m=x.mc[c]||(x.mc[c]=[0,0]);m[0]+=a;m[1]+=b;};
  (o.mcs||[]).forEach(function(m,i){var c=String(m[0]);WKA.forEach(function(w,g){if(w[1][c])mi[i]=[g,c];});});
  (o.stores||[]).forEach(function(s){row(s[0],s[1]);});Object.keys(sn.st).forEach(function(c){row(c,(sn.names||{})[c]);});
  (o.rows||[]).forEach(function(r){var m=mi[r[1]];if(!m)return;var a=+r[3]||0,b=+r[5]||0;add(R[o.stores[r[0]][0]],m[0],m[1],a,b);add(T,m[0],m[1],a,b);});
  Object.keys(R).forEach(function(c){R[c].v.push(sn.st[c]?lRow(sn.st[c]).abv:[0,0]);});T.v.push(lRow(lAgg(sn)).abv);
+ var A=wkaTgs(),p=0,q=0;if(A)Object.keys(R).forEach(function(c){var t=+A[c]||0,n=sn.st[c]?sn.st[c].nob[0]:0;R[c].tg=t;if(t&&n){p+=t*n;q+=n;}});T.tg=q?p/q:0;   // all stores: targets weighted by TY bills, so it compares with the total ABV
  return {R:Object.keys(R).sort().map(function(c){return R[c];}),T:T};}
+function wkaTgs(){var U=(S.data&&S.data.wkaUp)||[],u=U[U.length-1];return u&&u.st&&u.st.abv||null;}
 function wkaName(i){return i<WKA.length?WKA[i][0]:'ABV';}
 function wkaDf(v){var d=Math.round(v[0])-Math.round(v[1]);return '<span class="'+(d>=0?'fdp':'fdn')+'">'+(d>0?'+':d<0?'-':'')+n0(Math.abs(d))+'</span>';}
 function wkaPc(v){return v[1]>0?lChip(lGr(v[0],v[1])):v[0]>0?'<span class="chip" style="background:'+LBAND[0][0]+';color:'+LBAND[0][1]+'">New</span>':'–';}
-function wkaTd(v){return '<td class="b">'+n0(v[0])+'</td><td>'+n0(v[1])+'</td><td>'+wkaDf(v)+'</td><td>'+wkaPc(v)+'</td>';}
+function wkaTd(v,i,tg){return '<td class="b">'+n0(v[0])+'</td><td>'+n0(v[1])+'</td><td>'+wkaDf(v)+'</td><td>'+wkaPc(v)+'</td>'+(i===WKB&&wkaTgs()?'<td><b>'+(tg?n0(tg):'–')+'</b></td><td>'+(tg&&v[0]?wkaDf([v[0],tg]):'–')+'</td>':'');}
 function wkaMcs(x,g){return Object.keys(WKA[g][1]).map(function(c){return [WKA[g][1][c],c,x.mc[c]||[0,0]];});}
-function wkaVal(v,c){return c==='t'?v[0]:c==='l'?v[1]:c==='d'?v[0]-v[1]:v[1]>0?v[0]/v[1]-1:v[0]>0?1e9:-1e9;}
+function wkaVal(x,i,c){var v=x.v[i];return c==='a'?x.tg||0:c==='b'?(x.tg&&v[0]?v[0]-x.tg:0):c==='t'?v[0]:c==='l'?v[1]:c==='d'?v[0]-v[1]:v[1]>0?v[0]/v[1]-1:v[0]>0?1e9:-1e9;}
 function wkaSort(k){if(WKS.sk===k)WKS.sd=-WKS.sd;else{WKS.sk=k;WKS.sd=1;}render();}
 function wkaIt(i){WKS.it=i;WKS.sk='';WKS.sd=1;WKS.op2={};render();}
-function wkaTh(i){return [['t','TY'],['l','LY'],['d','Diff'],['g','%']].map(function(c,j){var k=i+'|'+c[0];return '<th class="s'+(j?'':' b')+'" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+c[1]+(WKS.sk===k?(WKS.sd>0?' ▲':' ▼'):'')+'</th>';}).join('');}
-function wkaItems(c){return '<div class="glass pad card" id="wkaIt"><h2>ITEM-WISE <em>TOTAL</em></h2><div class="sub" style="margin-bottom:10px">'+c.R.length+' stores together · sale value in ₹<span class="nosnap"> · tap an item for its MCs</span></div><div class="scr"><table><thead><tr><th class="l">Item</th><th>TY</th><th>LY</th><th>Diff</th><th>%</th></tr></thead><tbody>'+
-  c.T.v.map(function(v,i){var mc=i<WKA.length,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+
+function wkaTh(i){return [['t','TY'],['l','LY'],['d','Diff'],['g','%']].concat(i===WKB&&wkaTgs()?[['a','Target'],['b','vs Target']]:[]).map(function(c,j){var k=i+'|'+c[0];return '<th class="s'+(j?'':' b')+'" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+c[1]+(WKS.sk===k?(WKS.sd>0?' ▲':' ▼'):'')+'</th>';}).join('');}
+function wkaItems(c){return '<div class="glass pad card" id="wkaIt"><h2>'+(liveOk()?'ITEM-WISE <em>TOTAL</em>':'YOUR STORE <em>'+esc(c.R[0].s+' '+srTitle(c.R[0].n)).toUpperCase()+'</em>')+'</h2><div class="sub" style="margin-bottom:10px">'+(liveOk()?c.R.length+' stores together · ':'')+'sale value in ₹<span class="nosnap"> · tap an item for its MCs</span></div><div class="scr"><table><thead><tr><th class="l">Item</th><th>TY</th><th>LY</th><th>Diff</th><th>%</th></tr></thead><tbody>'+
+  WKO.map(function(i){var v=c.T.v[i],mc=i<WKB,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+(!mc&&c.T.tg?'<tr><td class="l tgl" colspan="5">ABV Target <b>'+n0(c.T.tg)+'</b> · TY vs target '+(v[0]?wkaDf([v[0],c.T.tg])+' '+wkaPc([v[0],c.T.tg]):'–')+'</td></tr>':'')+
    (op?wkaMcs(c.T,i).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+' <span class="sub">'+m[1]+'</span></td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+'</tbody></table></div></div>';}
-function wkaStores(c){var it=WKS.it,L=it<0?c.T.v.map(function(v,i){return i;}):[it],k=(WKS.sk||(it<0?'':it+'|d')).split('|'),multi=it>=0&&it<WKA.length&&Object.keys(WKA[it][1]).length>1;
- var R=c.R.slice();if(k[1])R.sort(function(a,b){return WKS.sd*(wkaVal(a.v[k[0]],k[1])-wkaVal(b.v[k[0]],k[1]))||a.s.localeCompare(b.s);});
+function wkaStores(c){var it=WKS.it,L=it<0?WKO:[it],k=(WKS.sk||(it<0?'':it+'|d')).split('|'),multi=it>=0&&it<WKB&&Object.keys(WKA[it][1]).length>1;
+ var R=c.R.slice();if(k[1])R.sort(function(a,b){return WKS.sd*(wkaVal(a,k[0],k[1])-wkaVal(b,k[0],k[1]))||a.s.localeCompare(b.s);});
  return '<div class="glass pad card'+(it<0?' wide':'')+'" id="wkaSt"><h2 style="display:flex;align-items:center;gap:8px"><span>STORE-WISE <em>'+(it<0?'ALL ITEMS':esc(wkaName(it).toUpperCase()))+'</em></span><button class="btn sm nosnap" style="margin-left:auto;font-size:12.5px" onclick="snapshot(\'wkaSt\',\'Store-wise\')">📷 Snapshot</button></h2>'+
-  '<div class="fseg2 nosnap" style="margin-top:8px">'+[-1].concat(c.T.v.map(function(v,i){return i;})).map(function(i){return '<button class="'+(it===i?'on':'')+'" onclick="wkaIt('+i+')">'+(i<0?'All items':esc(wkaName(i)))+'</button>';}).join('')+'</div>'+
-  '<div class="sub nosnap" style="margin-bottom:8px">Tap TY, LY, Diff or % to sort'+(multi?' · tap a store for its MCs':'')+'.</div>'+
-  '<div class="scr"><table class="'+(it<0?'all':'')+'"><thead>'+(it<0?'<tr><th class="l"></th>'+L.map(function(i){return '<th class="c b" colspan="4">'+wkaName(i)+'</th>';}).join('')+'</tr>':'')+'<tr><th class="l">Store</th>'+L.map(wkaTh).join('')+'</tr></thead><tbody>'+
-  R.map(function(x){var op=multi&&WKS.op2[x.s];return '<tr'+(multi?' class="r" onclick="WKS.op2[\''+x.s+'\']=!WKS.op2[\''+x.s+'\'];render()"':'')+'><td class="l"><b>'+esc(x.s)+'</b> <span class="nm">'+esc(srTitle(x.n))+'</span>'+(multi?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+L.map(function(i){return wkaTd(x.v[i]);}).join('')+'</tr>'+
+  '<div class="fseg2 nosnap" style="margin-top:8px">'+[-1].concat(WKO).map(function(i){return '<button class="'+(it===i?'on':'')+'" onclick="wkaIt('+i+')">'+(i<0?'All items':esc(wkaName(i)))+'</button>';}).join('')+'</div>'+
+  '<div class="sub nosnap" style="margin-bottom:8px">Tap a heading to sort'+(multi?' · tap a store for its MCs':'')+'.</div>'+
+  '<div class="scr"><table class="'+(it<0?'all':it===WKB&&wkaTgs()?'tg':'')+'"><thead>'+(it<0?'<tr><th class="l"></th>'+L.map(function(i){return '<th class="c b" colspan="'+(i===WKB&&wkaTgs()?6:4)+'">'+wkaName(i)+'</th>';}).join('')+'</tr>':'')+'<tr><th class="l">Store</th>'+L.map(wkaTh).join('')+'</tr></thead><tbody>'+
+  R.map(function(x){var op=multi&&WKS.op2[x.s];return '<tr'+(multi?' class="r" onclick="WKS.op2[\''+x.s+'\']=!WKS.op2[\''+x.s+'\'];render()"':'')+'><td class="l"><b>'+esc(x.s)+'</b> <span class="nm">'+esc(srTitle(x.n))+'</span>'+(multi?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+L.map(function(i){return wkaTd(x.v[i],i,x.tg);}).join('')+'</tr>'+
    (op?wkaMcs(x,it).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+'</td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+
-  '<tr class="tot"><td class="l">Total</td>'+L.map(function(i){return wkaTd(c.T.v[i]);}).join('')+'</tr></tbody></table></div></div>';}
+  '<tr class="tot"><td class="l">Total</td>'+L.map(function(i){return wkaTd(c.T.v[i],i,c.T.tg);}).join('')+'</tr></tbody></table></div></div>';}
 function wkaDay(){var ds=wkaDates();return ds.indexOf(WKS.d)>=0?WKS.d:ds[ds.length-1]||'';}
 function vWka(){var ds=wkaDates(),d=wkaDay(),sn=d&&wkaSn(d);
  var bar='<div class="toolbar">'+(sn?(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE · '+lTill(sn)+'</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+lTill(sn)+'</span>'):'')+
   (ds.length>1?'<select aria-label="Date" onchange="WKS.d=this.value;render()">'+ds.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+'</option>';}).join('')+'</select>':sn?'<b>'+fDay(d)+'</b>':'')+
-  '<span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
+  '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(liveOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ ABV target<input type="file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0" onchange="wkaTgRead(this.files[0])"></label>':'')+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
  var msg=function(m){return bar+'<div class="glass pad">'+m+'</div>';};
  if(!sn)return msg('No live sale for the weekend ('+WKA_DAYS.map(fD).join(' and ')+') yet. It appears with the next live sale update.');
  var o=wkaSsr(sn);if(!o)return msg('Loading MC sale…');
  if(o.err)return msg('Could not load the MC sale: '+esc(o.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button>');
  if(o.none||!o.rows)return msg('Store and MC sale is not available for '+fDay(d)+'.');
- var c=wkaCalc(sn,o);return '<div class="wka">'+bar+wkaItems(c)+wkaStores(c)+'<div class="sub">LY is the same weekday last year. ABV is for the whole store (total sale ÷ bills).</div></div>';}
+ var c=wkaCalc(sn,o),am=liveOk();if(!am&&!c.R.length)return msg('No live sale for your store on '+fDay(d)+'. The Weekend Agenda covers the LFL stores.');
+ return '<div class="wka">'+bar+wkaItems(c)+(am?wkaStores(c):'')+'<div class="sub">LY is the same weekday last year. ABV is for the whole store (total sale ÷ bills).'+(am&&wkaTgs()?' The ABV target for all stores is weighted by each store\'s bills.':'')+'</div></div>';}
+// AM: ABV target Excel (columns Site and ABV Target)
+function wkaTgRead(f){if(!f)return;xlLoad().then(function(){return f.arrayBuffer();}).then(function(b){
+  var wb=XLSX.read(new Uint8Array(b),{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=-1,cs=-1,ct=-1;
+  g.some(function(r,i){var h=r.map(function(x){return String(x).trim().toLowerCase();});cs=h.findIndex(function(x){return /^(site|st|store|store code|plant)$/.test(x);});ct=h.findIndex(function(x){return /abv/.test(x)||/^(target|tgt)$/.test(x);});if(cs>=0&&ct>=0){hi=i;return true;}});
+  if(hi<0)throw new Error('Could not find the Site and ABV Target columns.');
+  var o={},n=0;g.slice(hi+1).forEach(function(r){var s=String(r[cs]).trim().toUpperCase(),t=+r[ct];if(/^[A-Z]{2}\d{2}$/.test(s)&&t>0){o[s]=Math.round(t);n++;}});
+  if(!n)throw new Error('No store targets found in the file.');
+  return api('ecomUpload',{snap:{date:'2099-12-30',time:'00:04',file:f.name,zname:WKA_TAG,st:{abv:o}},at:nowStr()}).then(function(){toast('ABV target saved for '+n+' stores.');return refresh();});
+ }).catch(function(e){toast(e.message||String(e));});}
 (function(){
  var b0=render0;render0=function(){if(S.view==='wka'&&S.user&&!wkaOk())S.view='home';if(S.view!=='wka'||!S.data)return b0.apply(this,arguments);
   ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('tabs').classList.add('hidden');$('trkName').textContent='Weekend Agenda';
   var sc=document.querySelector('#wkaSt .scr'),x=sc?sc.scrollLeft:0;$('view').innerHTML=vWka();if(x&&(sc=document.querySelector('#wkaSt .scr')))sc.scrollLeft=x;};
- var bh=vHome;vHome=function(){var h=bh.apply(this,arguments);if(!wkaOk()||S.sv)return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>Weekend Agenda</h3><p>'+WKA_DAYS.map(fD).join(' and ')+': socks, boxer, hankey, lingerie and ABV, store-wise.</p></button>';
-  var a=g.querySelector('.tile[onclick^="openFcs"]');if(a)a.insertAdjacentHTML('beforebegin',tl);else g.insertAdjacentHTML('afterbegin',tl);return t.innerHTML;};
+ var bh=vHome;vHome=function(){var h=bh.apply(this,arguments);if(!wkaOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
+  var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>Weekend Agenda</h3><p>'+WKA_DAYS.map(fD).join(' and ')+': ABV, socks, boxer, hankey, lingerie, almond, tea and mixer grinder.</p></button>';
+  var a=g.querySelector('.tile[onclick^="openFcs"]'),b=g.querySelector('.tile[onclick^="openCu"]');if(a)a.insertAdjacentHTML('beforebegin',tl);else if(b)b.insertAdjacentHTML('afterend',tl);else g.insertAdjacentHTML('afterbegin',tl);return t.innerHTML;};
+ var bs0=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.wkaUp=e.filter(function(x){return x.zname===WKA_TAG;});d.ecom=e.filter(function(x){return x.zname!==WKA_TAG;});return bs0(d);};
  var bc=snapCaption;snapCaption=function(){if(S.view!=='wka')return bc.apply(this,arguments);var d=wkaDay(),sn=d&&wkaSn(d);return 'Weekend Agenda'+(sn?' · '+fD(d)+(lFull(sn)?' Full Day':' Till '+fT('0000-00-00 '+sn.time)):'');};
  var bs=showSnap;showSnap=function(){if(S.view==='wka'&&SNAP)SNAP.name='Weekend-Agenda-'+wkaDay()+'.png';return bs.apply(this,arguments);};
  setInterval(function(){if(S.token&&S.view==='wka'&&!document.hidden)refresh();},10*60*1000);
