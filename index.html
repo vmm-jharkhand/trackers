@@ -4034,7 +4034,7 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
 // ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
-// and Signage Printing (+ SSR Reports 25 Dec for SM/ASM/DM, own store, and Weekend Agenda 27 Dec for all, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
+// and Signage Printing (+ SSR Reports 25 Dec for SM/ASM/DM, own store, and Today's Agenda (was Weekend Agenda) 27 Dec for all, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
 var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive|openWka)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
 // Store IDs (role STORE, 24 Dec): only these 4 tiles
@@ -4802,7 +4802,7 @@ function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user
 })();
 </script>
 <style>
-/* Weekend Agenda (26-27 Dec): plain data tables */
+/* Today's Agenda (was Weekend Agenda): plain data tables */
 .wka h2{margin:0 0 4px}.wka .card{margin-bottom:14px}.wka .scr{overflow-x:auto}
 .wka table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .wka th{background:#2F4FC4;color:#fff;font-size:12px;padding:8px;text-align:right;white-space:nowrap}
@@ -4817,11 +4817,12 @@ body.snapping #wkaSt.wide{width:max-content}
 @media(max-width:600px){.wka table{font-size:12px}.wka td,.wka th{padding:6px 5px}.wka .all .nm,.wka .tg .nm{display:none}.wka table.tg td.l{min-width:0!important;white-space:nowrap!important}.wka table.tg td,.wka table.tg th{padding:6px 3px}.wka table:not(.all) td.l{white-space:normal;overflow-wrap:anywhere;min-width:78px}.wka tr.mc td.l{padding-left:10px}.wka tr.mc .sub{display:none}.wka td .chip{padding:3px 6px;font-size:11px}}
 </style>
 <script>
-// ===== WEEKEND AGENDA (26 Dec) – 26 and 27 Dec 2026 only: the tile goes away by itself after that =====
+// ===== TODAY'S AGENDA (28 Dec; was WEEKEND AGENDA 26-27 Dec) – shown every day, with the date in the name =====
 // Every login since 27 Dec: AM sees all stores, everyone else only their own (the server sends them only that store).
 // TY, LY, Diff and % for ABV (with a target per store) and the items below (sale value). LY = same weekday last year, as in Live Sale.
-// ABV targets are not in this public file: AM uploads the Excel on the page and it is kept in ECOM_Uploads with tag __WKA__.
-var WKA_DAYS=['2026-12-26','2026-12-27'];
+// ABV base (LY) and target per store are not in this public file: AM uploads the Excel on the page and it is kept per day in ECOM_Uploads with tag __WKA__.
+// Where a day has a base, it replaces the LY ABV of the sales portal.
+var WKA_FROM='2026-12-26';
 var WKA=[['Mens Socks',{'113070001':'MSE_A_SOCKS','113010025':'MSE_SW_UNISEX SOCKS'}],
  ['Ladies Socks',{'121080001':'L_EW_A_SOCKS','122060005':'LW_SW_SPORT SOCKS'}],
  ['Kids Socks',{'131010028':'KB_JR_SOCKS','131020023':'KB_SR_SOCKS','133010039':'KG_JR_SOCKS','133020033':'KG_SR_SOCKS','135010034':'KI_AC_SOCKS'}],
@@ -4833,9 +4834,10 @@ var WKA=[['Mens Socks',{'113070001':'MSE_A_SOCKS','113010025':'MSE_SW_UNISEX SOC
  ['Mixer Grinder',{'263010012':'CDIT_MIXER GRINDER'}]];
 var WKB=WKA.length,WKO=[WKB].concat(WKA.map(function(x,i){return i;})),WKA_TAG='__WKA__';   // WKB: index of ABV; WKO: display order, ABV first
 var WKS={it:-1,sk:'',sd:1,op:{},op2:{},d:'',t:0};   // it: item shown in the store table (-1 = all, WKB = ABV); sk: sort "item|column"
-function wkaOk(){var t=todayStr();return !!S.user&&t>=WKA_DAYS[0]&&t<=WKA_DAYS[WKA_DAYS.length-1];}
+function wkaOk(){return !!S.user;}
+function wkaTitle(d){return "Today's Agenda - "+fD(d||todayStr());}
 function wkaSn(d){var L=S.data&&S.data.live;return !L?null:L.date===d?L:(L.days&&L.days[d])||null;}
-function wkaDates(){return WKA_DAYS.filter(wkaSn);}
+function wkaDates(){var t=todayStr();return lDates().filter(function(d){return d>=WKA_FROM&&d<t;}).concat([t]);}   // earlier days with sale, and today
 function openWka(){if(!wkaOk())return;S.view='wka';WKS.d='';if(!liveOk())refresh();render();window.scrollTo(0,0);}
 function wkaSsr(sn){var k=sn.date+'|'+sn.time,re=function(){if(S.view==='wka')render();};
  if(!(k in SSRC)){SSRC[k]=null;api('liveSsr',{date:sn.date}).then(function(r){SSRC[k]=r||{none:1};re();}).catch(function(e){SSRC[k]={err:e.message||String(e)};re();});}
@@ -4848,9 +4850,14 @@ function wkaCalc(sn,o){var mi={},R={},T={v:WKA.map(function(){return [0,0];}),mc
  (o.stores||[]).forEach(function(s){row(s[0],s[1]);});Object.keys(sn.st).forEach(function(c){row(c,(sn.names||{})[c]);});
  (o.rows||[]).forEach(function(r){var m=mi[r[1]];if(!m)return;var a=+r[3]||0,b=+r[5]||0;add(R[o.stores[r[0]][0]],m[0],m[1],a,b);add(T,m[0],m[1],a,b);});
  Object.keys(R).forEach(function(c){R[c].v.push(sn.st[c]?lRow(sn.st[c]).abv:[0,0]);});T.v.push(lRow(lAgg(sn)).abv);
+ var B=wkaBase(),bs=0,bn=0;if(B){Object.keys(R).forEach(function(c){var v=R[c].v[WKB],n=sn.st[c]?sn.st[c].nob[1]:0;if(+B[c]>0)v[1]=+B[c];if(n&&v[1]){bs+=v[1]*n;bn+=n;}});if(bn)T.v[WKB][1]=bs/bn;}   // all stores: base weighted by LY bills
  var A=wkaTgs(),p=0,q=0;if(A)Object.keys(R).forEach(function(c){var t=+A[c]||0,n=sn.st[c]?sn.st[c].nob[0]:0;R[c].tg=t;if(t&&n){p+=t*n;q+=n;}});T.tg=q?p/q:0;   // all stores: targets weighted by TY bills, so it compares with the total ABV
  return {R:Object.keys(R).sort().map(function(c){return R[c];}),T:T};}
-function wkaTgs(){var U=(S.data&&S.data.wkaUp)||[],u=U[U.length-1];return u&&u.st&&u.st.abv||null;}
+function wkaRec(){var U=(S.data&&S.data.wkaUp)||[],u=U[U.length-1];return u&&u.st||{};}
+// what AM uploaded for the shown day: {b:{store:base},t:{store:target}}; .abv = the target file of 26-27 Dec
+function wkaUpDay(d){var r=wkaRec(),x=(r.days||{})[d];return x||(r.abv&&d<='2026-12-27'?{t:r.abv}:{});}
+function wkaTgs(){return wkaUpDay(wkaDay()).t||null;}
+function wkaBase(){return wkaUpDay(wkaDay()).b||null;}
 function wkaName(i){return i<WKA.length?WKA[i][0]:'ABV';}
 function wkaDf(v){var d=Math.round(v[0])-Math.round(v[1]);return '<span class="'+(d>=0?'fdp':'fdn')+'">'+(d>0?'+':d<0?'-':'')+n0(Math.abs(d))+'</span>';}
 function wkaPc(v){return v[1]>0?lChip(lGr(v[0],v[1])):v[0]>0?'<span class="chip" style="background:'+LBAND[0][0]+';color:'+LBAND[0][1]+'">New</span>':'–';}
@@ -4872,37 +4879,39 @@ function wkaStores(c){var it=WKS.it,L=it<0?WKO:[it],k=(WKS.sk||(it<0?'':it+'|d')
   R.map(function(x){var op=multi&&WKS.op2[x.s];return '<tr'+(multi?' class="r" onclick="WKS.op2[\''+x.s+'\']=!WKS.op2[\''+x.s+'\'];render()"':'')+'><td class="l"><b>'+esc(x.s)+'</b> <span class="nm">'+esc(srTitle(x.n))+'</span>'+(multi?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+L.map(function(i){return wkaTd(x.v[i],i,x.tg);}).join('')+'</tr>'+
    (op?wkaMcs(x,it).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+'</td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+
   '<tr class="tot"><td class="l">Total</td>'+L.map(function(i){return wkaTd(c.T.v[i],i,c.T.tg);}).join('')+'</tr></tbody></table></div></div>';}
-function wkaDay(){var ds=wkaDates();return ds.indexOf(WKS.d)>=0?WKS.d:ds[ds.length-1]||'';}
+function wkaDay(){return wkaDates().indexOf(WKS.d)>=0?WKS.d:todayStr();}
 function vWka(){var ds=wkaDates(),d=wkaDay(),sn=d&&wkaSn(d);
  var bar='<div class="toolbar">'+(sn?(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE · '+lTill(sn)+'</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+lTill(sn)+'</span>'):'')+
-  (ds.length>1?'<select aria-label="Date" onchange="WKS.d=this.value;render()">'+ds.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+'</option>';}).join('')+'</select>':sn?'<b>'+fDay(d)+'</b>':'')+
-  '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(liveOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ ABV target<input type="file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0" onchange="wkaTgRead(this.files[0])"></label>':'')+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
+  (ds.length>1?'<select aria-label="Date" onchange="WKS.d=this.value;render()">'+ds.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+'</option>';}).join('')+'</select>':'<b>'+fDay(d)+'</b>')+
+  '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(liveOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ ABV base / target<input type="file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0" onchange="wkaTgRead(this.files[0])"></label>':'')+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
  var msg=function(m){return bar+'<div class="glass pad">'+m+'</div>';};
- if(!sn)return msg('No live sale for the weekend ('+WKA_DAYS.map(fD).join(' and ')+') yet. It appears with the next live sale update.');
+ if(!sn)return msg('No live sale for '+fDay(d)+' yet. It appears with the next live sale update.');
  var o=wkaSsr(sn);if(!o)return msg('Loading MC sale…');
  if(o.err)return msg('Could not load the MC sale: '+esc(o.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button>');
  if(o.none||!o.rows)return msg('Store and MC sale is not available for '+fDay(d)+'.');
- var c=wkaCalc(sn,o),am=liveOk();if(!am&&!c.R.length)return msg('No live sale for your store on '+fDay(d)+'. The Weekend Agenda covers the LFL stores.');
- return '<div class="wka">'+bar+wkaItems(c)+(am?wkaStores(c):'')+'<div class="sub">LY is the same weekday last year. ABV is for the whole store (total sale ÷ bills).'+(am&&wkaTgs()?' The ABV target for all stores is weighted by each store\'s bills.':'')+'</div></div>';}
-// AM: ABV target Excel (columns Site and ABV Target)
-function wkaTgRead(f){if(!f)return;xlLoad().then(function(){return f.arrayBuffer();}).then(function(b){
-  var wb=XLSX.read(new Uint8Array(b),{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=-1,cs=-1,ct=-1;
-  g.some(function(r,i){var h=r.map(function(x){return String(x).trim().toLowerCase();});cs=h.findIndex(function(x){return /^(site|st|store|store code|plant)$/.test(x);});ct=h.findIndex(function(x){return /abv/.test(x)||/^(target|tgt)$/.test(x);});if(cs>=0&&ct>=0){hi=i;return true;}});
-  if(hi<0)throw new Error('Could not find the Site and ABV Target columns.');
-  var o={},n=0;g.slice(hi+1).forEach(function(r){var s=String(r[cs]).trim().toUpperCase(),t=+r[ct];if(/^[A-Z]{2}\d{2}$/.test(s)&&t>0){o[s]=Math.round(t);n++;}});
-  if(!n)throw new Error('No store targets found in the file.');
-  return api('ecomUpload',{snap:{date:'2099-12-30',time:'00:04',file:f.name,zname:WKA_TAG,st:{abv:o}},at:nowStr()}).then(function(){toast('ABV target saved for '+n+' stores.');return refresh();});
+ var c=wkaCalc(sn,o),am=liveOk();if(!am&&!c.R.length)return msg('No live sale for your store on '+fDay(d)+'. Today\'s Agenda covers the LFL stores.');
+ return '<div class="wka">'+bar+wkaItems(c)+(am?wkaStores(c):'')+'<div class="sub">LY is the same weekday last year. ABV is for the whole store (total sale ÷ bills).'+(wkaBase()?' LY ABV is the ABV base uploaded for '+fD(d)+'.':'')+(am&&wkaTgs()?' The ABV target for all stores is weighted by each store\'s bills.':'')+'</div></div>';}
+// AM: Excel with columns Site and ABV Base and / or ABV Target, saved for the day shown
+function wkaTgRead(f){if(!f)return;var d=wkaDay();xlLoad().then(function(){return f.arrayBuffer();}).then(function(buf){
+  var wb=XLSX.read(new Uint8Array(buf),{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=-1,cs,cb,ct;
+  g.some(function(r,i){var h=r.map(function(x){return String(x).trim().toLowerCase();}),ix=function(re){return h.findIndex(function(x){return re.test(x);});};cs=ix(/^(site|st|store|code|store code|plant)$/);cb=ix(/\bbase\b/);ct=ix(/\b(target|tgt)\b/);if(cs>=0&&(cb>=0||ct>=0)){hi=i;return true;}});
+  if(hi<0)throw new Error('Could not find the columns Site and ABV Base or ABV Target.');
+  var get=function(c){var o={},n=0;if(c>=0)g.slice(hi+1).forEach(function(r){var s=String(r[cs]).trim().toUpperCase(),t=+r[c];if(/^[A-Z]{2}\d{2}$/.test(s)&&t>0){o[s]=Math.round(t*100)/100;n++;}});return n?o:null;},nb=get(cb),nt=get(ct);
+  if(!nb&&!nt)throw new Error('No store figures found in the file.');
+  var old=wkaRec(),days=Object.assign({},old.days),st={days:days};days[d]=Object.assign({},days[d]||{});if(nb)days[d].b=nb;if(nt)days[d].t=nt;
+  Object.keys(days).sort().slice(0,-7).forEach(function(k){delete days[k];});if(old.abv)st.abv=old.abv;
+  return api('ecomUpload',{snap:{date:'2099-12-30',time:'00:04',file:f.name,zname:WKA_TAG,st:st},at:nowStr()}).then(function(){toast([nb?'ABV base for '+Object.keys(nb).length+' stores':'',nt?'ABV target for '+Object.keys(nt).length+' stores':''].filter(Boolean).join(' and ')+' saved for '+fD(d)+'.');return refresh();});
  }).catch(function(e){toast(e.message||String(e));});}
 (function(){
  var b0=render0;render0=function(){if(S.view==='wka'&&S.user&&!wkaOk())S.view='home';if(S.view!=='wka'||!S.data)return b0.apply(this,arguments);
-  ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('tabs').classList.add('hidden');$('trkName').textContent='Weekend Agenda';
+  ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('tabs').classList.add('hidden');$('trkName').textContent=wkaTitle(wkaDay());
   var sc=document.querySelector('#wkaSt .scr'),x=sc?sc.scrollLeft:0;$('view').innerHTML=vWka();if(x&&(sc=document.querySelector('#wkaSt .scr')))sc.scrollLeft=x;};
  var bh=vHome;vHome=function(){var h=bh.apply(this,arguments);if(!wkaOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>Weekend Agenda</h3><p>'+WKA_DAYS.map(fD).join(' and ')+': ABV, socks, boxer, hankey, lingerie, almond, tea and mixer grinder.</p></button>';
+  var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>'+wkaTitle()+'</h3><p>ABV, socks, boxer, hankey, lingerie, almond, tea and mixer grinder.</p></button>';
   var a=g.querySelector('.tile[onclick^="openFcs"]'),b=g.querySelector('.tile[onclick^="openCu"]');if(a)a.insertAdjacentHTML('beforebegin',tl);else if(b)b.insertAdjacentHTML('afterend',tl);else g.insertAdjacentHTML('afterbegin',tl);return t.innerHTML;};
  var bs0=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.wkaUp=e.filter(function(x){return x.zname===WKA_TAG;});d.ecom=e.filter(function(x){return x.zname!==WKA_TAG;});return bs0(d);};
- var bc=snapCaption;snapCaption=function(){if(S.view!=='wka')return bc.apply(this,arguments);var d=wkaDay(),sn=d&&wkaSn(d);return 'Weekend Agenda'+(sn?' · '+fD(d)+(lFull(sn)?' Full Day':' Till '+fT('0000-00-00 '+sn.time)):'');};
- var bs=showSnap;showSnap=function(){if(S.view==='wka'&&SNAP)SNAP.name='Weekend-Agenda-'+wkaDay()+'.png';return bs.apply(this,arguments);};
+ var bc=snapCaption;snapCaption=function(){if(S.view!=='wka')return bc.apply(this,arguments);var d=wkaDay(),sn=d&&wkaSn(d);return wkaTitle(d)+(sn?(lFull(sn)?' Full Day':' Till '+fT('0000-00-00 '+sn.time)):'');};
+ var bs=showSnap;showSnap=function(){if(S.view==='wka'&&SNAP)SNAP.name='Todays-Agenda-'+wkaDay()+'.png';return bs.apply(this,arguments);};
  setInterval(function(){if(S.token&&S.view==='wka'&&!document.hidden)refresh();},10*60*1000);
 })();
 </script>
