@@ -3335,8 +3335,35 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
    cuI('Non Food deals 25–27 Dec','','As per attached Non Food 25th–27th plan','Feature / display'),
    cuI('Food deals 28–31 Dec','','As per attached Food 28th–31st plan','Feature / display'),
    cuI('Non Food deals 28–31 Dec','','As per attached Non Food 28th–31st plan','Feature / display',['Proper signage for each offer','Hindi & English signage on FTP: Central Operations/Monthly Set-up Plan/Dec\'26/FMCG Deals/'])],
-  att:['FOOD 25th to 27th FMCG Dec.pdf','NON FOOD 25th to 27th FMCG Dec.pdf','FOOD 28th to 31st FMCG Dec.pdf','NON FOOD 28th to 31st FMCG Dec.pdf']}];
- L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:55,list:L};}
+  att:['FOOD 25th to 27th FMCG Dec.pdf','NON FOOD 25th to 27th FMCG Dec.pdf','FOOD 28th to 31st FMCG Dec.pdf','NON FOOD 28th to 31st FMCG Dec.pdf']},
+ {id:56,subj:'Winter Scarf Buy 2 Get 40% off on 2nd || Till 31st Dec',cat:'VM / Display',recv:'2026-12-28T14:49',due:'2026-12-29T14:00',
+  items:[cuI("Women's Winter Scarf",'179','Buy 2 Get 40% off on 2nd','Ramp bins + slate wall near ladies apparel',['Bin display and multiple display on top priority','100% signage execution, till 31 Dec 2026','HJ27 Phusro is on the push list (205 stock, 23% ST)'])],
+  att:['Winter Scarf.xlsx']},
+ {id:57,subj:'Offer - HH_Steel Lunch Box (display reminder)',cat:'Offer change',recv:'2026-12-28T15:22',due:'2026-12-29T14:00',
+  items:[cuI('Steel Lunch Box','159','Buy 2 @ ₹149 each','Display + push sales'),
+   cuI('Steel Lunch Box','399','Buy 2 @ ₹299 each','Display + push sales',['Valid 23–31 Dec 2026'])],
+  att:['Steel Lunch Box.pdf']},
+ {id:58,subj:"FW Sales Push: All shoes (Men's, Women's, Kid's) Buy any 2 Get 30% off on 2nd",cat:'VM / Display',recv:'2026-12-28T17:08',due:'2026-12-29T14:00',
+  items:[cuI('All FW shoes, all MRPs','','Buy any 2 Get 30% off on 2nd','Prominent areas',['Open all shoe articles and display them','100% offer signage, valid till 31 Dec 2026'])],
+  att:["Footwear All Shoe's Sales & display Required.xlsx"]},
+ {id:59,subj:"GM Deals || 29 Dec - 4th Jan'27",cat:'Offer change',recv:'2026-12-28T17:34',due:'2026-12-29T12:00',xtra:10,
+  items:[cuI('Mixer Grinders','','500W 3 Jar ₹2199 · 750W 3 Jar ₹3299 · Prestige 750W 4 Jar ₹3699 · 1000W/1200W 4 Jar ₹5999 (select stores)','Floor stack 2 / section'),
+   cuI('Bajaj Gas Stove 2 Burner SS','2959','₹2099','Floor stack 5'),
+   cuI('Irons','','Dry Iron 1000W ₹599 · Steam Iron ₹1199 (select stores) · Plancha Iron ₹1299','Section display'),
+   cuI('Cooktops & cookware','','Prestige Induction 1200W ₹1799 · Infrared 2200W ₹3599 · Nirlep 3 pc set ₹1299','Floor stack 8 / 9'),
+   cuI('Kettle, Air Fryer, Hair Dryer','','Kettle 1.5L SS ₹649 · Air Fryer ₹3999 · Philips Hair Dryer ₹849 (select stores)','Floor stack 7 / section'),
+   cuI('LED Bulb, Immersion Rod, Heaters','','LED 10W Buy 1 @ ₹59, 2 @ ₹55, 3+ @ ₹45 · Immersion Rod ₹449 · Quartz Heater ₹1299 · Heat Convector ₹2499','Cash till bin / section'),
+   cuI('Campus Shoes','1399','₹699','End cap',['Deals 29 Dec 2026 – 4 Jan 2027 supersede current feature plan offers','Display location same as current feature plan','Signage on FTP: Central Operations/Monthly Set-up Plan/Dec’26/GM Deals/'])],
+  att:["Copy of GM DOD Offers 29th Dec'26 - 4th Jan'27.xlsx",'GM DOD Signage 28th Dec.pdf']},
+ {id:60,subj:'Sea Grass Laundry Bin, Baskets & Organisers - push sales',cat:'Offer change',recv:'2026-12-28T17:35',due:'2026-12-29T14:00',
+  items:[cuI('Sea Grass Laundry Bin','1099','Flat ₹499','Highlight stock'),
+   cuI('Baskets & Organisers','','Flat 50% off','Highlight stock',['Hardly any sale even at 50% off: highlight the stock and clear it at the earliest','Store-wise sale attached'])],
+  att:['Baskets.pptx','Laundry 1099.xlsx','Multi Purpose Basket MRP 1099.pptx','basket sale.xlsb']},
+ {id:61,subj:'CDIT Deep Deals || 29th Dec - 4th Jan',cat:'Offer change',recv:'2026-12-28T17:48',due:'2026-12-29T12:00',xtra:10,
+  items:[cuI('Bajaj / Usha Dry Iron 1000W','980+','₹599 (regular ₹729)','Ground floor big display',['DX4 / 2102 / New Popular']),
+   cuI('Tandem Cook & Serve 3 Ply','1799','₹999 (regular ₹1099)','Ground floor big display',['29 Dec 2026 – 4 Jan 2027','Ground floor deals supersede other promotions on the same products'])],
+  att:["CDIT Big Deals 29th Dec'26 - 4th Jan'27 (1).xlsx",'Ground Floor Big Display Deal.pdf']}];
+ L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:61,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6,20];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
