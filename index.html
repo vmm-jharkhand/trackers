@@ -584,6 +584,13 @@ if(typeof EOSS_STOCK!=='undefined')initStock(EOSS_STOCK,'eoss');
 if(typeof ZS_STOCK!=='undefined')initStock(ZS_STOCK,'zs');
 var TTG_ART='1310001965';   // Tata Tea Gold 500g: its sale rides with the zero-sale sale record (ZS_Sales), no back-end change
 var CDL_ARTS={};'1265002460 1265003361 1265006065 1265006371 1265006940 1265006969 1265007650 1265009440 1265010606 1265011221 1265011404 1265011422 1265011546 1265012030 1265012032 1265012321 1265013380 1265013881 1265013900 1265013926'.split(' ').forEach(function(a){CDL_ARTS[a]=1;});   // CDIT Liquidation articles: their sale rides in ZS_Sales too
+var SRF_ART='1311024304',AG_FROM='2026-12-29 10:50';   // Surf Excel 7kg and the Today's Agenda articles (29 Dec): kept from sale files uploaded after AG_FROM
+var AG_ARTS={};(SRF_ART+' 1265004540 1265014122 1265014063 1265013677 1265011323 1310001970 1310018701 1310019553 1310019554 1310019555 1310020421 1310020423').split(' ').forEach(function(a){AG_ARTS[a]=1;});
+function xArt(a){return a===TTG_ART||!!CDL_ARTS[a]||!!AG_ARTS[a];}   // kept for their own trackers, not zero-sale articles
+// qty of article a in store s on day d; null when no sale file with these articles is uploaded for that day
+function agUp(d){var x=S.data&&S.data.zs&&S.data.zs.sales&&S.data.zs.sales[d];return x&&Object.keys(x).some(function(s){return String(x[s].at||'')>=AG_FROM;})?x:null;}
+function agQty(d,s,a){var x=agUp(d);return x?(x[s]&&x[s].arts&&+x[s].arts[a])||0:null;}
+function agAt(d){var x=agUp(d)||{},m='';Object.keys(x).forEach(function(s){var a=String(x[s].at||'');if(a>m)m=a;});return m;}
 var ZX=['gz','az'];   // extra zero-sale lists (GM, Apps) – same working as FMCG
 var Z=function(){return MODE==='zs'||ZX.indexOf(MODE)>=0;};
 function zPre(){return MODE==='gz'?'GM':MODE==='az'?'Apps':'FMCG';}
@@ -2254,16 +2261,16 @@ function toISO(s){var m=String(s).match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/
 function parseGrid(grid,file){
   if(isEcomGrid(grid))return parseEcom(grid,file);
   if(isNpsGrid(grid))return parseNps(grid,file);
-  var agg={},vals={},names={},lines=0,matched=0,qty=0,stores={},unknown={},EI=BUILT.eoss.IDX,ZI=BUILT.zs.IDX,XI=ZX.filter(function(m){return BUILT[m];}).map(function(m){return BUILT[m].IDX;}),inX=function(st,art){return XI.some(function(I){return I[st]&&(art==null||I[st][art]);});},zAgg={},zVals={},zSet={},gSet={},aSet={},ttgQ=0,cdlQ=0;
+  var agg={},vals={},names={},lines=0,matched=0,qty=0,stores={},unknown={},EI=BUILT.eoss.IDX,ZI=BUILT.zs.IDX,XI=ZX.filter(function(m){return BUILT[m];}).map(function(m){return BUILT[m].IDX;}),inX=function(st,art){return XI.some(function(I){return I[st]&&(art==null||I[st][art]);});},zAgg={},zVals={},zSet={},gSet={},aSet={},ttgQ=0,cdlQ=0,srfQ=0,agQ=0;
   grid.forEach(function(c){
     var d=toISO(c[0]);if(!d)return;
     var st=String(c[1]||'').toUpperCase(),ai=-1;for(var i=2;i<c.length;i++){if(/^\d{9,18}$/.test(c[i])){ai=i;break;}}
     if(ai<0)return;lines++;
     var art=c[ai],q=parseFloat(String(c[ai+2]||'0').replace(/,/g,''))||0,v=parseFloat(String(c[ai+3]||'0').replace(/,/g,''))||0;
-    if(!EI[st]&&!ZI[st]&&!inX(st)&&art!==TTG_ART&&!CDL_ARTS[art]){unknown[st]=1;return;}
+    if(!EI[st]&&!ZI[st]&&!inX(st)&&!xArt(art)){unknown[st]=1;return;}
     stores[st]=1;
     var isG=!!(BUILT.gz&&BUILT.gz.IDX[st]&&BUILT.gz.IDX[st][art]),isA=!!(BUILT.az&&BUILT.az.IDX[st]&&BUILT.az.IDX[st][art]);if(isG&&q>0)gSet[st+'|'+art]=1;if(isA&&q>0)aSet[st+'|'+art]=1;
-    if(art===TTG_ART)ttgQ+=q;if(CDL_ARTS[art])cdlQ+=q;if((ZI[st]&&ZI[st][art])||isG||isA||art===TTG_ART||CDL_ARTS[art]){zAgg[d]=zAgg[d]||{};zAgg[d][st]=zAgg[d][st]||{};zAgg[d][st][art]=(zAgg[d][st][art]||0)+q;zVals[d]=zVals[d]||{};zVals[d][st]=zVals[d][st]||{};zVals[d][st][art]=(zVals[d][st][art]||0)+v;if(q>0&&art!==TTG_ART&&(!CDL_ARTS[art]||(ZI[st]&&ZI[st][art])))zSet[st+'|'+art]=1;}
+    if(art===TTG_ART)ttgQ+=q;if(CDL_ARTS[art])cdlQ+=q;if(art===SRF_ART)srfQ+=q;else if(AG_ARTS[art])agQ+=q;if((ZI[st]&&ZI[st][art])||isG||isA||xArt(art)){zAgg[d]=zAgg[d]||{};zAgg[d][st]=zAgg[d][st]||{};zAgg[d][st][art]=(zAgg[d][st][art]||0)+q;zVals[d]=zVals[d]||{};zVals[d][st]=zVals[d][st]||{};zVals[d][st][art]=(zVals[d][st][art]||0)+v;if(q>0&&art!==TTG_ART&&(!xArt(art)||(ZI[st]&&ZI[st][art])))zSet[st+'|'+art]=1;}
     if(!EI[st]||!EI[st][art])return;
     matched++;qty+=q;names[art]=c[ai+1]||'';
     agg[d]=agg[d]||{};agg[d][st]=agg[d][st]||{};agg[d][st][art]=(agg[d][st][art]||0)+q;vals[d]=vals[d]||{};vals[d][st]=(vals[d][st]||0)+v;
@@ -2274,7 +2281,7 @@ function parseGrid(grid,file){
   var gzArts=Object.keys(gSet).length,azArts=Object.keys(aSet).length,zsArts=Object.keys(zSet).filter(function(k){return !gSet[k]&&!aSet[k];}).length;
   if(!lines){$('upPrev').innerHTML='<div class="err">No sale lines found. Is this the 0ANALYSIS sale report?</div>';return;}
   PENDING={agg:agg,zsAgg:zAgg,zsVals:zVals,meta:{vals:vals,file:file,names:names,lines:lines,matched:matched,qty:qty,zsArts:zsArts,stores:Object.keys(stores).length}};
-  $('upPrev').innerHTML='<div class="kpis"><div class="kpi glass"><span>BILL DATE(S)</span><b style="font-size:18px">'+ds.map(fD).join(', ')+'</b></div><div class="kpi glass"><span>STORES IN FILE</span><b>'+Object.keys(stores).length+'</b></div><div class="kpi glass"><span>SALE LINES READ</span><b>'+n0(lines)+'</b></div><div class="kpi glass pk"><span>EOSS LINES / QTY</span><b>'+matched+' / '+n0(qty)+'</b></div><div class="kpi glass pk"><span>FMCG ZERO-SALE ARTICLES SOLD</span><b>'+zsArts+'</b></div><div class="kpi glass pk"><span>TATA TEA GOLD 500G QTY</span><b>'+n0(ttgQ)+'</b></div><div class="kpi glass pk"><span>CDIT LIQUIDATION QTY</span><b>'+n0(cdlQ)+'</b></div>'+(BUILT.gz?'<div class="kpi glass pk"><span>GM ZERO-SALE ARTICLES SOLD</span><b>'+gzArts+'</b></div>':'')+(BUILT.az?'<div class="kpi glass pk"><span>APPS ZERO-SALE ARTICLES SOLD</span><b>'+azArts+'</b></div>':'')+'</div>'+
+  $('upPrev').innerHTML='<div class="kpis"><div class="kpi glass"><span>BILL DATE(S)</span><b style="font-size:18px">'+ds.map(fD).join(', ')+'</b></div><div class="kpi glass"><span>STORES IN FILE</span><b>'+Object.keys(stores).length+'</b></div><div class="kpi glass"><span>SALE LINES READ</span><b>'+n0(lines)+'</b></div><div class="kpi glass pk"><span>EOSS LINES / QTY</span><b>'+matched+' / '+n0(qty)+'</b></div><div class="kpi glass pk"><span>FMCG ZERO-SALE ARTICLES SOLD</span><b>'+zsArts+'</b></div><div class="kpi glass pk"><span>TATA TEA GOLD 500G QTY</span><b>'+n0(ttgQ)+'</b></div><div class="kpi glass pk"><span>CDIT LIQUIDATION QTY</span><b>'+n0(cdlQ)+'</b></div><div class="kpi glass pk"><span>SURF EXCEL 7KG QTY</span><b>'+n0(srfQ)+'</b></div><div class="kpi glass pk"><span>TODAY\'S AGENDA ARTICLES QTY</span><b>'+n0(agQ)+'</b></div>'+(BUILT.gz?'<div class="kpi glass pk"><span>GM ZERO-SALE ARTICLES SOLD</span><b>'+gzArts+'</b></div>':'')+(BUILT.az?'<div class="kpi glass pk"><span>APPS ZERO-SALE ARTICLES SOLD</span><b>'+azArts+'</b></div>':'')+'</div>'+
    (Object.keys(unknown).length?'<div class="sub">Ignored stores not in either list: '+Object.keys(unknown).join(', ')+'</div>':'')+
    (ds.some(function(d){return d<BUILT.eoss.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the EOSS stock date ('+fD(BUILT.eoss.ST.asOn)+').</div>':'')+(ds.some(function(d){return d<BUILT.zs.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the FMCG zero-sale list date ('+fD(BUILT.zs.ST.asOn)+').</div>':'')+'<button class="btn" onclick="confirmUpload()">Update portal for everyone</button> <button class="btn ghost" onclick="PENDING=null;render()">Cancel</button>';
 }
@@ -2322,7 +2329,7 @@ function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=ro
 </script>
 <script>
 // 19 Dec: "‹ Daily KPI's" back button inside every tracker of Daily KPI's Trackers (Apps EOSS, Zero Sale – FMCG/Apps/GM, Tata Tea Gold)
-(function(){var br=render;render=function(){var r=br.apply(this,arguments);var b=$('kpiBack');if(b){var inT=S.view==='ttg'||S.view==='cdl'||(['stores','divs','stock','store','dash','hourly'].indexOf(S.view)>=0&&['eoss','zs','az','gz'].indexOf(MODE)>=0);b.classList.toggle('hidden',!inT);}return r;};})();
+(function(){var br=render;render=function(){var r=br.apply(this,arguments);var b=$('kpiBack');if(b){var inT=S.view==='ttg'||S.view==='srf'||S.view==='cdl'||(['stores','divs','stock','store','dash','hourly'].indexOf(S.view)>=0&&['eoss','zs','az','gz'].indexOf(MODE)>=0);b.classList.toggle('hidden',!inT);}return r;};})();
 </script>
 </body>
 </html>
@@ -4101,7 +4108,8 @@ function ttgLoadBuilt(){if(TTG_BUILT||TTG_BL||!(S.data&&S.data.key))return;var d
   TTG_BL=Promise.all([get('ttg.key').then(function(w){return dec(b64bytes(S.data.key),w);}),get('ttg.enc')]).then(function(v){return dec(new Uint8Array(v[0]),v[1]);})
    .then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){TTG_BUILT=JSON.parse(t);})
    .catch(function(e){TTG_BUILT={err:e.message||String(e)};}).then(function(){TTG_BL=null;if(S.view==='ttg'||S.view==='kpi')render();});}
-function ttgBase(){var b=ttgBase0(),B=TTG_BUILT&&TTG_BUILT.rows?{asOn:TTG_BUILT.asOn,rows:TTG_BUILT.rows,at:TTG_BUILT.at,by:'',file:'built-in list',hist:TTG_BUILT.hist||null,mtd:TTG_BUILT.mtd||null}:null;if(!b)return B;if(!B)return b;return String(b.at)>String(B.at)?b:B;}
+function ttgBase(){var b=ttgBase0(),B=TTG_BUILT&&TTG_BUILT.rows?{asOn:TTG_BUILT.asOn,rows:TTG_BUILT.rows,at:TTG_BUILT.at,by:'',file:'built-in list',hist:TTG_BUILT.hist||null,mtd:TTG_BUILT.mtd||null}:null;if(!b)return B;if(!B)return b;if(String(b.at)<=String(B.at))return B;
+  var tg0={};B.rows.forEach(function(r){tg0[r[0]]=+r[3]||0;});return {asOn:b.asOn,rows:b.rows,at:b.at,by:b.by,file:b.file,hist:B.hist,mtd:B.mtd,tg0:tg0};}   // tg0: target before the new list
 function ttgBase0(){var U=((S.data&&S.data.ttgUp)||[]).filter(function(x){return x.st&&x.st.ttg;}).sort(function(a,b){return String(a.at).localeCompare(String(b.at));});
   if(!U.length)return null;var u=U[U.length-1],b=u.st.ttg;return {asOn:b.asOn,rows:b.rows,at:u.at,by:u.by,file:u.file};}
 // day sale: from the sale file uploads; for days in the stock file's own day-wise sale (hist), that is used when no upload has the day
@@ -4112,7 +4120,7 @@ function ttgSold(d,s){var x=ttgUpDay(d),y=x&&x[s];if(y&&y.arts)return +y.arts[TT
 function ttgDates(B){var t=todayStr(),k=[prevDay(B.asOn)];Object.keys(B.hist||{}).forEach(function(d){if(k.indexOf(d)<0)k.push(d);});for(var d=B.asOn;d<=t;d=nextDay(d))k.push(d);
   Object.keys((S.data&&S.data.zs&&S.data.zs.sales)||{}).forEach(function(d){if(d>t&&k.indexOf(d)<0)k.push(d);});return k.sort();}
 // one store row for day d (Stock_Q = opening stock of asOn; earlier days are worked back from it)
-function ttgRow(B,r,d){var code=r[0],stock=+r[2]||0,tgt=+r[3]||0,mtd0=+r[4]||0,yd=+r[5]||0,y0=prevDay(B.asOn),o={s:code,name:r[1],tgt:tgt};
+function ttgRow(B,r,d){var code=r[0],stock=+r[2]||0,tgt=+r[3]||0,mtd0=+r[4]||0,yd=+r[5]||0,y0=prevDay(B.asOn),o;if(B.tg0&&d<B.asOn&&code in B.tg0)tgt=B.tg0[code];o={s:code,name:r[1],tgt:tgt};
   if(B.hist){o.sale=ttgSold(d,code);if(d<B.asOn){var after=0;for(var x=d;x<B.asOn;x=nextDay(x))after+=ttgSold(x,code);o.open=stock+after;}
       else{var sold=0;for(var x2=B.asOn;x2<d;x2=nextDay(x2))sold+=ttgSold(x2,code);o.open=Math.max(0,stock-sold);}
     o.bal=Math.max(0,o.open-o.sale);o.has=!!ttgSaleDay(d);
@@ -4649,7 +4657,7 @@ function slgRaw(){
     if(c0<=me){P.cdl=sp(c0,end);CDL.rows.forEach(function(r){var o=Math.max(0,r[2]-sum(r,CDL.asOn,c0)),z=C[r[0]]=C[r[0]]||{o:0,q:0};z.o+=o;z.q+=Math.max(0,Math.min(o,sum(r,c0,mx)));});
      Object.keys(C).forEach(function(s){var z=C[s];if(z.o>0)R.cdl[s]={v:z.q/z.o,x:n0(z.q)+' of '+n0(z.o)+' qty sold'+since(c0),k:pc(z.q/z.o*100)};});}}
   var B=ttgBase();if(B){var td=ttgDates(B).filter(function(d){return d<t&&d.slice(0,7)===mon&&ttgSaleDay(d);}).pop();
-    if(td){P.ttg=sp(m1,td);B.rows.forEach(function(r){var o=ttgRow(B,r,td),g=o.tgt*(+td.slice(8));if(g>0)R.ttg[o.s]={v:o.mtd/g,x:n0(o.mtd)+' sold vs '+n0(g)+' target till '+fD(td),k:pc(o.mtd/g*100)};});}}
+    if(td){P.ttg=sp(m1,td);B.rows.forEach(function(r){var o=ttgRow(B,r,td),n=+td.slice(8),nb=B.tg0&&r[0] in B.tg0&&B.asOn.slice(0,7)===mon?Math.min(n,+B.asOn.slice(8)-1):0,g=(nb?B.tg0[r[0]]:0)*nb+(+r[3]||0)*(n-nb);if(g>0)R.ttg[o.s]={v:o.mtd/g,x:n0(o.mtd)+' sold vs '+n0(g)+' target till '+fD(td),k:pc(o.mtd/g*100)};});}}
   var W=slrRaw(mon);Object.assign(R,W.R);Object.assign(P,W.per);
   return {R:R,mon:mon,m:m,per:P};}
 // points
@@ -4840,6 +4848,56 @@ function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.rm)rmGo(e.data.rm);});
 })();
 </script>
+<script>
+// ===== SURF EXCEL 7KG TRACKER (29 Dec) – Daily KPI's Trackers, same working as Tata Tea Gold =====
+// Stock and daily target per store come from the "Surf Excel-7kg" sheet of Ajay's Excel (agRead), kept in ECOM_Uploads with tag __SRF__.
+// Day sale comes from the sale file uploads (article SRF_ART). Stock = opening stock of asOn, less every sale from asOn.
+var SRF_TAG='__SRF__',SFP={d:'',so:'asc'},SRF_IC='<path d="M6 8h12l1 13H5L6 8z"/><path d="M8 8V4h8v4"/><path d="M9 14c1 1 2 1 3 0s2-1 3 0"/>';
+(function(){var b=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.srfUp=e.filter(function(x){return x.zname===SRF_TAG;});d.ecom=e.filter(function(x){return x.zname!==SRF_TAG;});return b(d);};})();
+function srfBase(){var U=((S.data&&S.data.srfUp)||[]).filter(function(x){return x.st&&x.st.srf;}),u=U[U.length-1];return u?{asOn:u.st.srf.asOn,rows:u.st.srf.rows,at:u.at,by:u.by}:null;}
+function srfDates(B){var k=[],t=todayStr();for(var d=B.asOn;d<=t;d=nextDay(d))k.push(d);return k.length?k:[B.asOn];}
+function srfRow(B,r,d){var o={s:r[0],name:r[1],tgt:+r[3]||0,sold:0},q=agQty(d,r[0],SRF_ART);for(var x=B.asOn;x<d;x=nextDay(x))o.sold+=agQty(x,r[0],SRF_ART)||0;
+  o.has=q!=null;o.sale=q||0;o.open=Math.max(0,(+r[2]||0)-o.sold);o.bal=Math.max(0,o.open-o.sale);o.sold+=o.sale;o.ach=o.tgt?o.sale/o.tgt*100:0;o.days=o.tgt?o.bal/o.tgt:0;return o;}
+function openSrf(){SFP.d=todayStr();S.view='srf';render();window.scrollTo(0,0);}
+function srfPick(d){var t=todayStr();SFP.d=SFP.d===d?t:d;render();}
+function agUpBtn(t){return upOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ '+t+'<input type="file" accept=".xlsx,.xls" style="position:absolute;width:1px;height:1px;opacity:0" onchange="agRead(this.files[0])"></label>':'';}
+function srfDay(x){return x<3?['#F4705E','#3b0a03']:x<7?['#FFD966','#3a2a00']:['#57CA08','#102a00'];}
+function srfTot(R){var T={open:0,tgt:0,sale:0,bal:0,sold:0};R.forEach(function(r){Object.keys(T).forEach(function(k){T[k]+=r[k];});});T.ach=T.tgt?T.sale/T.tgt*100:0;T.days=T.tgt?T.bal/T.tgt:0;T.has=R.some(function(r){return r.has;});return T;}
+function vSrf(){var B=srfBase();
+  if(!B)return '<div class="glass pad"><b>The Surf Excel 7kg stock and target list is not uploaded yet.</b><div class="sub" style="margin:6px 0 10px">'+(upOk()?'Upload the Excel with the sheet Surf Excel-7kg (Store, Art Number, Stock Qty, TGT).':'It shows here once the list is uploaded.')+'</div>'+agUpBtn('Stock and target Excel')+'</div>';
+  var ds=srfDates(B);if(ds.indexOf(SFP.d)<0)SFP.d=ds[ds.length-1];var d=SFP.d,R=B.rows.map(function(r){return srfRow(B,r,d);}),T=srfTot(R),so=SFP.so,c=ttgCol(T.ach);
+  var met=R.filter(function(r){return r.tgt&&r.sale>=r.tgt;}).length,low=R.filter(function(r){return r.tgt&&r.days<3;}).length,chip=function(x){var k=srfDay(x);return '<span class="chip" style="background:'+k[0]+';color:'+k[1]+'">'+x.toFixed(1)+'</span>';};
+  R.sort(function(a,b){return so==='site'?a.s.localeCompare(b.s):(so==='desc'?b.ach-a.ach:a.ach-b.ach)||a.s.localeCompare(b.s);});
+  var q3s=last3().map(function(x){return agUp(x)?B.rows.reduce(function(t,r){return t+agQty(x,r[0],SRF_ART);},0):null;}),qs=function(o,q){return o.has?n0(q):'–';};
+  var cells=function(r,b){var w=function(x){return b?'<b>'+x+'</b>':x;};return '<td>'+w(n0(r.open))+'</td><td>'+w(n0(r.tgt))+'</td><td><b>'+qs(r,r.sale)+'</b></td><td>'+(r.has?ttgChip(r.ach):'–')+'</td><td>'+w(n0(r.bal))+'</td><td>'+w(n0(r.sold))+'</td><td>'+(r.tgt?chip(r.days):'–')+'</td>';};
+  var kp=function(l,v,n,x){return '<div class="kpi glass'+(x?' pk':'')+'"><span>'+l+'</span><b>'+v+'</b><span>'+n+'</span></div>';};
+  return '<div class="toolbar"><select aria-label="Date" onchange="SFP.d=this.value;render()">'+ds.slice(-8).reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+(agUp(x)?'':' – no sale upload yet')+'</option>';}).join('')+'</select><span class="sub" style="margin-left:auto">Opening stock of '+fD(B.asOn)+(B.by?' · list by '+esc(B.by):'')+'</span><span class="snapbtns">'+agUpBtn('New list')+' <button class="btn sm" onclick="snapshot(\'srfSnap\',\'Surf-Excel-7kg\')">📷 Snapshot</button> <button class="btn ghost sm" onclick="srfXl()">⬇ Excel</button></span></div>'+
+   '<div class="fltbar"><span class="sub">Sort Ach %:</span>'+[['asc','Low → High'],['desc','High → Low'],['site','By site']].map(function(o){return '<button class="chipbtn'+(so===o[0]?' on':'')+'" onclick="SFP.so=\''+o[0]+'\';render()">'+o[1]+'</button>';}).join('')+win3(q3s,{sel:d,can:function(x){return ds.indexOf(x)>=0;},fn:'srfPick'})+'</div>'+
+   '<div id="srfSnap"><div class="kpis">'+kp('OPENING STOCK',n0(T.open),'Previous sale deducted')+kp('DAY TARGET',n0(T.tgt),'Per store, from the list')+kp('DAY SALE QTY',qs(T,T.sale),T.has?met+' of '+R.length+' stores met target':'No sale upload yet')+kp('ACH %','<span style="font-size:inherit;color:'+c[0]+'">'+(T.has?pc(T.ach):'–')+'</span>','Sale ÷ target')+kp('BALANCE STOCK',n0(T.bal),low+' stores under 3 days',1)+kp('TOTAL SOLD',n0(T.sold),'From '+fD(B.asOn))+'</div>'+
+   '<div class="glass pad"><div class="snaphead"><b>SURF EXCEL 7KG · STORE-WISE</b><span>'+fDay(d)+'</span></div><div class="tw"><table><thead><tr><th>Site</th><th style="text-align:left">Store</th><th>Opening Stock</th><th>Day Target</th><th>Day Sale</th><th style="cursor:pointer" onclick="SFP.so=SFP.so===\'asc\'?\'desc\':\'asc\';render()" title="Tap to sort">Ach % '+(so==='desc'?'▼':so==='asc'?'▲':'⇅')+'</th><th>Balance Stock</th><th>Sold since '+fD(B.asOn)+'</th><th>Days of stock</th></tr></thead><tbody>'+
+   R.map(function(r){return '<tr><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>'+cells(r)+'</tr>';}).join('')+'</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td>'+cells(T,1)+'</tr></tfoot></table></div>'+
+   '<div class="sub" style="margin-top:8px">Day sale comes from the sale file uploads (article '+SRF_ART+'). Days of stock = balance stock ÷ daily target.</div></div></div>';}
+function srfXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');xlLoad().then(srfXl).catch(function(e){toast(e.message||'Excel tools could not load');});return;}var B=srfBase();if(!B)return;var d=SFP.d;
+  var L=[['Store','Store Name','Art Number','Art Name','Opening Stock','Day TGT','Day Sale','ACH %','Balance Stock','Total Sold']].concat(B.rows.map(function(r){var o=srfRow(B,r,d);return [o.s,o.name,SRF_ART,'SURF EXCEL-DT_PWDR-EASY WASH-7KG',o.open,o.tgt,o.has?o.sale:'',o.has&&o.tgt?Math.round(o.ach*10)/1000:'',o.bal,o.sold];}));
+  var ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[7,28,12,36,13,9,9,8,13,10].map(function(w){return {wch:w};});for(var i=2;i<=L.length;i++){var c=ws['H'+i];if(c)c.z='0.0%';}
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Surf Excel 7kg');try{XLSX.writeFile(wb,'Surf_Excel_7kg_'+d.slice(8,10)+'_'+MON[+d.slice(5,7)-1]+'.xlsx');}catch(e){toast('Download not available here');}}
+// AM: an Excel with store lists (Store, Art Number, Stock Qty, TGT) for Tata Tea Gold 500g and / or Surf Excel 7kg, any sheet names
+function agLists(wb,file){var L={};wb.SheetNames.forEach(function(n){var g=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),hi=-1,c;
+   g.slice(0,10).some(function(r,i){var h=r.map(function(x){return String(x).trim().toLowerCase();}),ix=function(re){return h.findIndex(function(x){return re.test(x);});};c=[ix(/^(store|site|plant)( code)?$/),ix(/^(store wise|store name|site name|plant name)$/),ix(/^(art|article|material)( number| no\.?| code)?$/),ix(/^(stock( qty)?|stock_q|cl stk.*)$/),ix(/^(tgt|target|day tgt|yd tgt)$/)];if(c[0]>=0&&c[2]>=0&&c[3]>=0&&c[4]>=0){hi=i;return true;}});
+   if(hi<0)return;g.slice(hi+1).forEach(function(r){var s=String(r[c[0]]).trim().toUpperCase(),a=String(r[c[2]]).trim(),k=a===TTG_ART?'ttg':a===SRF_ART?'srf':'';if(!k||!/^HJ\d{2}$/.test(s))return;
+    (L[k]=L[k]||[]).push([s,String(c[1]>=0?r[c[1]]:s).replace(/^HJ\d{2}\s*-\s*/i,'').replace(/\s+/g,' ').trim(),Math.max(0,Math.round(+r[c[3]]||0)),Math.max(0,Math.round(+r[c[4]]||0))]);});});
+  if(!L.ttg&&!L.srf)return null;
+  // the list is opening stock of the date in the file name ("Sale Drive 29 Dec"), else of today
+  var t=todayStr(),m=String(file).match(/(\d{1,2})[ _-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i),d='';if(m){d=t.slice(0,4)+'-'+pad('janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase())/3+1)+'-'+pad(+m[1]);if(d>nextDay(t))d=(+d.slice(0,4)-1)+d.slice(4);}
+  L.asOn=d&&d>=prevDay(prevDay(prevDay(t)))?d:t;return L;}
+function agSave(L,file){var at=nowStr(),put=function(k,tm,tag,st){return function(){return L[k]?api('ecomUpload',{snap:{date:'2099-12-30',time:tm,file:String(file).slice(0,100),zname:tag,st:st},at:at}):null;};};
+  return Promise.resolve().then(put('ttg','00:02',TTG_TAG,{ttg:{asOn:L.asOn,rows:L.ttg}})).then(put('srf','00:05',SRF_TAG,{srf:{asOn:L.asOn,rows:L.srf}})).then(function(){toast([L.ttg?'Tata Tea Gold: '+L.ttg.length+' stores':'',L.srf?'Surf Excel: '+L.srf.length+' stores':''].filter(Boolean).join(' · ')+' saved, opening stock of '+fD(L.asOn)+'.');return refresh();});}
+function agRead(f){if(!f)return;xlLoad().then(function(){return f.arrayBuffer();}).then(function(buf){var L=agLists(XLSX.read(new Uint8Array(buf),{type:'array'}),f.name);if(!L)throw new Error('No Tata Tea Gold or Surf Excel store list found in this file.');return agSave(L,f.name);}).catch(function(e){toast(e.message||String(e));});}
+(function(){var bc=snapCaption;snapCaption=function(){return S.view==='srf'?'Surf Excel 7kg · '+fD(SFP.d||todayStr())+(agAt(SFP.d)?' · Sale file of '+fT(agAt(SFP.d)):''):bc.apply(this,arguments);};
+ var bk=window.vKpi;window.vKpi=function(){var h=bk(),i=h.lastIndexOf('</div>'),
+  tl='<button class="tile glass" onclick="openSrf()"><div class="ic" style="background:#1565C0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SRF_IC+'</svg></div><h3>Surf Excel 7kg Tracker</h3><p>Store-wise Surf Excel 7kg sale against the daily target. Stock reduces with every sale file upload.</p></button>';return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
+ var b0=render0;render0=function(){if(S.view!=='srf'||!S.data)return b0.apply(this,arguments);ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('tabs').classList.add('hidden');$('trkName').textContent='Surf Excel 7kg Tracker';$('view').innerHTML=vSrf();};})();
+</script>
 <style>
 /* Today's Agenda (was Weekend Agenda): plain data tables */
 .wka h2{margin:0 0 4px}.wka .card{margin-bottom:14px}.wka .scr{overflow-x:auto}
@@ -4854,6 +4912,7 @@ function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user
 body.snapping .wka .scr{overflow:visible}body.snapping .wka .all th:first-child,body.snapping .wka .all td:first-child{position:static}
 .wka th.s{cursor:pointer}.wka .ar{font-size:11px;opacity:.85}.wka .ar.on{opacity:1}
 body.snapping #wkaSt.wide{width:max-content}
+.wka .wkl{color:#2F4FC4;font-weight:700;font-size:12px;white-space:nowrap}.wka .wkc{min-width:58px;font-size:12.5px;color:#55617a}.wka .pt td.l .sub{font-size:11.5px;font-weight:400;white-space:normal}.wka .pt th:not(.l){width:15%}
 @media(max-width:600px){.wka table{font-size:12px}.wka td,.wka th{padding:6px 5px}.wka .all .nm{display:none}.wka table.tg td.l{min-width:0!important;overflow-wrap:normal!important}.wka table.tg td:first-child{white-space:nowrap!important}.wka table.tg{font-size:11.5px}.wka table.tg td,.wka table.tg th{padding:6px 2px}.wka table.tg th{white-space:normal;font-size:10.5px;line-height:1.2;vertical-align:bottom}.wka table.tg th .ar{display:block}.wka table.tg td .chip{padding:3px 4px;font-size:10.5px}.wka table.tg{font-size:11px}.wka table:not(.all) td.l{white-space:normal;overflow-wrap:anywhere;min-width:78px}.wka tr.mc td.l{padding-left:10px}.wka tr.mc .sub{display:none}.wka td .chip{padding:3px 6px;font-size:11px}}
 </style>
 <script>
@@ -4873,7 +4932,55 @@ var WKA=[['Mens Socks',{'113070001':'MSE_A_SOCKS','113010025':'MSE_SW_UNISEX SOC
  ['Tea',{'312020312':'TEA(P)'}],
  ['Mixer Grinder',{'263010012':'CDIT_MIXER GRINDER'}]];
 var WKB=WKA.length,WKO=[WKB].concat(WKA.map(function(x,i){return i;})),WKA_TAG='__WKA__';   // WKB: index of ABV; WKO: display order, ABV first
-var WKS={it:-1,sk:'',sd:1,op:{},op2:{},d:'',t:0};   // it: item shown in the store table (-1 = all, WKB = ABV); sk: sort "item|column"
+// 29 Dec: three parts. Apparel = the first 6 items above (value, TY vs LY). GM and FMCG = Ajay's list with his names and targets:
+// t = pieces per store for the day, g = growth % over LY (sale value). a: articles, sale from the sale file uploads; m: whole MCs, from the live sale.
+var WKG_FROM='2026-12-29',WKG=[
+ {p:'GM',n:'Bajaj/ Usha Dry Iron 1000W',t:10,a:{'1265004540':'980-DRYIRON-PPLR-750W/1000W-BAJAJ-6-15','1265014122':'1499-USHA EI2102 DRYIRON BLK 1000W-12-26','1265014063':'1540-BAJAJ DRYIRON DX4 1000W-6-26'}},
+ {p:'GM',n:'Tandem Cook & Serve 3 Ply',t:5,a:{'1265013677':'1799-TANDEM-3PLY-COOK&SRVE-WGL-3L-K-4-26','1265011323':'1999-TANDEM-3PLY-COOK&SRVE-WGL-3L-K-4-24'}},
+ {p:'GM',n:'Airfryer',t:1,m:{'263010028':'CDIT_FRYER'}},
+ {p:'GM',n:'Blanket',g:20,m:{'222000007':'HF_BF_BLANKET'}},
+ {p:'GM',n:'Mattress',t:6,m:{'222000004':'HF_BF_MATTRESS'}},
+ {p:'FMCG',n:'TATA PREMIUM',t:20,a:{'1310001970':'TATA-TEA-PREMIUM-1KG-12PK-PP'}},
+ {p:'FMCG',n:'FIRST CROP BISCUITS',t:100,a:{'1310018701':'FIRST CROP BUTTER COOKIE 200GM-50PK'}},
+ {p:'FMCG',n:'NAMKEEN',t:30,a:{'1310019553':'FIRST CROP KHATTA-MEETHA 1KG-14PK','1310019554':'FIRST CROP NAVRATAN 1KG-14PK','1310019555':'FIRST CROP ALOO BHUJIA 1KG-14PK','1310020421':'FIRST CROP ALL IN ONE MIXTURE 1KG-14PK','1310020423':'FIRST CROP TEEKHA MEETHA MXTR 1KG-14PK'}},
+ {p:'FMCG',n:'ALMOND (P)',g:25,m:{'342020301':'ALMOND (P)'}}];
+var WKX=100,WKP={'-2':'GM','-3':'FMCG'};   // store table: WKX+i = item i of WKG, -2 / -3 = all GM / FMCG items
+function wkgOn(){return wkaDay()>=WKG_FROM;}
+function wkaO(){return wkgOn()?[WKB,0,1,2,3,4,5]:WKO;}
+function wkgOf(p){return WKG.map(function(w,i){return i;}).filter(function(i){return WKG[i].p===p;});}
+// x.q[i] = {s: sale (null: not uploaded), t: target, l: LY, c: {code: sale}} for every store row and the total
+function wkgCalc(c,o){var d=wkaDay(),st={},mi={};(o.stores||[]).forEach(function(s,i){st[i]=s[0];});
+ var z=function(){return WKG.map(function(){return {s:0,t:0,l:0,c:{}};});};c.T.q=z();c.R.forEach(function(x){x.q=z();});var by={};c.R.forEach(function(x){by[x.s]=x;});
+ (o.mcs||[]).forEach(function(m,i){WKG.forEach(function(w,g){if(w.m&&w.m[String(m[0])])mi[i]=[g,String(m[0])];});});
+ (o.rows||[]).forEach(function(r){var m=mi[r[1]],x=by[st[r[0]]];if(!m||!x)return;var w=WKG[m[0]],q=x.q[m[0]],v=+r[w.g?3:2]||0;q.s+=v;q.l+=+r[w.g?5:4]||0;q.c[m[1]]=(q.c[m[1]]||0)+v;});
+ WKG.forEach(function(w,g){c.R.forEach(function(x){var q=x.q[g];if(w.a){if(!agUp(d))q.s=null;else Object.keys(w.a).forEach(function(a){var n=agQty(d,x.s,a);q.c[a]=n;q.s+=n;});}q.t=w.g?q.l*(1+w.g/100):w.t;
+   var T=c.T.q[g];T.t+=q.t;T.l+=q.l;if(q.s===null)T.s=null;else T.s+=q.s;Object.keys(q.c).forEach(function(k){T.c[k]=(T.c[k]||0)+q.c[k];});});});}
+function wkgAch(q){return q.s===null||!q.t?null:q.s/q.t*100;}
+function wkgPc(q){var p=wkgAch(q);return p===null?(q.s>0?wkaPc([q.s,0]):'–'):ttgChip(p);}
+function wkgN(v){return v===null?'–':n0(v);}
+function wkgTd(q,w){return (w.g?'<td class="b">'+n0(q.l)+'</td>':'')+'<td'+(w.g?'':' class="b"')+'>'+n0(q.t)+'</td><td><b>'+wkgN(q.s)+'</b></td><td>'+(q.s===null?'–':wkaDf([q.s,q.t]))+'</td><td>'+wkgPc(q)+'</td>'+(w.g?'<td>'+wkaPc([q.s,q.l])+'</td>':'');}
+function wkgTgt(w){return w.g?w.g+'% growth over LY':w.t+(w.t===1?' pc':' pcs')+' per store';}
+function wkaGo(k){if(isStoreId())return;if(k==='eoss')openTracker('eoss');else if(k==='ttg')openTtg();else openSrf();}
+function wkaLink(k,t){return isStoreId()?'':'<button class="btn sm ghost nosnap" onclick="wkaGo(\''+k+'\')">'+t+' ›</button>';}
+function wkaLinks(){return wkgOn()&&!isStoreId()?'<div class="glass pad card nosnap"><b>Open tracker:</b> <span style="display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:4px">'+wkaLink('eoss','Apps Winter EOSS')+wkaLink('ttg','Tata Tea Gold 500g')+wkaLink('srf','Surf Excel 7kg')+'</span></div>':'';}
+// Tata Tea Gold and Surf Excel lines of the FMCG part: figures of their own trackers (AM: all stores of the list, others: own store)
+function wkaTrk(k,n){var am=liveOk(),me=String((S.user||{}).store||'').toUpperCase(),d=wkaDay(),B=k==='ttg'?ttgBase():srfBase(),R=B?B.rows.filter(function(r){return am||r[0]===me;}).map(function(r){return k==='ttg'?ttgRow(B,r,d):srfRow(B,r,d);}):[],
+  T=srfTot(R),q={t:T.tgt,s:R.length&&T.has?T.sale:null};
+  return '<tr'+(isStoreId()?'':' class="r" onclick="wkaGo(\''+k+'\')"')+'><td class="l"><b>'+n+'</b>'+(isStoreId()?'':' <span class="wkl nosnap">Open tracker ›</span>')+'<div class="sub">'+(R.length?(am?R.length+' stores, target store-wise':'store target'):'Stock and target list not loaded yet')+'</div></td>'+(R.length?wkgTd(q,{}):'<td class="b">–</td><td>–</td><td>–</td><td>–</td>')+'</tr>';}
+function wkgCard(c,p,no){var L=wkgOf(p);return '<div class="glass pad card"><h2>PART '+no+' · <em>'+p+'</em></h2><div class="sub" style="margin-bottom:10px">'+(p==='GM'?'CDIT and home furnishing · ':'')+'sale against target<span class="nosnap"> · tap an item for its articles</span></div><div class="scr"><table class="pt"><thead><tr><th class="l">Item</th><th>Target</th><th>TY Sale</th><th>Diff</th><th>Ach %</th></tr></thead><tbody>'+
+  L.map(function(i){var w=WKG[i],q=c.T.q[i],k=WKX+i,op=WKS.op[k],m=w.a||w.m;return '<tr class="r" onclick="WKS.op['+k+']=!WKS.op['+k+'];render()"><td class="l"><b>'+esc(w.n)+'</b> <span class="sub nosnap">'+(op?'▾':'▸')+'</span><div class="sub">'+wkgTgt(w)+(w.g?' · in ₹ · LY '+n0(q.l):'')+'</div></td>'+wkgTd(q,{})+'</tr>'+
+   (op?Object.keys(m).map(function(a){return '<tr class="mc"><td class="l" colspan="2">'+esc(m[a])+' <span class="sub">'+a+'</span></td><td>'+(q.s===null?'–':n0(q.c[a]||0))+'</td><td></td><td></td></tr>';}).join(''):'');}).join('')+
+  (p==='FMCG'?wkaTrk('ttg','TATA TEA GOLD 500G')+wkaTrk('srf','SURF EXCEL 7KG'):'')+'</tbody></table></div></div>';}
+function wkgVal(x,i,c){var q=x.q[i];return c==='T'?q.t:c==='L'?q.l:q.s===null?null:c==='S'?q.s:c==='D'?q.s-q.t:c==='G'?(q.l?q.s/q.l:null):wkgAch(q);}
+function wkgTh(i,s){var w=WKG[i];return (s?[['T','Target'],['S','Sale'],['P','Ach %']]:[].concat(w.g?[['L','LY']]:[],[['T',w.g?'Target (LY +'+w.g+'%)':'Target'],['S','TY Sale'],['D','Diff'],['P','Ach %']],w.g?[['G','Growth %']]:[])).map(function(c,j){var k=(WKX+i)+'|'+c[0];return '<th class="s'+(j?'':' b')+'" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+c[1]+wkaAr(k)+'</th>';}).join('');}
+function wkgStores(c){var it=WKS.it,all=it<0,L=all?wkgOf(WKP[it]):[it-WKX],w=WKG[L[0]],m=w.a||w.m,multi=!all&&Object.keys(m).length>1,R=wkaSorted(c);
+ var td=function(x){return L.map(function(i){var q=x.q[i];return all?'<td class="b">'+n0(q.t)+'</td><td><b>'+wkgN(q.s)+'</b></td><td>'+wkgPc(q)+'</td>':wkgTd(q,w);}).join('');};
+ return (all?'':'<div class="sub" style="margin-bottom:8px">Target: '+wkgTgt(w)+(w.g?' · sale value in ₹':'')+'</div>')+'<div class="scr"><table class="'+(all?'all':'')+'"><thead>'+(all?'<tr><th class="l"></th>'+L.map(function(i){return '<th class="c b" colspan="3">'+esc(WKG[i].n)+(WKG[i].g?' (₹)':'')+'</th>';}).join('')+'</tr>':'')+'<tr>'+wkaThS(it+'|s','Store')+L.map(function(i){return wkgTh(i,all);}).join('')+'</tr></thead><tbody>'+
+  R.map(function(x){var op=multi&&WKS.op2[x.s];return '<tr'+(multi?' class="r" onclick="WKS.op2[\''+x.s+'\']=!WKS.op2[\''+x.s+'\'];render()"':'')+'><td class="l"><b>'+esc(x.s)+'</b> <span class="nm">'+esc(srTitle(x.n))+'</span>'+(multi?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+td(x)+'</tr>'+
+   (op?Object.keys(m).map(function(a){return '<tr class="mc"><td class="l" colspan="2">'+esc(m[a])+'</td><td>'+(x.q[L[0]].s===null?'–':n0(x.q[L[0]].c[a]||0))+'</td><td></td><td></td></tr>';}).join(''):'');}).join('')+'<tr class="tot"><td class="l">Total</td>'+td(c.T)+'</tr></tbody></table></div>';}
+function wkaSorted(c){var k=wkaSk().split('|'),R=c.R.slice();if(k[1])R.sort(function(a,b){if(k[1]==='s'||k[1]==='n')return WKS.sd*(k[1]==='n'?srTitle(a.n).localeCompare(srTitle(b.n)):a.s.localeCompare(b.s));
+  var f=+k[0]>=WKX?function(x){return wkgVal(x,k[0]-WKX,k[1]);}:function(x){return wkaVal(x,k[0],k[1]);},p=f(a),q=f(b);return p===null||q===null?(p===null)-(q===null)||a.s.localeCompare(b.s):WKS.sd*(p-q)||a.s.localeCompare(b.s);});return R;}   // no figure: always last
+var WKS={it:WKB,sk:'',sd:1,op:{},op2:{},d:'',t:0};   // it: item shown in the store table (-1 = all, WKB = ABV, which opens first); sk: sort "item|column"
 function wkaOk(){return !!S.user;}
 function wkaTitle(d){return "Today's Agenda - "+fD(d||todayStr());}
 function wkaSn(d){var L=S.data&&S.data.live;return !L?null:L.date===d?L:(L.days&&L.days[d])||null;}
@@ -4905,40 +5012,48 @@ function wkaTd(v,i,tg,bs){return (i===WKB?'<td class="b"><b>'+(bs?n0(bs):'–')+
 function wkaMcs(x,g){return Object.keys(WKA[g][1]).map(function(c){return [WKA[g][1][c],c,x.mc[c]||[0,0]];});}
 function wkaVal(x,i,c){var v=x.v[i];return c==='z'?x.bs||0:c==='e'?(x.bs&&v[0]?Math.round(v[0])-Math.round(x.bs):null):c==='a'?x.tg||0:c==='b'?(x.tg&&v[0]?v[0]-x.tg:0):c==='t'?v[0]:c==='l'?v[1]:c==='d'?v[0]-v[1]:v[1]>0?v[0]/v[1]-1:v[0]>0?1e9:-1e9;}
 // the sort in use: "item|column"; one item opens on Diff, worst first
-function wkaSk(){return WKS.sk||(WKS.it<0?'':WKS.it+'|d');}
+function wkaSk(){return WKS.sk||(WKS.it<0?'':WKS.it+(WKS.it>=WKX?'|P':'|d'));}
 function wkaAr(k){return wkaSk()===k?' <span class="ar on">'+(WKS.sd>0?'▲':'▼')+'</span>':' <span class="ar nosnap">⇅</span>';}
 function wkaThS(k,t){return '<th class="l s" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+t+wkaAr(k)+'</th>';}
 function wkaSort(k){if(wkaSk()===k)WKS.sd=-WKS.sd;else{WKS.sk=k;WKS.sd=1;}render();}
 function wkaIt(i){WKS.it=i;WKS.sk='';WKS.sd=1;WKS.op2={};render();}
 function wkaTh(i){return (i===WKB?[['z','TD ABV Base']]:[]).concat([['t','TY']],i===WKB?[['e','Diff vs TD Base']]:[],[['l','LY'],['d','Diff'],['g',i===WKB?'Growth %':'%']],i===WKB&&wkaTgs()?[['a','Target'],['b','vs Tgt']]:[]).map(function(c,j){var k=i+'|'+c[0];return '<th class="s'+(j?'':' b')+'" title="Tap to sort" onclick="wkaSort(\''+k+'\')">'+c[1]+wkaAr(k)+'</th>';}).join('');}
-function wkaItems(c){return '<div class="glass pad card" id="wkaIt"><h2>'+(liveOk()?'ITEM-WISE <em>TOTAL</em>':'YOUR STORE <em>'+esc(c.R[0].s+' '+srTitle(c.R[0].n)).toUpperCase()+'</em>')+'</h2><div class="sub" style="margin-bottom:10px">'+(liveOk()?c.R.length+' stores together · ':'')+'sale value in ₹<span class="nosnap"> · tap an item for its MCs</span></div><div class="scr"><table><thead><tr><th class="l">Item</th><th>TY</th><th>LY</th><th>Diff</th><th>%</th></tr></thead><tbody>'+
-  WKO.map(function(i){var v=c.T.v[i],mc=i<WKB,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+(!mc&&c.T.bs?'<tr><td class="l tgl" colspan="5">TD ABV Base <b>'+n0(c.T.bs)+'</b> <span class="sub">full day'+(c.R.length>1?', average of stores':'')+'</span>'+(v[0]?' · TY vs base '+wkaDf([v[0],c.T.bs]):'')+'</td></tr>':'')+(!mc&&c.T.tg?'<tr><td class="l tgl" colspan="5">ABV Target <b>'+n0(c.T.tg)+'</b> · TY vs target '+(v[0]?wkaDf([v[0],c.T.tg])+' '+wkaPc([v[0],c.T.tg]):'–')+'</td></tr>':'')+
-   (op?wkaMcs(c.T,i).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+' <span class="sub">'+m[1]+'</span></td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+'</tbody></table></div></div>';}
-function wkaStores(c){var it=WKS.it,L=it<0?WKO:[it],k=wkaSk().split('|'),multi=it>=0&&it<WKB&&Object.keys(WKA[it][1]).length>1;
- var R=c.R.slice();if(k[1])R.sort(function(a,b){if(k[1]==='s'||k[1]==='n')return WKS.sd*(k[1]==='n'?srTitle(a.n).localeCompare(srTitle(b.n)):a.s.localeCompare(b.s));
-  var p=wkaVal(a,k[0],k[1]),q=wkaVal(b,k[0],k[1]);return p===null||q===null?(p===null)-(q===null)||a.s.localeCompare(b.s):WKS.sd*(p-q)||a.s.localeCompare(b.s);});   // no figure: always last
- return '<div class="glass pad card'+(it<0?' wide':'')+'" id="wkaSt"><h2 style="display:flex;align-items:center;gap:8px"><span>STORE-WISE <em>'+(it<0?'ALL ITEMS':esc(wkaName(it).toUpperCase()))+'</em></span><button class="btn sm nosnap" style="margin-left:auto;font-size:12.5px" onclick="snapshot(\'wkaSt\',\'Store-wise\')">📷 Snapshot</button></h2>'+
-  '<div class="fseg2 nosnap" style="margin-top:8px">'+[-1].concat(WKO).map(function(i){return '<button class="'+(it===i?'on':'')+'" onclick="wkaIt('+i+')">'+(i<0?'All items':esc(wkaName(i)))+'</button>';}).join('')+'</div>'+
-  '<div class="sub nosnap" style="margin-bottom:8px">Tap a heading to sort: ▲ low to high, ▼ high to low'+(multi?' · tap a store for its MCs':'')+'.</div>'+
+function wkaItems(c){var g=wkgOn();return '<div class="glass pad card"'+(g?'':' id="wkaIt"')+'><h2>'+(g?'ABV AND PART 1 · <em>APPAREL</em>'+(liveOk()?'':' · '+esc(c.R[0].s+' '+srTitle(c.R[0].n))):liveOk()?'ITEM-WISE <em>TOTAL</em>':'YOUR STORE <em>'+esc(c.R[0].s+' '+srTitle(c.R[0].n)).toUpperCase()+'</em>')+'</h2><div class="sub" style="margin-bottom:10px">'+(liveOk()?c.R.length+' stores together · ':'')+'sale value in ₹<span class="nosnap"> · tap an item for its MCs</span></div><div class="scr"><table><thead><tr><th class="l">Item</th><th>TY</th><th>LY</th><th>Diff</th><th>%</th></tr></thead><tbody>'+
+  wkaO().map(function(i){var v=c.T.v[i],mc=i<WKB,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+(!mc&&c.T.bs?'<tr><td class="l tgl" colspan="5">TD ABV Base <b>'+n0(c.T.bs)+'</b> <span class="sub">full day'+(c.R.length>1?', average of stores':'')+'</span>'+(v[0]?' · TY vs base '+wkaDf([v[0],c.T.bs]):'')+'</td></tr>':'')+(!mc&&c.T.tg?'<tr><td class="l tgl" colspan="5">ABV Target <b>'+n0(c.T.tg)+'</b> · TY vs target '+(v[0]?wkaDf([v[0],c.T.tg])+' '+wkaPc([v[0],c.T.tg]):'–')+'</td></tr>':'')+
+   (op?wkaMcs(c.T,i).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+' <span class="sub">'+m[1]+'</span></td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+
+  (g&&!isStoreId()?'<tr class="r nosnap" onclick="wkaGo(\'eoss\')"><td class="l" colspan="5"><b>Apps Winter EOSS</b> <span class="wkl">Open tracker ›</span></td></tr>':'')+'</tbody></table></div></div>';}
+function wkaStores(c){if(!wkgOn()&&(WKS.it>=WKX||WKS.it<-1)){WKS.it=-1;WKS.sk='';}if(wkgOn()&&WKS.it>5&&WKS.it<WKB){WKS.it=-1;WKS.sk='';}
+ var it=WKS.it,gx=it>=WKX||it<-1,L=it<0?wkaO():[it],multi=it>=0&&it<WKB&&Object.keys(WKA[it][1]).length>1;
+ var R=wkaSorted(c);
+ return '<div class="glass pad card'+(it<0?' wide':'')+'" id="wkaSt"><h2 style="display:flex;align-items:center;gap:8px"><span>STORE-WISE <em>'+(it===-1?(wkgOn()?'ABV AND APPAREL':'ALL ITEMS'):it<0?'ALL '+WKP[it]:it>=WKX?esc(WKG[it-WKX].n):esc(wkaName(it).toUpperCase()))+'</em></span><button class="btn sm nosnap" style="margin-left:auto;font-size:12.5px" onclick="snapshot(\'wkaSt\',\'Store-wise\')">📷 Snapshot</button></h2>'+
+  wkaChips()+
+  '<div class="sub nosnap" style="margin-bottom:8px">Tap a heading to sort: ▲ low to high, ▼ high to low'+(multi?' · tap a store for its MCs':it>=WKX&&Object.keys(WKG[it-WKX].a||{}).length>1?' · tap a store for its articles':'')+'.</div>'+(gx?wkgStores(c)+'</div>':
   '<div class="scr"><table class="'+(it<0?'all':it===WKB?'tg':'')+'"><thead>'+(it<0?'<tr><th class="l"></th>'+L.map(function(i){return '<th class="c b" colspan="'+(i===WKB?wkaTgs()?8:6:4)+'">'+wkaName(i)+'</th>';}).join('')+'</tr>':'')+'<tr>'+(it===WKB?wkaThS(it+'|s','Store Code')+wkaThS(it+'|n','Store Name'):wkaThS(it+'|s','Store'))+L.map(wkaTh).join('')+'</tr></thead><tbody>'+
   R.map(function(x){var op=multi&&WKS.op2[x.s];return '<tr'+(multi?' class="r" onclick="WKS.op2[\''+x.s+'\']=!WKS.op2[\''+x.s+'\'];render()"':'')+'><td class="l"><b>'+esc(x.s)+'</b>'+(it===WKB?'</td><td class="l">'+esc(srTitle(x.n)):' <span class="nm">'+esc(srTitle(x.n))+'</span>')+(multi?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+L.map(function(i){return wkaTd(x.v[i],i,x.tg,x.bs);}).join('')+'</tr>'+
    (op?wkaMcs(x,it).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+'</td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+
-  '<tr class="tot"><td class="l"'+(it===WKB?' colspan="2"':'')+'>Total</td>'+L.map(function(i){return wkaTd(c.T.v[i],i,c.T.tg,c.T.bs);}).join('')+'</tr></tbody></table></div></div>';}
+  '<tr class="tot"><td class="l"'+(it===WKB?' colspan="2"':'')+'>Total</td>'+L.map(function(i){return wkaTd(c.T.v[i],i,c.T.tg,c.T.bs);}).join('')+'</tr></tbody></table></div></div>');}
+// item buttons of the store table, grouped by part from 29 Dec
+function wkaChips(){var b=function(i,t){return '<button class="'+(WKS.it===i?'on':'')+'" onclick="wkaIt('+i+')">'+esc(t)+'</button>';},row=function(l,h){return '<div class="fseg2 nosnap" style="margin-top:8px;align-items:center">'+(l?'<b class="wkc">'+l+'</b>':'')+h+'</div>';};
+ if(!wkgOn())return row('',[-1].concat(WKO).map(function(i){return b(i,i<0?'All items':wkaName(i));}).join(''));
+ var g=function(p,a){return b(a,'All '+p)+wkgOf(p).map(function(i){return b(WKX+i,WKG[i].n);}).join('');};
+ return row('Apparel',b(-1,'All')+wkaO().map(function(i){return b(i,wkaName(i));}).join(''))+row('GM',g('GM',-2))+row('FMCG',g('FMCG',-3));}
 function wkaDay(){return wkaDates().indexOf(WKS.d)>=0?WKS.d:todayStr();}
 function vWka(){var ds=wkaDates(),d=wkaDay(),sn=d&&wkaSn(d);
  var bar='<div class="toolbar">'+(sn?(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE · '+lTill(sn)+'</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+lTill(sn)+'</span>'):'')+
   (ds.length>1?'<select aria-label="Date" onchange="WKS.d=this.value;render()">'+ds.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+'</option>';}).join('')+'</select>':'<b>'+fDay(d)+'</b>')+
-  '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(liveOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ ABV base / target<input type="file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0" onchange="wkaTgRead(this.files[0])"></label>':'')+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
- var msg=function(m){return bar+'<div class="glass pad">'+m+'</div>';};
+  '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(liveOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ Upload Excel<input type="file" title="ABV base / target, or the store lists of Tata Tea Gold and Surf Excel" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0" onchange="wkaTgRead(this.files[0])"></label>':'')+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
+ var msg=function(m){return '<div class="wka">'+bar+wkaLinks()+'<div class="glass pad">'+m+'</div></div>';};
  if(!sn)return msg('No live sale for '+fDay(d)+' yet. It appears with the next live sale update.');
  var o=wkaSsr(sn);if(!o)return msg('Loading MC sale…');
  if(o.err)return msg('Could not load the MC sale: '+esc(o.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button>');
  if(o.none||!o.rows)return msg('Store and MC sale is not available for '+fDay(d)+'.');
  var c=wkaCalc(sn,o),am=liveOk();if(!am&&!c.R.length)return msg('No live sale for your store on '+fDay(d)+'. Today\'s Agenda covers the LFL stores.');
- return '<div class="wka">'+bar+wkaItems(c)+(am?wkaStores(c):'')+'<div class="sub">LY is the same weekday last year. ABV is for the whole store (total sale ÷ bills).'+(wkaBase()?' TD ABV Base is the full-day base for '+fD(d)+'; LY is till the same time.':am?' TD ABV Base for '+fD(d)+' is not loaded yet.':'')+(am&&wkaTgs()?' The ABV target for all stores is weighted by each store\'s bills.':'')+'</div></div>';}
+ var g=wkgOn(),at=g&&agAt(d);if(g)wkgCalc(c,o);
+ return '<div class="wka">'+bar+(g?'<div id="wkaIt">':'')+wkaItems(c)+(g?wkgCard(c,'GM',2)+wkgCard(c,'FMCG',3)+'</div>':'')+(am?wkaStores(c):'')+(g?'<div class="sub" style="margin-bottom:6px">Dry Iron, Tandem, Tata Premium, First Crop Biscuits, Namkeen, Tata Tea Gold and Surf Excel take their sale from the sale file upload ('+(at?'last at '+fT(at):'no sale file for '+fD(d)+' yet')+'). Everything else is from the live sale.</div>':'')+'<div class="sub">LY is the same weekday last year. ABV is for the whole store (total sale ÷ bills).'+(wkaBase()?' TD ABV Base is the full-day base for '+fD(d)+'; LY is till the same time.':am?' TD ABV Base for '+fD(d)+' is not loaded yet.':'')+(am&&wkaTgs()?' The ABV target for all stores is weighted by each store\'s bills.':'')+'</div></div>';}
 // AM: Excel with columns Site and ABV Base and / or ABV Target, saved for the day shown
 function wkaTgRead(f){if(!f)return;var d=wkaDay();xlLoad().then(function(){return f.arrayBuffer();}).then(function(buf){
-  var wb=XLSX.read(new Uint8Array(buf),{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=-1,cs,cb,ct;
+  var wb=XLSX.read(new Uint8Array(buf),{type:'array'}),Ls=agLists(wb,f.name);if(Ls)return agSave(Ls,f.name);
+  var g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=-1,cs,cb,ct;
   g.some(function(r,i){var h=r.map(function(x){return String(x).trim().toLowerCase();}),ix=function(re){return h.findIndex(function(x){return re.test(x);});};cs=ix(/^(site|st|store|code|store code|plant)$/);cb=ix(/\bbase\b/);ct=ix(/\b(target|tgt)\b/);if(cs>=0&&(cb>=0||ct>=0)){hi=i;return true;}});
   if(hi<0)throw new Error('Could not find the columns Site and ABV Base or ABV Target.');
   var get=function(c){var o={},n=0;if(c>=0)g.slice(hi+1).forEach(function(r){var s=String(r[cs]).trim().toUpperCase(),t=+r[c];if(/^[A-Z]{2}\d{2}$/.test(s)&&t>0){o[s]=Math.round(t*100)/100;n++;}});return n?o:null;},nb=get(cb),nt=get(ct);
@@ -4952,7 +5067,7 @@ function wkaTgRead(f){if(!f)return;var d=wkaDay();xlLoad().then(function(){retur
   ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('tabs').classList.add('hidden');$('trkName').textContent=wkaTitle(wkaDay());
   var sc=document.querySelector('#wkaSt .scr'),x=sc?sc.scrollLeft:0;$('view').innerHTML=vWka();if(x&&(sc=document.querySelector('#wkaSt .scr')))sc.scrollLeft=x;};
  var bh=vHome;vHome=function(){var h=bh.apply(this,arguments);if(!wkaOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>'+wkaTitle()+'</h3><p>ABV, socks, boxer, hankey, lingerie, almond, tea and mixer grinder.</p></button>';
+  var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>'+wkaTitle()+'</h3><p>ABV, Apparel, GM and FMCG focus items against target.</p></button>';
   var a=g.querySelector('.tile[onclick^="openFcs"]'),b=g.querySelector('.tile[onclick^="openCu"]');if(a)a.insertAdjacentHTML('beforebegin',tl);else if(b)b.insertAdjacentHTML('afterend',tl);else g.insertAdjacentHTML('afterbegin',tl);return t.innerHTML;};
  var bs0=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.wkaUp=e.filter(function(x){return x.zname===WKA_TAG;});d.ecom=e.filter(function(x){return x.zname!==WKA_TAG;});return bs0(d);};
  var bc=snapCaption;snapCaption=function(){if(S.view!=='wka')return bc.apply(this,arguments);var d=wkaDay(),sn=d&&wkaSn(d);return wkaTitle(d)+(sn?(lFull(sn)?' Full Day':' Till '+fT('0000-00-00 '+sn.time)):'');};
