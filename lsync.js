@@ -50,11 +50,24 @@ const appsSsr=async(sdoc,date)=>{const want=date.slice(8,10)+'-'+MN[+date.slice(
   for(const d of links){const pg=await get(d.h);const ex=[...pg.querySelectorAll('a')].map(a=>a.getAttribute('href')).find(h=>h&&/ExportExcel/.test(h));if(!ex)continue;const t=await xl(ex);
     t.slice(1).forEach(r=>{if(r[0]!==want)throw new Error('SSR_DATE_MISMATCH');const q=Math.round(+r[8]||0),v=Math.round(+r[9]||0),lq=Math.round(+r[10]||0),lv=Math.round(+r[11]||0);if(!q&&!v&&!lq&&!lv)return;if(!(r[2] in sk))sk[r[2]]=[r[2],r[3]];if(!(r[6] in mk))mk[r[6]]=[r[6],DIVS.indexOf(d.n),r[7]];rows.push([r[2],r[6],q,v,lq,lv]);});}
   const sl=Object.keys(sk).sort(),ml=Object.keys(mk).sort();return {stores:sl.map(k=>sk[k]),mcs:ml.map(k=>mk[k]),rows:rows.map(r=>[sl.indexOf(r[0]),ml.indexOf(r[1]),r[2],r[3],r[4],r[5]])};};
+const NEWST=['HJ29','HJ30'],AGMC='113070001 113010025 121080001 122060005 131010028 131020023 133010039 133020033 135010034 113010002 113070002 121020001 122060004 121020003 121020004 263010028 222000007 222000004 342020301'.split(' '),
+  AGDIV=DIVS.slice(0,10).concat(['Home Furnishing','Cdit','Food','Staple']);
+// one store's sale of the agenda MCs: {m:{MC:[qty,value]},dt:bill date}; given up (whole) after the time limit or any unreadable page
+const newMcs=async(d,c,end)=>{const sd=[...d.querySelectorAll('a')].map(a=>a.getAttribute('href')).find(x=>x&&/SegDiv/.test(x));if(!sd)throw new Error('NO_DIV');
+  const m={};let dt='';const links=[...(await get(sd)).querySelectorAll('a')].filter(a=>/^\/DivMC/.test(a.getAttribute('href')||'')).map(a=>({n:[...a.querySelectorAll('b')].map(x=>x.textContent.trim())[3],h:a.getAttribute('href')})).filter(x=>AGDIV.indexOf(x.n)>=0);
+  if(!links.length)throw new Error('NO_DIV');
+  for(const l of links){if(Date.now()>end)throw new Error('SLOW');const ex=[...(await get(l.h)).querySelectorAll('a')].map(a=>a.getAttribute('href')).find(h=>h&&/ExportExcel/.test(h));if(!ex)continue;
+    (await xl(ex)).slice(1).forEach(r=>{if(r[2]!==c||AGMC.indexOf(String(r[6]))<0)return;dt=dt||r[0];if(r[0]!==dt)throw new Error('DATE');const o=m[r[6]]||(m[r[6]]=[0,0]);o[0]+=Math.round(+r[8]||0);o[1]+=Math.round(+r[9]||0);});}
+  return {m,dt};};
 const pull=async dt=>{
   await post('DateType='+dt);
-  const tga={},tnames={};
+  const tga={},tnames={},nw={};
   try{const ah=await post('Storestype=ALL');const ar=await get(ulink(ah)||'/User');
-    await Promise.all(slist(ar).map(async s=>{const h=hd(await get(s.h));tga[s.c]=[Math.round((parseFloat(h[3])||0)*1e5),Math.round((parseFloat(h[4])||0)*1e5),parseFloat(h[0])];tnames[s.c]=s.n;}));
+    await Promise.all(slist(ar).map(async s=>{const h=hd(await get(s.h));tga[s.c]=[Math.round((parseFloat(h[3])||0)*1e5),Math.round((parseFloat(h[4])||0)*1e5),parseFloat(h[0])];tnames[s.c]=s.n;
+      // new stores (29 Dec): ABV and the Today's Agenda MCs, as they are not in the LFL pull below
+      if(NEWST.indexOf(s.c)>=0)nw[s.c]={a:parseFloat(h[6])||0,d:s.h};}));
+    const end=Date.now()+90000;
+    await Promise.all(Object.keys(nw).map(async c=>{try{const x=await newMcs(await get(nw[c].d),c,end);nw[c].m=x.m;nw[c].dt=x.dt;}catch(e){if(/NOT_SIGNED_IN/.test(e.message)||e.name==='AbortError')throw e;}}));
   }finally{await post('Storestype=LFL');}
   const homeD=await get('/Home');
   if(homeD.getElementById('selectStoresType')&&homeD.getElementById('selectStoresType').value!=='LFL')throw new Error('NOT_LFL_MODE');
@@ -64,6 +77,8 @@ const pull=async dt=>{
   const ist=new Date(Date.now()+19800000).toISOString(),lud=lu[3]?lu[3]+'-'+MI[lu[2]]+'-'+lu[1]:null,bd=(homeD.getElementById('selectdateVal')||{}).value||'';
   const date=/^\d{4}-\d{2}-\d{2}$/.test(bd)?bd:(lud||ist.slice(0,10));
   const time=(lud&&lud===date&&lu[4])?lu[4]+':'+lu[5]:((lud||ist.slice(0,10))>date?'23:59':ist.slice(11,16));
+  const want=date.slice(8,10)+'-'+MN[+date.slice(5,7)-1]+'-'+date.slice(0,4);
+  Object.keys(nw).forEach(c=>{const x=nw[c],o={};if(x.a>0)o.a=Math.round(x.a*10)/10;if(x.m&&(!x.dt||x.dt===want))o.m=x.m;if(tga[c]&&(o.a||o.m))tga[c][3]=o;});
   const rsd=[...rd.querySelectorAll('a')].map(a=>a.getAttribute('href')).find(h=>h&&/^\/SegDiv/.test(h));
   const sdoc=rsd?await get(rsd):null;
   const region=sdoc?divRead(sdoc):null;
