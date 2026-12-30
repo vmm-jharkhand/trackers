@@ -50,7 +50,7 @@ const appsSsr=async(sdoc,date)=>{const want=date.slice(8,10)+'-'+MN[+date.slice(
   for(const d of links){const pg=await get(d.h);const ex=[...pg.querySelectorAll('a')].map(a=>a.getAttribute('href')).find(h=>h&&/ExportExcel/.test(h));if(!ex)continue;const t=await xl(ex);
     t.slice(1).forEach(r=>{if(r[0]!==want)throw new Error('SSR_DATE_MISMATCH');const q=Math.round(+r[8]||0),v=Math.round(+r[9]||0),lq=Math.round(+r[10]||0),lv=Math.round(+r[11]||0);if(!q&&!v&&!lq&&!lv)return;if(!(r[2] in sk))sk[r[2]]=[r[2],r[3]];if(!(r[6] in mk))mk[r[6]]=[r[6],DIVS.indexOf(d.n),r[7]];rows.push([r[2],r[6],q,v,lq,lv]);});}
   const sl=Object.keys(sk).sort(),ml=Object.keys(mk).sort();return {stores:sl.map(k=>sk[k]),mcs:ml.map(k=>mk[k]),rows:rows.map(r=>[sl.indexOf(r[0]),ml.indexOf(r[1]),r[2],r[3],r[4],r[5]])};};
-const NEWST=['HJ29','HJ30'],AGMC='113070001 113010025 121080001 122060005 131010028 131020023 133010039 133020033 135010034 113010002 113070002 121020001 122060004 121020003 121020004 263010028 222000007 222000004 342020301'.split(' '),
+const NEWST=['HJ29','HJ30'],AGMC='113070001 113010025 121080001 122060005 131010028 131020023 133010039 133020033 135010034 113010002 113070002 121020001 122060004 121020003 121020004 263010028 222000007 222000004 342020301 116020001 114010001 114010002 113010026'.split(' '),
   AGDIV=DIVS.slice(0,10).concat(['Home Furnishing','Cdit','Food','Staple']);
 // one store's sale of the agenda MCs: {m:{MC:[qty,value]},dt:bill date}; given up (whole) after the time limit or any unreadable page
 const newMcs=async(d,c,end)=>{const sd=[...d.querySelectorAll('a')].map(a=>a.getAttribute('href')).find(x=>x&&/SegDiv/.test(x));if(!sd)throw new Error('NO_DIV');
@@ -78,7 +78,7 @@ const pull=async dt=>{
   const date=/^\d{4}-\d{2}-\d{2}$/.test(bd)?bd:(lud||ist.slice(0,10));
   const time=(lud&&lud===date&&lu[4])?lu[4]+':'+lu[5]:((lud||ist.slice(0,10))>date?'23:59':ist.slice(11,16));
   const want=date.slice(8,10)+'-'+MN[+date.slice(5,7)-1]+'-'+date.slice(0,4);
-  Object.keys(nw).forEach(c=>{const x=nw[c],o={};if(x.a>0)o.a=Math.round(x.a*10)/10;if(x.m&&(!x.dt||x.dt===want))o.m=x.m;if(tga[c]&&(o.a||o.m))tga[c][3]=o;});
+  Object.keys(nw).forEach(c=>{const x=nw[c],o={};if(x.a>0)o.a=Math.round(x.a*10)/10;if(x.m&&(!x.dt||x.dt===want)){o.m=x.m;o.v=2;}if(tga[c]&&(o.a||o.m))tga[c][3]=o;});
   const rsd=[...rd.querySelectorAll('a')].map(a=>a.getAttribute('href')).find(h=>h&&/^\/SegDiv/.test(h));
   const sdoc=rsd?await get(rsd):null;
   const region=sdoc?divRead(sdoc):null;
