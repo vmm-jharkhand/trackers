@@ -3723,10 +3723,10 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
 // ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
 // and Signage Printing (+ SSR Reports 25 Dec for SM/ASM/DM, own store, and Today's Agenda (was Weekend Agenda) 27 Dec for all, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
-var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive|openWka)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
+var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
 // Store IDs (role STORE, 24 Dec): only these 4 tiles
 var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
-function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|wka|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v);}
+function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v);}
 // Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
 function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
 function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
@@ -4560,7 +4560,7 @@ body.snapping #wkaSt.wide{width:max-content}
 </style>
 <script>
 // ===== TODAY'S AGENDA (28 Dec; was WEEKEND AGENDA 26-27 Dec) – shown every day, with the date in the name =====
-// Every login since 27 Dec: AM sees all stores, everyone else only their own (the server sends them only that store).
+// AM only since 30 Dec (27-30 Dec: every login, own store for non-AM).
 // TY, LY, Diff and % for ABV (with a target per store) and the items below (sale value). LY = same weekday last year, as in Live Sale.
 // ABV base (LY) and target per store are not in this public file: AM uploads the Excel on the page and it is kept per day in ECOM_Uploads with tag __WKA__.
 // The base has its own column (TD ABV Base, full day); TY, LY, Diff and Growth of ABV always come from the live sale (LY till the same time). Diff vs TD Base = TY - base.
@@ -4629,7 +4629,7 @@ function wkgStores(c){var it=WKS.it,all=it<0,L=all?wkgOf(WKP[it]):[it-WKX],w=WKG
 function wkaSorted(c){var k=wkaSk().split('|'),R=c.R.slice();if(k[1])R.sort(function(a,b){if(k[1]==='s'||k[1]==='n')return WKS.sd*(k[1]==='n'?srTitle(a.n).localeCompare(srTitle(b.n)):a.s.localeCompare(b.s));
   var f=+k[0]>=WKX?function(x){return wkgVal(x,k[0]-WKX,k[1]);}:function(x){return wkaVal(x,k[0],k[1]);},p=f(a),q=f(b);return p===null||q===null?(p===null)-(q===null)||a.s.localeCompare(b.s):WKS.sd*(p-q)||a.s.localeCompare(b.s);});return R;}   // no figure: always last
 var WKS={it:WKB,sk:'',sd:1,op:{},op2:{},d:'',t:0};   // it: item shown in the store table (-1 = all, WKB = ABV, which opens first); sk: sort "item|column"
-function wkaOk(){return !!S.user;}
+function wkaOk(){return liveOk()&&!S.sv;}   // AM only since 30 Dec (Ajay); hidden in Store View too
 function wkaTitle(d){return "Today's Agenda - "+fD(d||todayStr());}
 function wkaSn(d){var L=S.data&&S.data.live;return !L?null:L.date===d?L:(L.days&&L.days[d])||null;}
 function wkaDates(){var t=todayStr();return lDates().filter(function(d){return d>=WKA_FROM&&d<t;}).concat([t]);}   // earlier days with sale, and today
