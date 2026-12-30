@@ -38,6 +38,7 @@ function bb_(q, u) {
   if (!area || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^[A-Z]{2}\d{2}$/.test(store)) throw new Error('Bad request.');
   var key = area + '|' + date + '|' + store;
   if (q.action === 'bbSave') {
+    if (!am && !/^(SM|ASM)$/.test(String(u.role || '').toUpperCase())) throw new Error('Only the SM or ASM can upload for Brilliant Basics.');
     if (!am && u.store !== store) throw new Error('You can send only for your own store (' + u.store + ').');
     var rem = String(q.rem || '').slice(0, 1000).trim();
     if (!rem) throw new Error('Remarks are mandatory.');

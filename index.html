@@ -3996,6 +3996,8 @@ function bbWhat(a){return a.ppt?'PPT/PDF':a.ph?a.ph[0]+'–'+a.ph[1]+' photos':'
 var BB_N=5,BB_SRV=null,BB_BUSY=false,BB_ERR='',BB_SHOTS={},BB_GEO={},BB_FILE=null,BB_FMAX=10*1024*1024,BB_IQ=[],BB_IN=0;
 function bbOk(){return !!S.user;}
 function bbIsAM(){return !!(S.user&&S.user.role==='AM');}
+// 30 Dec: only SM and ASM upload (AM keeps it for "View as"); DM / HC see the store's send read-only
+function bbCanSend(){var u=S.user||{};return bbIsAM()||(/^(SM|ASM)$/.test(String(u.role||'').toUpperCase())&&String(u.dept||'').toUpperCase()!=='HC');}
 function bbToday(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function bbArea(id){return BB_AREAS.filter(function(a){return a.id===id;})[0];}
 function bbAD(a){a=typeof a==='string'?bbArea(a):a;return (a&&a.d)||bbToday();}
@@ -4037,10 +4039,12 @@ function bbList(st){var t=bbToday();
 function bbBack(){return '<div style="margin-bottom:10px"><button class="bb-btn" onclick="bbGo(null)">‹ All areas</button></div>';}
 // ---- store view: 5 photo slots (Take with camera or Upload from gallery), optional PPT/PDF, mandatory remarks
 function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="bb-box"><div class="bb-hd" style="background:#2F4FC4">'+esc(a.n)+'<small>'+st+' '+esc(bbSn(st))+' · '+bbDay(t)+' · '+esc(a.s)+'</small></div>';
- if(r&&r.st!=='redo'&&!S.bbRe){h+='<div class="bb-kp"><span class="ok">'+(r.st==='ok'?'Approved by AM ✓':'Sent ✓ – AM can see it')+'</span><span>'+esc(r.by||'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+'</div>'+
+ var cs=bbCanSend();
+ if(r&&((r.st!=='redo'&&!S.bbRe)||!cs)){h+='<div class="bb-kp"><span class="'+(r.st==='redo'?'pe':'ok')+'">'+(r.st==='ok'?'Approved by AM ✓':r.st==='redo'?'Disapproved by AM – store to submit again':'Sent ✓ – AM can see it')+'</span><span>'+esc(r.by||'')+' · '+bbDay(r.at.slice(0,10))+' '+r.at.slice(11)+'</span>'+(r.late?'<span class="pe">Late</span>':'')+'</div>'+
    (r.photos&&r.photos.length?'<div class="bb-slots">'+r.photos.map(function(p,i){return '<div class="bb-sl on">'+bbPh(p,'Photo '+(i+1))+'</div>';}).join('')+'</div>':'<div class="bb-ft" style="padding-top:12px;color:#616161">No photos</div>')+
    (r.file?'<div class="bb-ft">'+bbFileLink(r.file)+'</div>':'')+(r.rem?'<div class="bb-ft">“'+esc(r.rem)+'”</div>':'')+(r.amRem?'<div class="bb-ft" style="color:#107c10"><b>AM remarks:</b> “'+esc(r.amRem)+'”</div>':'')+
-   (r.st!=='ok'?'<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};BB_FILE=null;render()">Send again</button></div>':'')+'</div>';return h;}
+   (r.st!=='ok'&&cs?'<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};BB_FILE=null;render()">Send again</button></div>':'')+'</div>';return h;}
+ if(!cs){var td=bbToday();return h+bbPts(a)+'<div class="bb-kp"><span'+(td>=t?' class="pe"':'')+'>Not sent yet'+(td<t?' – due '+bbDay(t):'')+'. Only the SM or ASM can upload; you will see the photos here once they send.</span></div></div>';}
  if(r&&r.st==='redo')h+='<div class="bb-kp" style="display:block"><span class="pe">Disapproved by AM – work the area again and submit again.</span>'+(r.amRem?'<div style="margin-top:4px;color:#424242"><b style="font-size:13px">AM remarks:</b> “'+esc(r.amRem)+'”</div>':'')+'</div>';
  else if(bbToday()<t)h+='<div class="bb-kp"><span>This area is for <b style="font-size:14px">'+bbDay(t)+'</b>. You can send it now or on that day.</span></div>';
  h+=bbPts(a);var have=0;S.bbPpt=!!a.ppt;S.bbMin=bbPMin(a);h+=a.ppt?'<div style="padding:12px 14px 0">':'<div class="bb-slots">';for(var i=0;i<(a.ppt?0:bbPMax(a));i++){var p=BB_SHOTS[i];if(p)have++;
@@ -4067,7 +4071,7 @@ function bbShot(inp,i,gal){var f=inp.files&&inp.files[0];inp.value='';if(!f)retu
   x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,cv.height-bh,cv.width,bh);x.fillStyle='#fff';x.font='600 '+Math.round(bh*0.46)+'px Segoe UI,Arial,sans-serif';x.textBaseline='middle';x.fillText(txt,8,cv.height-bh/2,cv.width-16);
   BB_SHOTS[i]=cv.toDataURL('image/jpeg',0.62);BB_GEO[i]=g?{lat:g.lat,lng:g.lng}:null;var y=window.scrollY;render();window.scrollTo(0,y);};
   im.onerror=function(){toast('Could not read that photo.');};im.src=fr.result;};fr.readAsDataURL(f);});}
-function bbSend(a,st){var ps=[],gs=[],ks=[];for(var i=0;i<10;i++){if(BB_SHOTS[i]){ps.push(BB_SHOTS[i]);gs.push(BB_GEO[i]||null);ks.push(i);}}
+function bbSend(a,st){if(!bbCanSend()){toast('Only the SM or ASM can upload.');return;}var ps=[],gs=[],ks=[];for(var i=0;i<10;i++){if(BB_SHOTS[i]){ps.push(BB_SHOTS[i]);gs.push(BB_GEO[i]||null);ks.push(i);}}
  var rem=(S.bbRem||'').trim();if(S.bbPpt&&!BB_FILE){toast('Attach the PPT or PDF.');return;}if(ps.length<(S.bbMin||0)){toast('Add at least '+S.bbMin+' photos.');return;}if(!rem){toast('Enter the remarks.');return;}
  var b=$('bbSend');if(b){b.disabled=true;b.dataset.busy=1;b.textContent='Sending… please wait';}
  cuApi('bbSave',{area:a,date:bbAD(a),store:st,photos:ps,geo:gs,file:BB_FILE?{name:BB_FILE.name,d:BB_FILE.d}:null,rem:rem,des:cuMe().des}).then(function(d){
