@@ -4736,7 +4736,7 @@ function wkaTgRead(f){if(!f)return;var d=wkaDay();xlLoad().then(function(){retur
 .lst{--b:#2F4FC4;--ink:#14213a;--mut:#55617a;--ln:#E4E7F4;--soft:#EEF0FC;color:var(--ink);font-size:15px;line-height:1.45;font-family:Outfit,'Segoe UI',sans-serif}
 .lst *{box-sizing:border-box;min-width:0}
 .lst td,.lst .sb{white-space:normal}.lst .md i{text-align:center}
-.lst .mk:disabled{opacity:.6}
+.lst .mk:disabled{opacity:.6}.lst .so{display:none}body.snapping .lst .so{display:inline}body.snapping #lstSnap{width:1160px;padding:14px;background:#fff}body.snapping #lstSnap .sc{overflow:visible}
 .lst .dm{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:#55617a;padding:2px 0;margin-bottom:14px;font-size:14px}
 .lst .dm button{text-decoration:none}
 .lst .kp{display:grid;grid-template-columns:1.5fr repeat(5,1fr);background:#fff;border:1px solid var(--ln);border-radius:16px;margin-bottom:14px;overflow:hidden}
@@ -4792,7 +4792,7 @@ function stores(){
  const R=D.s.map((s,i)=>({i,s,t:sum(of(i))}));
  R.sort((a,b)=>{const x=T.sort?vals(a.t)[T.sort-1]:a.s[0],y=T.sort?vals(b.t)[T.sort-1]:b.s[0];return (x<y?-1:x>y?1:a.s[0]<b.s[0]?-1:1)*(x===y?1:T.dir)});
  const A=sum(D.e);
- return kpi(A,'All 20 stores')+`<section class="card"><div class="hd"><h2>Store-wise completion</h2><span class="pn">Tap a store to see its associates</span></div><div class="sc"><table id="lstSt"><thead><tr>${H.map((h,i)=>`<th class="${i?'':'l'}" aria-sort="${T.sort===i?(T.dir>0?'ascending':'descending'):'none'}"><button data-s="${i}">${h} ${T.sort===i?(T.dir>0?'▲':'▼'):''}</button></th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr data-o="${r.i}"><td class="l"><button>${r.s[0]}</button> ${esc(r.s[1])}</td>${tds(r.t)}</tr>`).join('')}</tbody><tfoot><tr><td class="l">Total</td>${tds(A)}</tr></tfoot></table></div>
+ return kpi(A,'All 20 stores')+`<section class="card"><div class="hd"><h2>Store-wise completion</h2><span class="pn nosnap">Tap a store to see its associates</span></div><div class="sc"><table id="lstSt"><thead><tr>${H.map((h,i)=>`<th class="${i?'':'l'}" aria-sort="${T.sort===i?(T.dir>0?'ascending':'descending'):'none'}"><button data-s="${i}">${h} ${T.sort===i?(T.dir>0?'▲':'▼'):''}</button></th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr data-o="${r.i}"><td class="l"><button>${r.s[0]}</button> ${esc(r.s[1])}</td>${tds(r.t)}</tr>`).join('')}</tbody><tfoot><tr><td class="l">Total</td>${tds(A)}</tr></tfoot></table></div>
  <div class="lg">${[['95% and above',95],['75% to 95%',75],['50% to 75%',50],['25% to 50%',25],['Below 25%',0]].map(x=>chip(x[0],col(x[1]))).join('')}</div>
  <p class="nt">Certified to % Certified come from the ${LST.rep} report, same as its first sheet. Total completed = certified in the report + marked by SM / ASM. Staff not yet assigned the course count in Not Initiated, as in the report.</p></section>`}
 function mods(e){return `<span class="md">${e[4].map((v,i)=>`<i title="Module ${i+1}: ${v===null?'not done':v+'%'}"${v===null?'':` style="background:${v>=70?'#CDF3B4':'#FBC6BE'};color:#14213a"`}>${v===null?'–':v}</i>`).join('')}</span>`}
@@ -4801,9 +4801,9 @@ const mine=()=>{const s=lstMine();return s?D.s.findIndex(x=>x[0]===s):-1;};
 function list(i,can){
  const A=of(i),t=sum(A),q=T.q.trim().toLowerCase(),F=[['all','All',A.length],['pend','Pending',t.pd],['done','Completed',t.d]];
  const L=A.filter(e=>(T.f==='all'||(T.f==='done')===done(e))&&(!q||(e[2]+' '+e[1]).toLowerCase().includes(q)));
- return kpi(t,D.s[i][0]+' '+esc(D.s[i][1]))+`<section class="card"><div class="hd"><h2>Associate-wise status</h2>${mine()>=0?'':'<button class="bk" data-b>‹ All stores</button>'}</div>
- <div class="hd"><div class="fl">${F.map(f=>`<button data-f="${f[0]}" class="${T.f===f[0]?'on':''}" aria-pressed="${T.f===f[0]}">${f[1]} (${f[2]})</button>`).join('')}</div><input id="lstQ" aria-label="Search name or code" placeholder="Search name or code" value="${esc(T.q)}"></div>
- <table id="lstAs"><thead><tr><th class="l">Associate</th><th>Modules 1 to 7, score %</th><th>Report status</th><th>SM / ASM confirmation</th></tr></thead><tbody>${L.map(e=>{const m=mk(e),bz=LST.busy[e[1]];return `<tr><td class="l c1"><b>${esc(e[2])}</b><span class="sb">${e[1]} · ${esc(e[3])}</span></td><td class="c3">${mods(e)}<span class="sb">${e[5]} of 7 cleared${e[6]===null?'':', average '+e[6]+'%'}</span></td><td class="c4">${chip(e[7],C[e[7]])}</td><td class="c5">${e[7]==='Certified'?'<span class="ok">✓ Completed as per report</span>':m?`<span class="ok">✓ Marked completed</span><span class="sb">${esc(m.by)}${m.r?' ('+esc(m.r)+')':''}, ${when(m.at)}${can?` <button class="un" data-u="${e[1]}"${bz?' disabled':''}>${bz?'Saving…':'Undo'}</button>`:''}</span>`:can?`<button class="mk" data-m="${e[1]}" aria-label="Mark ${esc(e[2])} completed"${bz?' disabled':''}>${bz?'Saving…':'Mark Completed'}</button>`:'<span class="pn">Pending with SM / ASM</span>'}</td></tr>`}).join('')||'<tr><td colspan="4">No associate matches this filter.</td></tr>'}</tbody></table>
+ return kpi(t,D.s[i][0]+' '+esc(D.s[i][1]))+`<section class="card"><div class="hd"><h2>Associate-wise status</h2>${mine()>=0?'':'<button class="bk nosnap" data-b>‹ All stores</button>'}</div>
+ <div class="hd nosnap"><div class="fl">${F.map(f=>`<button data-f="${f[0]}" class="${T.f===f[0]?'on':''}" aria-pressed="${T.f===f[0]}">${f[1]} (${f[2]})</button>`).join('')}</div><input id="lstQ" aria-label="Search name or code" placeholder="Search name or code" value="${esc(T.q)}"></div>
+ <table id="lstAs"><thead><tr><th class="l">Associate</th><th>Modules 1 to 7, score %</th><th>Report status</th><th>SM / ASM confirmation</th></tr></thead><tbody>${L.map(e=>{const m=mk(e),bz=LST.busy[e[1]];return `<tr><td class="l c1"><b>${esc(e[2])}</b><span class="sb">${e[1]} · ${esc(e[3])}</span></td><td class="c3">${mods(e)}<span class="sb">${e[5]} of 7 cleared${e[6]===null?'':', average '+e[6]+'%'}</span></td><td class="c4">${chip(e[7],C[e[7]])}</td><td class="c5">${e[7]==='Certified'?'<span class="ok">✓ Completed as per report</span>':m?`<span class="ok">✓ Marked completed</span><span class="sb">${esc(m.by)}${m.r?' ('+esc(m.r)+')':''}, ${when(m.at)}${can?` <button class="un nosnap" data-u="${e[1]}"${bz?' disabled':''}>${bz?'Saving…':'Undo'}</button>`:''}</span>`:can?`<span class="pn so">Pending with SM / ASM</span><button class="mk nosnap" data-m="${e[1]}" aria-label="Mark ${esc(e[2])} completed"${bz?' disabled':''}>${bz?'Saving…':'Mark Completed'}</button>`:'<span class="pn">Pending with SM / ASM</span>'}</td></tr>`}).join('')||'<tr><td colspan="4">No associate matches this filter.</td></tr>'}</tbody></table>
  <p class="nt">${can?'Mark an associate only after all 7 modules are complete. Your store % updates at once.':'Only the SM and ASM of this store can mark completion.'}</p></section>`}
 
 function load(){if(LST.load||!(S.data&&S.data.key))return;LST.err='';
@@ -4817,7 +4817,8 @@ function draw(){D=LST.data;if(!LST.marks&&!LST.mb&&!LST.me||Date.now()-LST.mt>12
  if(!D||!LST.marks){if(!D&&!LST.err)load();$('view').innerHTML='<div class="glass pad">'+(er?'Could not load: '+esc(er)+' <button class="btn ghost sm" onclick="LST.err=LST.me=\'\';render()">Try again</button>':'Opening the staff list…')+'</div>';return;}
  const me=mine();if(LST.go){LST.go=0;T.store=me>=0?me:'';T.f=me>=0?'pend':'all';T.q='';}
  const st=T.store;
- $('view').innerHTML='<div class="lst"><div class="dm">'+(me>=0?`<div class="fl"><button data-my class="${st===me?'on':''}" aria-pressed="${st===me}">My store, ${D.s[me][0]}</button><button data-b class="${st===me?'':'on'}" aria-pressed="${st!==me}">All stores</button></div>`:'')+'<span>Report of '+LST.rep+(me>=0?'. You can see every store and mark your own associates.':'. SM and ASM mark their own associates.')+'</span></div>'+(st===''?stores():(me>=0&&st!==me?'<div class="trnback"><button class="btn ghost sm" data-b>‹ All stores</button></div>':'')+list(st,st===me))+'</div>';}
+ $('view').innerHTML='<div class="lst"><div class="dm">'+(me>=0?`<div class="fl"><button data-my class="${st===me?'on':''}" aria-pressed="${st===me}">My store, ${D.s[me][0]}</button><button data-b class="${st===me?'':'on'}" aria-pressed="${st!==me}">All stores</button></div>`:'')+'<span>Report of '+LST.rep+(me>=0?'. You can see every store and mark your own associates.':'. SM and ASM mark their own associates.')+'</span><span class="snapbtns" style="margin-left:auto"><button class="btn sm" data-snap>📷 Snapshot</button></span></div>'+(st===''?area(stores()):(me>=0&&st!==me?'<div class="trnback"><button class="btn ghost sm" data-b>‹ All stores</button></div>':'')+area(list(st,st===me)))+'</div>';}
+const area=h=>'<div id="lstSnap">'+h+'</div>';   // what the Snap button takes: the totals and the table
 function send(emp,on){const e=D.e.find(x=>x[1]===+emp);if(!e||LST.busy[emp])return;LST.busy[emp]=1;draw();
  cuApi('lstMark',{emp:String(emp),name:e[2],on:on?1:0}).then(r=>{if(!LST.marks)return;if(r.rec)LST.marks[emp]=r.rec;else delete LST.marks[emp];
    toast(on?e[2]+' marked completed. Store is now '+sum(of(e[0])).p.toFixed(1)+'%':e[2]+' is pending again');},x=>toast('Not saved: '+(x.message||'no connection')))
@@ -4826,12 +4827,17 @@ const V=$('view'),on=f=>e=>{if(S.view==='trnl'&&D)f(e);};
 V.addEventListener('input',on(e=>{if(e.target.id!=='lstQ')return;T.q=e.target.value;const p=e.target.selectionStart;draw();const x=$('lstQ');x.focus();x.setSelectionRange(p,p);}));
 V.addEventListener('click',on(e=>{const b=e.target.closest('button'),d=b?b.dataset:{};
  if(d.s!==undefined){const i=+d.s;T.dir=T.sort===i?-T.dir:1;T.sort=i;draw();}
+ else if(d.snap!==undefined)snapshot('lstSnap',lab());
  else if(d.f){T.f=d.f;draw();}
  else if(d.my!==undefined){T.store=mine();T.f='pend';T.q='';draw();}
  else if(d.b!==undefined){T.store='';draw();}
  else if(d.m)send(d.m,true);
  else if(d.u)send(d.u,false);
  else{const r=e.target.closest('[data-o]');if(r){T.store=+r.dataset.o;T.f='all';T.q='';draw();window.scrollTo(0,0);}}}));
+const lab=()=>T.store===''?'All stores':D.s[T.store][0]+' '+D.s[T.store][1]+(T.f==='pend'?' Pending':T.f==='done'?' Completed':'');
+const sc=snapCaption;snapCaption=function(){if(S.view!=='trnl'||!D)return sc.apply(this,arguments);const n=new Date(),m=n.getMinutes();
+ return 'Loyalty-Staff Training · '+lab()+' · '+n.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][n.getMonth()]+', '+(n.getHours()%12||12)+':'+(m<10?'0':'')+m+(n.getHours()<12?' AM':' PM');};
+const ss=showSnap;showSnap=function(){if(S.view==='trnl'&&D&&SNAP)SNAP.name='Loyalty-Staff-Training-'+lab().replace(/[^A-Za-z0-9]+/g,'-')+'-'+todayStr()+'.png';return ss.apply(this,arguments);};
 const tb=trnTabsHtml;trnTabsHtml=function(){if(njOn())return tb();const m=TRNP.main,l=S.view==='trnl';if(l)TRNP.main='';let h;try{h=tb();}finally{TRNP.main=m;}
  return h+(lstOk()?'<button class="tab trntab'+(l?' on':'')+'" style="background:#00796B" onclick="lstOpen()">Loyalty-Staff Training</button>':'');};
 const rt=renderTrn;renderTrn=function(){if(S.view!=='trnl')return rt.apply(this,arguments);if(!lstOk()){S.view='trn';return rt.apply(this,arguments);}
