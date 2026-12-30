@@ -2583,368 +2583,20 @@ var KPI_TILE='<button class="tile glass" onclick="openKpi()"><div class="ic" sty
 <script>kpiOk=function(){return !!S.user;};   // Daily KPI's Trackers: live for everyone (12 Dec)
 </script>
 <style>
-/* Focus Drive (daily focus MCs, target +30% growth vs LY) – DEMO: AM only (12 Dec, v2) */
-.fhero{display:grid;grid-template-columns:1.1fr auto 1.3fr;gap:18px;align-items:center;padding:20px 22px;border-radius:16px;color:#fff;
- background:linear-gradient(120deg,#5a52d6 0%,#7a63e0 45%,#c0619f 100%);box-shadow:0 10px 26px rgba(90,70,190,.22);margin-bottom:14px}
-.fhero .ft{font-size:12px;letter-spacing:.14em;font-weight:800;color:#fff2b8}
-.fhero .fh{font-size:28px;font-weight:900;line-height:1.1;margin:4px 0 6px}
-.fhero .fs{font-size:13px;color:#f1eeff;line-height:1.45}
-.fhero .fpill{display:inline-block;margin:8px 6px 0 0;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.2);font-size:12px;font-weight:700}
-.fring{position:relative;width:170px;height:170px;background:rgba(255,255,255,.95);border-radius:50%;box-shadow:0 6px 18px rgba(40,20,90,.18)}
-.fring svg{width:170px;height:170px;transform:rotate(-90deg)}
-.fring .fc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.fring .fc b{font-size:32px;font-weight:900;line-height:1}
-.fring .fc span{font-size:11px;color:#5f6b76;font-weight:800;margin-top:4px;letter-spacing:.05em}
-.fstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fstats div{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:10px 12px}
-.fstats small{display:block;font-size:10.5px;letter-spacing:.08em;color:#f4f0ff;font-weight:800}
-.fstats b{display:block;font-size:19px;font-weight:900;margin-top:2px}
-.fstats .neg b{color:#ffe08a}.fstats .pos b{color:#b9ffb0}
-.fsegs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
-.fseg{padding:0;overflow:hidden}
-.fseg .sh{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff;font-weight:900;letter-spacing:.06em;font-size:13px}
-.fseg .sh .n{margin-left:auto;font-weight:700;font-size:11.5px;opacity:.9;letter-spacing:0}
-.fseg .sb{padding:12px 14px 14px}
-.fseg .g{font-size:30px;font-weight:900;line-height:1}
-.fseg .g small{font-size:12px;color:var(--mut);font-weight:700;margin-left:8px;vertical-align:middle}
-.fbar{position:relative;height:12px;border-radius:8px;background:#eef0f5;margin:24px 0 6px;overflow:visible}
-.fbar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
-.fbar em{position:absolute;top:-5px;bottom:-5px;width:2px;background:#3f3a9e;border-radius:2px}
-.fbar em.t:after{white-space:nowrap;content:'TARGET 30%';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9.5px;font-style:normal;font-weight:800;color:#3f3a9e}
-.fbar em.z0{background:#b8bccb;width:1px}
-.fkv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.fkv span{font-size:10px;color:var(--mut);font-weight:800;letter-spacing:.05em;display:block}
-.fkv b{font-size:13.5px}
-.fkv b span{display:inline;font-size:inherit;letter-spacing:0}.fkv b .fdn{color:#d93025}.fkv b .fdp{color:#1E8E3E}
-.fbm{margin-top:10px;font-size:12px;line-height:1.5;border-top:1px dashed #e3e7ee;padding-top:8px}
-.fbm b{font-weight:800}
-.fgrp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.fg{border-radius:12px;padding:10px 12px;border:1px solid #e9ecf3;background:#fff;cursor:pointer;transition:transform .12s,box-shadow .12s}
-.fg:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(63,58,158,.14)}
-.fg.fgon{outline:2px solid #3f3a9e;box-shadow:0 6px 18px rgba(63,58,158,.2)}
-.fg .gn{font-size:12px;font-weight:800;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fg .gg{font-size:20px;font-weight:900;margin:2px 0}
-.fg .gs{font-size:11px;color:var(--mut)}
-.fg .mini{height:6px;border-radius:4px;background:#eef0f5;margin-top:6px;position:relative}
-.fg .mini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
-.fgpanel{margin-top:14px;border:1px solid #e3e0f5;border-radius:14px;padding:14px;background:#fbfaff}
-.fgpanel .ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.fgpanel .ph b{font-size:15px}
-.fchip{display:inline-block;min-width:58px;text-align:center;padding:3px 8px;border-radius:12px;font-weight:800;font-size:12px}
-.ftab{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-.ftab th{position:sticky;top:0;background:#4b45b0;color:#fff;font-size:11.5px;letter-spacing:.04em;padding:8px 8px;text-align:right;white-space:nowrap}
-.ftab th.l,.ftab td.l{text-align:left}
-.ftab th.on{background:#2f2a86;box-shadow:inset 0 -3px 0 #ffcf5c}
-.ftab th:first-child{border-radius:8px 0 0 0}.ftab th:last-child{border-radius:0 8px 0 0}
-.ftab td{padding:7px 8px;border-bottom:1px solid #eef0f5;text-align:right;white-space:nowrap}
-.ftab tr.r{cursor:pointer}.ftab tr.r:hover td{background:#f7f5ff}
-.ftab tr.sub td{background:#fbfaff;font-size:12px}
-.ftab tr.tot td{font-weight:900;background:#f0edff;border-top:2px solid #4b45b0}
-.ftab td.hm{padding:3px 4px}.ftab td.hm span{display:block;border-radius:8px;padding:5px 6px;font-weight:800;text-align:center}
-.ftab td.hm.on span{box-shadow:0 0 0 2px #2f2a86}
 .fdp{color:#1E8E3E;font-weight:800}.fdn{color:#d93025;font-weight:800}
-.frank{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;font-size:12px;background:#eef0f5;color:#444}
-.frank.r1{background:#FFD54F;color:#5a3f00}.frank.r2{background:#CFD8DC;color:#263238}.frank.r3{background:#E0A472;color:#4a2500}
 .fseg2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .fseg2 button{border:1px solid #d5d9e6;background:#fff;border-radius:20px;padding:6px 12px;font-weight:800;font-size:12.5px;cursor:pointer;color:#333}
 .fseg2 select{width:auto;max-width:100%}.fseg2 button.on{background:#4b45b0;color:#fff;border-color:#4b45b0}
-.flegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:8px}
-.flegend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
-.fup{border:2px dashed #b9b3e6;background:#faf9ff;border-radius:14px;padding:16px;margin-bottom:14px}
-.fup .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-.fup label{margin:0 0 4px}
-.fwarn{background:#fff4e5;color:#8a4b00;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;margin-bottom:12px}
-@media(max-width:900px){.fhero{grid-template-columns:1fr;justify-items:center;text-align:center}.fstats{width:100%}.fsegs{grid-template-columns:1fr}}
-@media(max-width:600px){.fhero{padding:16px}.fhero .fh{font-size:22px}.fring,.fring svg{width:140px;height:140px}.fring .fc b{font-size:26px}.ftab{font-size:12px}.ftab td,.ftab th{padding:6px 5px}}
 </style>
-<script>
-// ===== Focus Drive: daily focus MCs, target +30% sale growth vs LY, segment-wise (Apps / GM / FMCG) – DEMO: AM only (12 Dec, v2) =====
-// Reads the same store × MC live sale (Apps/GM/FMCG SSR) that comes with every live sale update, so it refreshes with Live Sale.
-// Sub-tabs: Dashboard (headline, segments, Drive MC's, store-wise) and MC-wise. Amounts shown without the rupee sign.
-var FCS_TG=0.30,FCS_SEG=['Apps','GM','FMCG'],FCS_COL={Apps:'#2F4FC4',GM:'#2E7D32',FMCG:'#C2006F'};
-var FCS_BASE=(function(){var L=[["Apps","116030002","MLW_TW_THERMAL_UPPER","Winter Acc."],["Apps","116030003","MLW_TW_THERMAL_LOWER","Winter Acc."],["Apps","116080001","MWS_WS_WINTER CAP","Winter Acc."],["Apps","116090001","MWS_G_GLOVES","Winter Acc."],["Apps","116100001","MWS_M_MUFFLER","Winter Acc."],["Apps","123010002","L_WIN_WES_CAP","Winter Acc."],["Apps","123010011","L_WIN_WES_STOLES","Winter Acc."],["Apps","123020006","L_WIN_EW_SOCKS","Winter Acc."],["Apps","123020007","L_WIN_EW_GLOVES","Winter Acc."],["Apps","131010029","KB_JR_CAP","Winter Acc."],["Apps","132010001","KBW_JR_GLOVES","Winter Acc."],["Apps","134010004","KGW_JR_THERMAL LOWER","Winter Acc."],["Apps","134010005","KGW_JR_THERMAL UPPER","Winter Acc."],["Apps","134010008","KGW_JR_WINTER CAP","Winter Acc."],["Apps","134010012","KGW_JR_GLOVES","Winter Acc."],["Apps","134020004","KGW_SR_THERMAL LOWER","Winter Acc."],["Apps","134020005","KGW_SR_THERMAL UPPER","Winter Acc."],["Apps","136020004","KIW_AC_WINTER CAP","Winter Acc."],["Apps","136020007","KIW_AC_THERMAL UPPER","Winter Acc."],["Apps","136020008","KIW_AC_THERMAL LOWER","Winter Acc."],["Apps","132010004","KBW_JR_THERMAL LOWER","Winter Acc."],["Apps","132010005","KBW_JR_THERMAL UPPER","Winter Acc."],["Apps","132020007","KBW_SR_THERMAL LOWER","Winter Acc."],["Apps","132020008","KBW_SR_THERMAL UPPER","Winter Acc."],["FMCG","312020312","TEA(P)","Tea"],["FMCG","342020301","ALMOND (P)","Almond"],["FMCG","342020302","CASHEW (P)","Cashew"],["FMCG","313030606","SOAN PAPDI","Soan Papdi"],["FMCG","313030607","SWEETS","Sweets"],["GM","263010006","CDIT_ELECT.KETTLE","CDIT"],["GM","263010012","CDIT_MIXER GRINDER","CDIT"],["GM","263010037","CD_INFRARED COOKTOP","CDIT"],["GM","263020004","CDIT_HEATER","CDIT"],["GM","263010036","CDIT_EGG BOILER","CDIT"],["GM","222000007","HF_BF_BLANKET","BLANKET"],["GM","272040002","FW_WF_WINT SLIPPER","Winter Slipper"],["GM","271030002","FW_MF_WINT SLIPPER","Winter Slipper"],["GM","273050007","FW_KF_WINT SLIPPER","Winter Slipper"]];
-  var r={at:'2026-12-12 14:00',by:'Ajay Kumar',file:'Focus_MCs.xlsx',list:L};return {'2026-12-12':r,'2026-12-13':r};})();
-// 26 Dec: Ajay's list with a target per item. tg = target by Remarks: {g:growth} or {q:qty per store, u:as given}. '*W' etc. = every Apps MC of that MC type.
-// 27 Dec 2025 (Sat) is the LY day for 26 Dec 2026 (Sat). Almond / Cashew: portal counts packs, so kg is taken as 500 g packs. Apps: Winter matches LY, other types +1%.
-(function(){var L=[["FMCG","342020301","ALMOND (P)","Almonds"],["FMCG","342020302","CASHEW (P)","Cashews"],["FMCG","321010102","DETERGENT LIQUIDS","Detergent Liquid"],["FMCG","322011001","BABY DIAPER","Diapers"],["FMCG","313030402","CHOCOLATE","Chocolate"],
-  ["GM","263010028","CDIT_FRYER","Air Fryer"],["GM","263010006","CDIT_ELECT.KETTLE","Kettle"],["GM","263010036","CDIT_EGG BOILER","Egg Boiler"],["GM","222000002","HF_BF_SINGL BEDSHEET","Bedsheet"],["GM","222000003","HF_BF_DOUB BEDSHEET","Bedsheet"],["GM","222000007","HF_BF_BLANKET","Blanket"],["GM","224000001","HF_KF_KITCHEN NAPKIN","Kitchen Napkin"],
-  ["GM","225000001","HF_T_FACE TOWEL","Face & Hand Towel"],["GM","225000002","HF_T_HAND TOWEL","Face & Hand Towel"],["GM","246080001","T_BO_B_CAR","BO / RO Car"],["GM","246030002","T_RO_CAR","BO / RO Car"],["GM","214020033","HH_F_STUDY TABLE","Study Table"],
-  ["GM","245010001","T_ST_TEDDY BEAR","Soft Toys"],["GM","245010004","T_ST_OTHR ANIMALS","Soft Toys"],["GM","245020001","T_ST_DOLLS","Soft Toys"],["GM","245030001","T_ST_CUSHIONSPILLOWS","Soft Toys"],["GM","245030002","T_ST_SOFT BALLS","Soft Toys"],["GM","245030004","T_ST_BAG","Soft Toys"],
-  ["GM","214010002","HH_GN_ART PLANTS","Art Plant"],["GM","222000001","HF_BF_PILLOW","MF Pillow"],["GM","222000004","HF_BF_MATTRESS","Mattress"],["GM","211050058","HH_S_WATER BOTTLE","Steel Bottle"],["GM","212020036","HH_P_CONTAINER","Containers"],
-  ["Apps","111010009","MU_CAS SH_H/S_STRIPE","S"],["Apps","*W","","Winter"],["Apps","*CORE","","Core"],["Apps","*PW","","PW"],["Apps","*R","","R"],["Apps","*S","","S"]];
- var tg={"Almonds":{q:60,u:"30 kg"},"Cashews":{q:40,u:"20 kg"},"Detergent Liquid":{q:10},"Diapers":{q:10},"Air Fryer":{q:2},"Kettle":{q:10},"Egg Boiler":{q:15},"Bedsheet":{g:0.3},"Blanket":{g:0.5},"Kitchen Napkin":{q:50},"Face & Hand Towel":{q:50},"BO / RO Car":{g:0.5},"Study Table":{q:5},"Soft Toys":{g:0.5},"Chocolate":{g:0.5},"Art Plant":{g:0.5},"MF Pillow":{q:5},"Mattress":{q:5},"Steel Bottle":{q:10},"Containers":{g:0.2},"Winter":{g:0},"Core":{g:0.01},"PW":{g:0.01},"R":{g:0.01},"S":{g:0.01}};
- var r={at:'2026-12-26 13:40',by:'Ajay Kumar',file:'Focus_MC_Targets_26-Dec-2026.xlsx',list:L,tg:tg};FCS_BASE['2026-12-26']=r;FCS_BASE['2026-12-27']=r;})();
-function fcsOk(){return !!(S.user&&S.user.role==='AM');}
-function fcsLocal(){try{return JSON.parse(localStorage.getItem('fcs_lists')||'{}')||{};}catch(e){return {};}}
-function fcsAll(){var o={},k,l=fcsLocal();for(k in FCS_BASE)o[k]=FCS_BASE[k];for(k in l)if(!o[k]||String(l[k].at||'')>=String(o[k].at||''))o[k]=l[k];return o;}
-// list for a date: that day's upload, else the latest earlier one (carried forward)
-function fcsList(d){var A=fcsAll();if(A[d])return {d:d,rec:A[d],carried:false};var ks=Object.keys(A).filter(function(k){return k<d;}).sort();if(!ks.length)return null;var k=ks[ks.length-1];return {d:k,rec:A[k],carried:true};}
-function fcsLive(){return S.data&&S.data.live;}
-function fcsDate(){var L=fcsLive();return (S.fdate&&L&&(S.fdate===L.date||(L.days&&L.days[S.fdate])))?S.fdate:(L&&L.date)||todayStr();}
-function fcsSn(d){var L=fcsLive();if(!L)return null;return d===L.date?L:(L.days&&L.days[d])||null;}
-function fcsTitle(d){return 'Focus Drive – '+fD(d||fcsDate());}
-function openFcs(){S.view='fcs';S.fdate='';render();window.scrollTo(0,0);}
-function fcsBand(g){if(g==null)return ['#eef0f3','#555'];return g>=FCS_TG?['#1E8E3E','#fff']:g>=0.15?['#A8E063','#1d3a00']:g>=0?['#FFD966','#3a2a00']:['#F04028','#fff'];}
-function fcsChip(v,lv){if(!v&&!lv)return '<span class="sub">–</span>';if(lv<=0)return '<span class="fchip" style="background:#1E8E3E;color:#fff">New</span>';var g=v/lv-1,b=fcsBand(g);return '<span class="fchip" style="background:'+b[0]+';color:'+b[1]+'">'+(g>=0?'+':'')+(g*100).toFixed(1)+'%</span>';}
-function fcsG(a){return a.lv>0?a.v/a.lv-1:null;}
-function fcsGp(a){if(!(a.lv>0))return a.v>0?'New':'–';var g=a.v/a.lv-1;return (g>=0?'+':'')+(g*100).toFixed(1)+'%';}
-function fcsGs(a){return a.lv>0?a.v/a.lv-1:(a.v>0?9:-9);}   // growth for sorting (New = top, nothing = bottom)
-function fcsDiff(a){return a.v-a.lv*(1+FCS_TG);}             // Diff for 30% growth: TY − LY × 1.30 (minus = still short)
-function fcsL(x){return (x<0?'-':'')+(Math.abs(x)/1e5).toFixed(2)+' L';}
-function fcsK(x){x=Math.round(x);return Math.abs(x)>=1e5?fcsL(x):n0(x);}
-function fcsDf(a,big){var d=Math.round(fcsDiff(a));return '<span class="'+(d>=0?'fdp':'fdn')+'">'+(d>=0?'+':'-')+(big?fcsL(Math.abs(d)):n0(Math.abs(d)))+'</span>';}
-function fcsZ(){return {q:0,v:0,lq:0,lv:0};}
-function fcsAdd(a,r){a.q+=r.q;a.v+=r.v;a.lq+=r.lq;a.lv+=r.lv;}
-// SSR for a live snapshot (shared cache with the Live Sale SSR tabs)
-function fcsSsr(sn){var key=sn.date+'|'+sn.time;
-  if(!(key in SSRC)){SSRC[key]=null;api('liveSsr',{date:sn.date}).then(function(r){SSRC[key]=r||{none:1};if(S.view==='fcs'||S.view==='home')render();}).catch(function(e){SSRC[key]={err:e.message||String(e)};if(S.view==='fcs')render();});}
-  else if(SSRC[key]===null)setTimeout(function(){if((S.view==='fcs'||S.view==='home')&&SSRC[key])render();},1500);
-  return SSRC[key];}
-function fcsSegOf(seg,div){var s=String(seg||'').toUpperCase();if(/APP/.test(s))return 'Apps';if(/FMCG|FOOD|STAPLE/.test(s))return 'FMCG';if(/GM|GENERAL/.test(s))return 'GM';return div==null?'GM':div<=9?'Apps':div<=17?'GM':'FMCG';}
-// Build all numbers for one date
-function fcsCalc(d){
-  var fl=fcsList(d),sn=fcsSn(d);if(!fl)return {nolist:1};if(!sn)return {nosale:1,fl:fl};
-  var o=fcsSsr(sn);if(o===null)return {loading:1,fl:fl,sn:sn};if(o.err)return {err:o.err,fl:fl,sn:sn};if(o.none||!o.rows)return {nossr:1,fl:fl,sn:sn};
-  var mi={};(o.mcs||[]).forEach(function(m,i){mi[String(m[0])]=i;});
-  var sc=lScope(),scI=-1;if(sc){(o.stores||[]).forEach(function(s,i){if(s[0]===sc)scI=i;});}
-  var MCS=[],byMc={};fcsExpand(fl.rec.list,o.mcs).forEach(function(x){var c=String(x[1]).replace(/\D/g,'');if(!c||byMc[c])return;var i=mi[c],dv=i!=null?o.mcs[i][1]:null;
-    var m={c:c,n:x[2]||(i!=null?o.mcs[i][2]:c),seg:fcsSegOf(x[0],dv),rem:String(x[3]||'').trim()||'Others',t:fcsZ(),st:{},found:i!=null};MCS.push(m);byMc[c]=m;});
-  var idx={};MCS.forEach(function(m){var i=mi[m.c];if(i!=null)idx[i]=m;});
-  var ST={},T=fcsZ(),SEG={},GRP={},stores=o.stores||[];
-  FCS_SEG.forEach(function(s){SEG[s]=fcsZ();SEG[s].n=0;});
-  MCS.forEach(function(m){SEG[m.seg].n++;});
-  o.rows.forEach(function(r){var m=idx[r[1]];if(!m)return;if(sc&&r[0]!==scI)return;var a={q:+r[2]||0,v:+r[3]||0,lq:+r[4]||0,lv:+r[5]||0};
-    fcsAdd(m.t,a);fcsAdd(T,a);fcsAdd(SEG[m.seg],a);(m.st[r[0]]||(m.st[r[0]]=fcsZ()));fcsAdd(m.st[r[0]],a);
-    var s=ST[r[0]]||(ST[r[0]]={t:fcsZ(),seg:{Apps:fcsZ(),GM:fcsZ(),FMCG:fcsZ()}});fcsAdd(s.t,a);fcsAdd(s.seg[m.seg],a);
-    var gk=m.seg+'|'+m.rem,g=GRP[gk]||(GRP[gk]={seg:m.seg,rem:m.rem,t:fcsZ(),n:{}});fcsAdd(g.t,a);g.n[m.c]=1;});
-  if(fl.rec.tg)MCS.forEach(function(m){var gk=m.seg+'|'+m.rem;if(fl.rec.tg[m.rem]){(GRP[gk]||(GRP[gk]={seg:m.seg,rem:m.rem,t:fcsZ(),n:{}})).n[m.c]=1;}});
-  return {fl:fl,sn:sn,o:o,MCS:MCS,ST:ST,T:T,SEG:SEG,GRP:GRP,stores:stores,sc:sc};}
-function fcsExpand(L,mcs){var out=[];L.forEach(function(x){var c=String(x[1]);if(c.charAt(0)!=='*'){out.push(x);return;}
-  (mcs||[]).forEach(function(m){var k=String(m[0]);if((MCTYPE[k]||m[3])===c.slice(1)&&m[1]<=9&&!/^27/.test(k))out.push([x[0],k,m[2],x[3]]);});});return out;}
-// ---- targets by item (growth % on LY sale, or qty per store) ----
-function fcsTg(c,rem){var t=(c.fl.rec.tg||{})[rem];return t&&(t.q>0||t.g!=null)?t:null;}
-function fcsNSt(c){return c.sc?1:(c.stores||[]).length;}
-function fcsTv(t,a,n){return t.q?t.q*n:a.lv*(1+t.g);}                       // target: qty for n stores, or sale value
-function fcsAch(t,a,n){var tv=fcsTv(t,a,n),x=t.q?a.q:a.v;return tv>0?x/tv:(x>0?1:null);}
-function fcsTl(t){return t.q?n0(t.q)+(t.u?' packs ('+t.u+')':' qty')+' / store':t.g===0?'Match LY':'+'+Math.round(t.g*100)+'% growth';}
-function fcsAb(p){return p==null?['#eef0f3','#555']:p>=1?['#1E8E3E','#fff']:p>=0.85?['#A8E063','#1d3a00']:p>=0.6?['#FFD966','#3a2a00']:['#F04028','#fff'];}
-function fcsAchip(p){var b=fcsAb(p);return '<span class="fchip" style="background:'+b[0]+';color:'+b[1]+'">'+(p==null?'–':(p*100).toFixed(0)+'%')+'</span>';}
-function fcsTdf(t,a,n){var d=Math.round((t.q?a.q:a.v)-fcsTv(t,a,n));return '<span class="'+(d>=0?'fdp':'fdn')+'">'+(d>=0?'+':'-')+n0(Math.abs(d))+'</span>';}
-// 26 Dec: lists with item targets: banner and Apps / GM / FMCG cards count items at target (no flat 30%)
-function fcsItems(c,seg){var n=fcsNSt(c);return Object.keys(c.GRP).map(function(k){return c.GRP[k];}).filter(function(x){return (!seg||x.seg===seg)&&fcsTg(c,x.rem);}).map(function(x){return {x:x,p:fcsAch(fcsTg(c,x.rem),x.t,n)};});}
-function fcsHitN(L){return L.filter(function(i){return i.p>=1;}).length;}
-function fcsTgHero(c,d){var L=fcsItems(c),hit=fcsHitN(L),T=c.T,g=fcsG(T),p=L.length?hit/L.length:0,R=72,C=2*Math.PI*R,col=fcsAb(p)[0];
-  return '<div class="fhero"><div><div class="ft">Focus Drive - '+fD(d)+'</div><div class="fh">'+hit+' of '+L.length+' items<br>at target</div><div class="fs">'+FCS_SEG.map(function(s){var q=fcsItems(c,s);return s+' - '+fcsHitN(q)+' of '+q.length;}).join(' · ')+'</div>'+
-   '<span class="fpill">🎯 Each item has its own target</span></div>'+
-   '<div class="fring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="#ece9f8" stroke-width="14"/><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="14" stroke-linecap="'+(hit?'round':'butt')+'" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'"/></svg><div class="fc"><b style="color:#3f3a9e">'+hit+'/'+L.length+'</b><span>AT TARGET</span></div></div>'+
-   '<div class="fstats"><div><small>TY SALE</small><b>'+fcsL(T.v)+'</b></div><div><small>LY SALE</small><b>'+fcsL(T.lv)+'</b></div><div class="'+(T.v<T.lv?'neg':'pos')+'"><small>GROWTH VS LY</small><b>'+fcsGp(T)+'</b></div><div class="'+(L.length>hit?'neg':'pos')+'"><small>ITEMS STILL SHORT</small><b>'+(L.length-hit)+'</b></div>'+
-   '<div><small>TY QTY</small><b>'+n0(T.q)+'</b></div><div><small>LY QTY</small><b>'+n0(T.lq)+'</b></div></div></div>';}
-function fcsTgSegs(c){return '<div class="fsegs">'+FCS_SEG.map(function(s){var a=c.SEG[s],L=fcsItems(c,s),hit=fcsHitN(L),p=L.length?hit/L.length:0;
-    if(!L.length)return '<div class="glass fseg"><div class="sh" style="background:'+FCS_COL[s]+'">'+s.toUpperCase()+'</div><div class="sb sub">No focus items in '+s+' for this day.</div></div>';
-    L.sort(function(x,y){return (y.p||0)-(x.p||0);});var b=L[0],w=L[L.length-1];
-    return '<div class="glass fseg"><div class="sh" style="background:'+FCS_COL[s]+'">'+s.toUpperCase()+'<span class="n">'+a.n+' MCs</span></div><div class="sb"><div class="g">'+hit+' of '+L.length+'<small>items at target</small></div>'+
-     '<div class="fbar" style="margin-top:12px"><i style="width:'+(p*100).toFixed(1)+'%;background:'+fcsAb(p)[0]+'"></i></div>'+
-     '<div class="fkv"><div><span>TY SALE</span><b>'+fcsK(a.v)+'</b></div><div><span>LY SALE</span><b>'+fcsK(a.lv)+'</b></div><div><span>GROWTH VS LY</span><b><span class="'+(a.v>=a.lv?'fdp':'fdn')+'">'+fcsGp(a)+'</span></b></div></div>'+
-     '<div class="fbm">▲ Best: <b>'+esc(b.x.rem)+'</b> '+fcsAchip(b.p)+(L.length>1?'<br>▼ Weakest: <b>'+esc(w.x.rem)+'</b> '+fcsAchip(w.p):'')+' <span class="sub">of target</span></div></div></div>';}).join('')+'</div>';}
-function fcsTgtCard(c,grps){var n=fcsNSt(c),L=grps.filter(function(x){return fcsTg(c,x.rem);});if(!L.length)return '';
-  var hit=L.filter(function(x){return fcsAch(fcsTg(c,x.rem),x.t,n)>=1;}).length;
-  var rows=FCS_SEG.map(function(s){var g=L.filter(function(x){return x.seg===s;});if(!g.length)return '';
-    var i0=function(x){return Object.keys(c.fl.rec.tg).indexOf(x.rem);};g.sort(function(a,b){return i0(a)-i0(b);});
-    return '<tr class="sub"><td class="l" colspan="9" style="font-weight:900;color:'+FCS_COL[s]+'">'+s+'</td></tr>'+g.map(function(x){var t=fcsTg(c,x.rem),a=x.t,gi=grps.indexOf(x);
-     return '<tr class="r" onclick="fcsGk('+gi+')"><td class="l"><b>'+esc(x.rem)+'</b></td><td class="l">'+fcsTl(t)+'</td><td>'+fcsAchip(fcsAch(t,a,n))+'</td><td><b>'+n0(fcsTv(t,a,n))+'</b> <span class="sub">'+(t.q?'qty':'sale')+'</span></td><td>'+fcsTdf(t,a,n)+'</td><td>'+n0(a.q)+'</td><td>'+n0(a.v)+'</td><td>'+n0(a.lq)+'</td><td>'+n0(a.lv)+'</td></tr>';}).join('');}).join('');
-  return '<div class="glass pad" style="margin-bottom:14px" id="fcsTgSnap"><h2 style="margin:0 0 4px">TARGET <em>VS ACHIEVEMENT</em></h2><div class="sub" style="margin-bottom:10px">'+hit+' of '+L.length+' items at target · '+(c.sc?'your store':n+' stores')+' · tap an item for its stores.</div>'+
-   '<div class="tw"><table class="ftab"><thead><tr><th class="l">Item</th><th class="l">Target</th><th>Ach %</th><th>Full-day target</th><th>Diff</th><th>TY Q</th><th>TY Sale</th><th>LY Q</th><th>LY Sale</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-   '<div class="sub" style="margin-top:8px">Qty items: target = qty per store × stores, compared with TY qty. Growth items: target = LY sale + growth %, compared with TY sale. Minus = still short.</div></div>';}
-function fcsGcol(g){return g==null?'#555':g>=FCS_TG?'#1E8E3E':g>=0.15?'#5c9d1a':g>=0?'#b07800':'#d93025';}
-function fcsRing(g){var p=g==null?0:Math.max(0,Math.min(1,g/FCS_TG)),R=72,C=2*Math.PI*R,col=g==null?'#888':g>=FCS_TG?'#1E8E3E':g>=0.15?'#7cc23a':g>=0?'#F2B705':'#F04028';
-  return '<div class="fring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="#ece9f8" stroke-width="14"/>'+
-   '<circle cx="85" cy="85" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'"/></svg>'+
-   '<div class="fc"><b style="color:'+fcsGcol(g)+'">'+(g==null?'–':(g>=0?'+':'')+(g*100).toFixed(1)+'%')+'</b><span>GROWTH VS LY</span><span style="color:#5a52d6">TARGET +30%</span></div></div>';}
-function fcsBar(g){var lo=-0.30,hi=0.60,pos=function(x){return Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));},b=fcsBand(g);
-  return '<div class="fbar"><i style="width:'+(g==null?0:pos(g)).toFixed(1)+'%;background:'+b[0]+'"></i><em class="z0" style="left:'+pos(0).toFixed(1)+'%"></em><em class="t" style="left:'+pos(FCS_TG).toFixed(1)+'%"></em></div>';}
-function fcsTile(){var d=fcsDate();
-  return '<button class="tile glass" onclick="openFcs()"><div class="ic" style="background:#D32F2F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M19 5l-5.5 5.5M16 5h3v3"/></svg></div><h3>'+esc(fcsTitle(d))+'</h3><p>Drive Focus MC\'s in Apps, GM and FMCG. '+((fcsList(d)||{rec:{}}).rec.tg?'Each item has its own target.':'Target +30% Growth over LYSD.')+'</p></button>';}
-function renderFcs(){
-  $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');
-  var d=fcsDate();$('trkName').textContent=fcsTitle(d);
-  if(!fcsOk()){$('tabs').classList.add('hidden');$('view').innerHTML='<div class="glass pad">Focus Drive is coming soon.</div>';return;}
-  var tb=S.ftab==='mc'?'mc':'dash';$('tabs').classList.remove('hidden');
-  $('tabs').innerHTML=[['dash','Dashboard'],['mc','MC-wise']].map(function(t){return '<button class="tab'+(tb===t[0]?' on':'')+'" onclick="S.ftab=\''+t[0]+'\';render();window.scrollTo(0,0)">'+t[1]+'</button>';}).join('');
-  $('view').innerHTML=vFcs(d);}
-function fcsDates(){var ds=lDates();return ds.length?ds:[fcsDate()];}
-function fcsSortSel(){var o=S.fso||'best';return '<select aria-label="Order" onchange="S.fso=this.value;render()">'+[['best','Best to worst'],['worst','Worst to best']].map(function(x){return '<option value="'+x[0]+'"'+(o===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>';}
-function fcsOrd(keys,get){var w=(S.fso||'best')==='worst';return keys.slice().sort(function(a,b){var x=fcsGs(get(a)),y=fcsGs(get(b));return (w?x-y:y-x)||(get(b).v-get(a).v);});}
-function vFcs(d){
-  var c=fcsCalc(d),sn=c.sn,tb=S.ftab==='mc'?'mc':'dash';
-  var dsel=fcsDates().length>1?'<select aria-label="Date" onchange="S.fdate=this.value;render()">'+fcsDates().slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+'</option>';}).join('')+'</select>':'';
-  var live=sn?(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE · '+lTill(sn)+'</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+(lFull(sn)?'FULL DAY':'TILL '+fT('0000-00-00 '+sn.time))+'</span>'):'';
-  var bar='<div class="toolbar"><span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span>'+live+dsel+
-   '<span class="snapbtns" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="lref'+(LREF?' spin':'')+'" onclick="lRefresh()" aria-label="Refresh" title="Refresh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></i><b>Refresh</b></button><button class="btn sm" onclick="snapshot(\'fcsSnap\',\'Focus-Drive-'+fD(d).replace(/\s/g,'-')+(tb==='mc'?'-MC':'')+'\')">📷 Snapshot</button>'+
-   '<button class="btn sm blue" onclick="S.fup=!S.fup;render()">⬆ Upload focus MCs</button></span></div>';
-  var up=S.fup?fcsUpBox(d):'';
-  if(c.nolist)return bar+up+'<div class="glass pad">No focus MC list yet. Tap <b>Upload focus MCs</b> and choose the Excel (columns: SEG, MC, MC Name, Remarks).</div>';
-  var warn=c.fl.carried?'<div class="fwarn">No list uploaded for '+fD(d)+' – using the '+fD(c.fl.d)+' list. Upload today\'s focus MCs to change it.</div>':'';
-  if(c.nosale)return bar+up+warn+'<div class="glass pad">No live sale for '+fDay(d)+' yet. It appears with the next live sale update.</div>';
-  if(c.loading)return bar+up+warn+'<div class="glass pad">Loading focus MC sale…</div>';
-  if(c.err)return bar+up+warn+'<div class="glass pad">Could not load the MC sale: '+esc(c.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button></div>';
-  if(c.sc&&c.stores&&!c.stores.some(function(x){return x[0]===c.sc;}))return bar+up+warn+'<div class="glass pad">No focus MC sale for your store ('+esc(c.sc)+') on '+fDay(d)+'. Focus Drive covers the LFL stores.</div>';
-  if(c.nossr)return bar+up+warn+'<div class="glass pad">Store × MC sale is not available for '+fDay(d)+'.</div>';
-  var head='<div class="snaponly snaphead" style="margin-bottom:10px"><b>FOCUS DRIVE · '+fD(d).toUpperCase()+' · '+lTill(sn)+(tb==='mc'?' · MC-WISE':'')+'</b><span>'+fDay(d)+(c.fl.rec.tg?' · item-wise targets':' · target +30% vs LY')+'</span></div>';
-  return bar+up+warn+'<div id="fcsSnap">'+head+(tb==='mc'?fcsMcTab(c):fcsDash(c,d))+'</div>';}
-function fcsDash(c,d){
-  var sn=c.sn,T=c.T,g=fcsG(T),df=fcsDiff(T),nSt=Object.keys(c.ST).length,hit=Object.keys(c.ST).filter(function(s){var x=c.ST[s].t;return x.lv>0&&x.v/x.lv-1>=FCS_TG;}).length;
-  var hero='<div class="fhero"><div><div class="ft">FOCUS DRIVE · '+fD(d).toUpperCase()+' · '+lTill(sn)+'</div><div class="fh">Grow focus MCs<br>+30% vs last year</div>'+
-   '<div class="fs">'+c.MCS.length+' focus MCs · '+FCS_SEG.map(function(s){return c.SEG[s].n+' '+s;}).join(' · ')+'<br>'+(c.sc?'Your store '+esc(c.sc):'LFL stores ('+nSt+')')+' · same-day sale vs same day last year</div>'+
-   '<span class="fpill">🏆 '+hit+' of '+nSt+' stores at +30%</span><span class="fpill">🎯 '+c.MCS.filter(function(m){return m.t.lv>0&&m.t.v/m.t.lv-1>=FCS_TG;}).length+' of '+c.MCS.length+' MCs at +30%</span></div>'+
-   fcsRing(g)+
-   '<div class="fstats"><div><small>TY SALE</small><b>'+fcsL(T.v)+'</b></div><div><small>LY SALE</small><b>'+fcsL(T.lv)+'</b></div>'+
-   '<div><small>TARGET (LY +30%)</small><b>'+fcsL(T.lv*(1+FCS_TG))+'</b></div><div class="'+(df<0?'neg':'pos')+'"><small>DIFF FOR 30% GROWTH</small><b>'+(df>=0?'+':'')+fcsL(df)+'</b></div>'+
-   '<div><small>TY QTY</small><b>'+n0(T.q)+'</b></div><div><small>LY QTY</small><b>'+n0(T.lq)+'</b></div></div></div>';
-  var segs='<div class="fsegs">'+FCS_SEG.map(function(s){var a=c.SEG[s],sg=fcsG(a),ms=c.MCS.filter(function(m){return m.seg===s&&(m.t.v||m.t.lv);});
-    if(!a.n)return '<div class="glass fseg"><div class="sh" style="background:'+FCS_COL[s]+'">'+s.toUpperCase()+'</div><div class="sb sub">No focus MCs in '+s+' for this day.</div></div>';
-    var srt=ms.slice().sort(function(x,y){return fcsGs(y.t)-fcsGs(x.t);}),best=srt[0],worst=srt[srt.length-1];
-    return '<div class="glass fseg"><div class="sh" style="background:'+FCS_COL[s]+'">'+s.toUpperCase()+'<span class="n">'+a.n+' MCs</span></div><div class="sb">'+
-     '<div class="g" style="color:'+fcsGcol(sg)+'">'+fcsGp(a)+'<small>vs target +30%</small></div>'+fcsBar(sg)+
-     '<div class="fkv"><div><span>TY SALE</span><b>'+fcsK(a.v)+'</b></div><div><span>LY SALE</span><b>'+fcsK(a.lv)+'</b></div><div><span>DIFF FOR 30%</span><b>'+fcsDf(a)+'</b></div></div>'+
-     (best?'<div class="fbm">▲ Best: <b>'+esc(best.n)+'</b> '+fcsChip(best.t.v,best.t.lv)+'<br>▼ Weakest: <b>'+esc(worst.n)+'</b> '+fcsChip(worst.t.v,worst.t.lv)+'</div>':'')+'</div></div>';}).join('')+'</div>';
-  // Drive MC's cards (tap = store-wise for that card)
-  var grps=Object.keys(c.GRP).map(function(k){return c.GRP[k];}).sort(function(a,b){return FCS_SEG.indexOf(a.seg)-FCS_SEG.indexOf(b.seg)||b.t.v-a.t.v;});
-  FCS_GK=grps.map(function(x){return x.seg+'|'+x.rem;});
-  var gh='<div class="glass pad" style="margin-bottom:14px"><h2 style="margin:0 0 4px">DRIVE <em>MC\'S</em></h2><div class="sub" style="margin-bottom:10px">Tap a card to see its store-wise performance.</div><div class="fgrp">'+grps.map(function(x,i){var gg=fcsG(x.t),b=fcsBand(gg),p=gg==null?0:Math.max(0,Math.min(100,gg/FCS_TG*100)),nm=Object.keys(x.n).length,tt=fcsTg(c,x.rem),ta=tt?fcsAch(tt,x.t,fcsNSt(c)):null;if(tt){b=fcsAb(ta);p=Math.max(0,Math.min(100,(ta||0)*100));}
-    return '<div class="fg'+(FCS_GK[i]===S.fgk?' fgon':'')+'" onclick="fcsGk('+i+')" style="border-left:4px solid '+FCS_COL[x.seg]+'"><div class="gn">'+esc(x.rem)+' <span class="sub">· '+x.seg+'</span></div><div class="gg" style="color:'+fcsGcol(gg)+'">'+fcsGp(x.t)+'</div>'+
-     '<div class="gs">'+fcsK(x.t.v)+' vs '+fcsK(x.t.lv)+' · '+nm+' MC'+(nm>1?'s':'')+(tt?'<br>Target '+fcsTl(tt)+' · <b>'+(ta==null?'–':(ta*100).toFixed(0)+'%')+'</b> done':'')+'</div><div class="mini"><i style="width:'+p.toFixed(0)+'%;background:'+b[0]+'"></i></div></div>';}).join('')+'</div>'+
-   (S.fgk&&c.GRP[S.fgk]?fcsGrpPanel(c,S.fgk):'')+'</div>';
-  if(c.fl.rec.tg){hero=fcsTgHero(c,d);segs=fcsTgSegs(c);}
-  return hero+segs+fcsTgtCard(c,grps)+gh+fcsStoreTab(c);}
-var FCS_GK=[];
-function fcsGk(i){var k=FCS_GK[i];S.fgk=S.fgk===k?'':k;S.fgop={};render();}
-function fcsGrpPanel(c,k){var x=c.GRP[k];if(!x)return '';
-  var ms=c.MCS.filter(function(m){return m.seg+'|'+m.rem===k;}),ST={};
-  ms.forEach(function(m){Object.keys(m.st).forEach(function(si){(ST[si]||(ST[si]=fcsZ()));fcsAdd(ST[si],m.st[si]);});});
-  var tt=fcsTg(c,x.rem),nst=fcsNSt(c);if(tt&&tt.q)(c.stores||[]).forEach(function(s,i){if((!c.sc||s[0]===c.sc)&&!ST[i])ST[i]=fcsZ();});
-  var ord=fcsOrd(Object.keys(ST),function(s){return ST[s];});
-  var hit=ord.filter(function(s){var a=ST[s];return tt?fcsAch(tt,a,1)>=1:(a.lv>0&&a.v/a.lv-1>=FCS_TG)||(a.lv<=0&&a.v>0);}).length;S.fgop=S.fgop||{};
-  var multi=ms.length>1;
-  var rows=ord.map(function(si,ix){var a=ST[si],nm=c.stores[si]||[si,''],op=S.fgop[si];
-    var h='<tr'+(multi?' class="r" onclick="S.fgop[\''+si+'\']=!S.fgop[\''+si+'\'];render()"':'')+'><td class="l"><span class="frank'+(ix<3?' r'+(ix+1):'')+'">'+(ix+1)+'</span></td><td class="l"><b>'+esc(nm[0])+'</b> '+esc(srTitle(nm[1]||''))+(multi?' <span class="sub">'+(op?'▾':'▸')+'</span>':'')+'</td><td>'+n0(a.q)+'</td><td>'+n0(a.lq)+'</td><td>'+n0(a.v)+'</td><td>'+n0(a.lv)+'</td><td>'+fcsChip(a.v,a.lv)+'</td>'+(tt?'<td>'+n0(fcsTv(tt,a,1))+'</td><td>'+fcsAchip(fcsAch(tt,a,1))+'</td><td>'+fcsTdf(tt,a,1)+'</td>':'<td>'+fcsDf(a)+'</td>')+'</tr>';
-    if(op&&multi)h+=ms.filter(function(m){return m.st[si];}).sort(function(p,q){return fcsDiff(p.st[si])-fcsDiff(q.st[si]);}).map(function(m){var b=m.st[si];return '<tr class="sub"><td></td><td class="l">'+esc(m.n)+'</td><td>'+n0(b.q)+'</td><td>'+n0(b.lq)+'</td><td>'+n0(b.v)+'</td><td>'+n0(b.lv)+'</td><td>'+fcsChip(b.v,b.lv)+'</td>'+(tt?'<td></td><td></td><td></td>':'<td>'+fcsDf(b)+'</td>')+'</tr>';}).join('');
-    return h;}).join('');
-  var T=x.t;
-  return '<div class="fgpanel"><div class="ph"><span style="width:10px;height:10px;border-radius:50%;background:'+FCS_COL[x.seg]+'"></span><b>'+esc(x.rem)+' · '+x.seg+' – store-wise performance</b>'+fcsChip(T.v,T.lv)+
-   '<span class="sub">'+hit+' of '+ord.length+' stores at '+(tt?'target ('+fcsTl(tt)+')':'+30%')+' · '+ms.length+' MC'+(multi?'s · tap a store for MCs':'')+'</span><span style="margin-left:auto;display:flex;gap:6px">'+fcsSortSel()+'<button class="btn ghost sm" onclick="S.fgk=\'\';render()">✕ Close</button></span></div>'+
-   '<div class="tw"><table class="ftab"><thead><tr><th class="l">#</th><th class="l">Store</th><th>TY Q</th><th>LY Q</th><th>TY Sale</th><th>LY Sale</th><th>Gr%</th>'+(tt?'<th>'+(tt.q?'Target Q':'Target Sale')+'</th><th>Ach %</th><th>Diff'+(tt.q?' Q':'')+'</th>':'<th>Diff for 30% Gr</th>')+'</tr></thead><tbody>'+rows+
-   '<tr class="tot"><td></td><td class="l">'+(c.sc?'Store total':'Region total')+'</td><td>'+n0(T.q)+'</td><td>'+n0(T.lq)+'</td><td>'+n0(T.v)+'</td><td>'+n0(T.lv)+'</td><td>'+fcsChip(T.v,T.lv)+'</td>'+(tt?'<td>'+n0(fcsTv(tt,T,nst))+'</td><td>'+fcsAchip(fcsAch(tt,T,nst))+'</td><td>'+fcsTdf(tt,T,nst)+'</td>':'<td>'+fcsDf(T)+'</td>')+'</tr></tbody></table></div></div>';}
-// Store-wise: choose Overall / Apps / GM / FMCG and Best to worst / Worst to best
-function fcsStoreTab(c){
-  var sg=S.fss||'Overall',pick=function(si){var s=c.ST[si];return sg==='Overall'?s.t:s.seg[sg];};
-  var keys=Object.keys(c.ST).filter(function(si){var a=pick(si);return a.v||a.lv;}),ord=fcsOrd(keys,pick),TT=sg==='Overall'?c.T:c.SEG[sg];
-  var hit=keys.filter(function(si){var a=pick(si);return (a.lv>0&&a.v/a.lv-1>=FCS_TG)||(a.lv<=0&&a.v>0);}).length;
-  S.fop=S.fop||{};
-  var hm=function(a,on){if(!a.v&&!a.lv)return '<td class="hm'+(on?' on':'')+'"><span style="background:#f3f4f7;color:#999">–</span></td>';var b=a.lv>0?fcsBand(a.v/a.lv-1):['#1E8E3E','#fff'];return '<td class="hm'+(on?' on':'')+'"><span style="background:'+b[0]+';color:'+b[1]+'">'+fcsGp(a)+'</span></td>';};
-  var rows=ord.map(function(si,ix){var s=c.ST[si],a=pick(si),nm=c.stores[si]||[si,''],k='s'+si,op=S.fop[k];
-    var h='<tr class="r" onclick="S.fop[\''+k+'\']=!S.fop[\''+k+'\'];render()"><td class="l"><span class="frank'+(ix<3?' r'+(ix+1):'')+'">'+(ix+1)+'</span></td><td class="l"><b>'+esc(nm[0])+'</b> '+esc(srTitle(nm[1]||''))+' <span class="sub">'+(op?'▾':'▸')+'</span></td>'+
-     FCS_SEG.map(function(x){return hm(s.seg[x],sg===x);}).join('')+hm(s.t,sg==='Overall')+'<td>'+n0(a.v)+'</td><td>'+n0(a.lv)+'</td><td>'+fcsDf(a)+'</td></tr>';
-    if(op)h+=c.MCS.filter(function(m){return m.st[si]&&(sg==='Overall'||m.seg===sg);}).sort(function(p,q){return FCS_SEG.indexOf(p.seg)-FCS_SEG.indexOf(q.seg)||fcsDiff(p.st[si])-fcsDiff(q.st[si]);}).map(function(m){var b=m.st[si];
-      return '<tr class="sub"><td></td><td class="l">'+esc(m.n)+' <span class="sub">'+m.seg+' · '+esc(m.rem)+'</span></td><td colspan="3" class="l sub">Qty '+n0(b.q)+' vs '+n0(b.lq)+'</td><td>'+fcsChip(b.v,b.lv)+'</td><td>'+n0(b.v)+'</td><td>'+n0(b.lv)+'</td><td>'+fcsDf(b)+'</td></tr>';}).join('');
-    return h;}).join('');
-  var th=function(x,l){return '<th'+(sg===x?' class="on"':'')+'>'+l+'</th>';};
-  return '<div class="glass pad" style="margin-bottom:14px"><h2 style="margin:0 0 4px">STORE-WISE <em>PERFORMANCE</em></h2><div class="sub" style="margin-bottom:10px">'+(sg==='Overall'?'All focus MCs':sg+' focus MCs')+' · '+hit+' of '+keys.length+' stores at +30% · tap a store for its MCs.</div>'+
-   '<div class="fseg2">'+['Overall'].concat(FCS_SEG).map(function(x){return '<button class="'+(sg===x?'on':'')+'" onclick="S.fss=\''+x+'\';render()">'+x+'</button>';}).join('')+'<span style="margin-left:auto"></span>'+fcsSortSel()+'</div>'+
-   '<div class="tw"><table class="ftab"><thead><tr><th class="l">#</th><th class="l">Store</th>'+th('Apps','Apps')+th('GM','GM')+th('FMCG','FMCG')+th('Overall','Total')+'<th>TY Sale</th><th>LY Sale</th><th>Diff for 30% Gr</th></tr></thead><tbody>'+rows+
-   '<tr class="tot"><td></td><td class="l">'+(c.sc?'Store total':'Region total')+'</td>'+FCS_SEG.map(function(x){return hm(c.SEG[x],sg===x);}).join('')+hm(c.T,sg==='Overall')+'<td>'+n0(TT.v)+'</td><td>'+n0(TT.lv)+'</td><td>'+fcsDf(TT)+'</td></tr></tbody></table></div>'+
-   '<div class="flegend"><span><i style="background:#1E8E3E"></i>+30% and above (target hit)</span><span><i style="background:#A8E063"></i>+15% to +29.9%</span><span><i style="background:#FFD966"></i>0% to +14.9%</span><span><i style="background:#F04028"></i>below last year</span><span>Diff for 30% Gr = TY sale − LY sale × 1.30 (minus = still short)</span></div></div>';}
-// MC-wise sub-tab
-function fcsMcTab(c){
-  var nSt=Object.keys(c.ST).length,fs=S.fseg||'All',ml=c.MCS.filter(function(m){return fs==='All'||m.seg===fs;}),mo=S.fmsort||'best';
-  ml.sort(mo==='need'?function(a,b){return fcsDiff(a.t)-fcsDiff(b.t);}:mo==='ty'?function(a,b){return b.t.v-a.t.v;}:mo==='worst'?function(a,b){return fcsGs(a.t)-fcsGs(b.t);}:function(a,b){return fcsGs(b.t)-fcsGs(a.t);});
-  var stHit=function(m){var n=0;Object.keys(m.st).forEach(function(s){var a=m.st[s];if((a.lv>0&&a.v/a.lv-1>=FCS_TG)||(a.lv<=0&&a.v>0))n++;});return n;};
-  var TT=fs==='All'?c.T:c.SEG[fs],miss=c.MCS.filter(function(m){return !m.found;}).length;
-  return '<div class="glass pad"><h2 style="margin:0 0 10px">FOCUS <em>MC-WISE</em></h2><div class="fseg2">'+['All'].concat(FCS_SEG).map(function(s){return '<button class="'+(fs===s?'on':'')+'" onclick="S.fseg=\''+s+'\';render()">'+(s==='All'?'Overall':s)+' ('+(s==='All'?c.MCS.length:c.SEG[s].n)+')</button>';}).join('')+
-   '<span style="margin-left:auto"></span><select aria-label="Sort" onchange="S.fmsort=this.value;render()">'+[['best','Best to worst'],['worst','Worst to best'],['need','Biggest shortfall first'],['ty','Highest sale first']].map(function(x){return '<option value="'+x[0]+'"'+(mo===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>'+
-   '<div class="tw"><table class="ftab"><thead><tr><th class="l">MC</th><th class="l">Drive MC</th><th>TY Q</th><th>LY Q</th><th>TY Sale</th><th>LY Sale</th><th>Gr%</th><th>Diff for 30% Gr</th><th>Stores at +30%</th></tr></thead><tbody>'+
-   ml.map(function(m){return '<tr><td class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+FCS_COL[m.seg]+';margin-right:6px"></span><b>'+esc(m.n)+'</b> <span class="sub">'+m.c+(m.found?'':' · no sale in report')+'</span></td><td class="l">'+esc(m.rem)+'</td><td>'+n0(m.t.q)+'</td><td>'+n0(m.t.lq)+'</td><td>'+n0(m.t.v)+'</td><td>'+n0(m.t.lv)+'</td><td>'+fcsChip(m.t.v,m.t.lv)+'</td><td>'+fcsDf(m.t)+'</td><td>'+stHit(m)+' / '+nSt+'</td></tr>';}).join('')+
-   '<tr class="tot"><td class="l">'+(fs==='All'?'Overall':fs)+' total</td><td></td><td>'+n0(TT.q)+'</td><td>'+n0(TT.lq)+'</td><td>'+n0(TT.v)+'</td><td>'+n0(TT.lv)+'</td><td>'+fcsChip(TT.v,TT.lv)+'</td><td>'+fcsDf(TT)+'</td><td></td></tr>'+
-   '</tbody></table></div><div class="sub" style="margin-top:8px">Sale from the live store × MC sale (LFL stores), refreshed with every Live Sale update. Diff for 30% Gr = TY sale − LY sale × 1.30. List uploaded by '+esc(c.fl.rec.by||'')+' ('+esc(c.fl.rec.file||'')+')'+(miss?' · '+miss+' MC(s) had no sale this year or last year.':'')+'</div></div>';}
-// ---- upload the day's focus MC list (Excel: SEG, MC, MC Name, Remarks) ----
-var FCS_PEND=null;
-function fcsUpBox(d){var t=todayStr(),tm=new Date(t+'T12:00:00');tm.setDate(tm.getDate()+1);var t2=tm.getFullYear()+'-'+pad(tm.getMonth()+1)+'-'+pad(tm.getDate());
-  return '<div class="fup"><b>Upload focus MCs</b><div class="sub" style="margin:2px 0 10px">Excel with columns <b>SEG, MC, MC Name, Remarks</b> (same as Focus_MCs.xlsx). Optional: <b>Growth Target %</b> or <b>Qty Target / Store</b> for each item (Remarks). Tracking starts at once for the chosen days.</div>'+
-   '<div class="row"><div><label>Excel file</label><input type="file" id="fcsFile" accept=".xlsx,.xls,.csv" onchange="fcsRead(this.files[0])"></div>'+
-   '<div><label>From</label><input type="date" id="fcsFrom" value="'+t+'"></div><div><label>To</label><input type="date" id="fcsTo" value="'+t+'"></div>'+
-   '<div><button class="btn ghost sm" onclick="$(\'fcsTo\').value=\''+t2+'\'">+ tomorrow too</button></div></div><div id="fcsPrev" style="margin-top:10px"></div></div>';}
-function fcsRead(f){if(!f)return;$('fcsPrev').innerHTML='<span class="sub">Reading…</span>';
-  f.arrayBuffer().then(function(buf){if(typeof XLSX==='undefined')throw new Error('Excel reader not loaded – check internet.');var wb=XLSX.read(buf,{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames.filter(function(n){return /upload/i.test(n);})[0]||wb.SheetNames[0]],{header:1,raw:false,defval:''});
-    var hi=-1,H;for(var i=0;i<Math.min(g.length,15);i++){var h=g[i].map(function(x){return String(x).trim().toUpperCase();});if(h.indexOf('MC')>=0||h.some(function(x){return /^MC ?(CODE|NO)/.test(x);})){hi=i;H=h;break;}}
-    if(hi<0)throw new Error('Header row with "MC" not found.');
-    var ci=function(re){for(var j=0;j<H.length;j++)if(re.test(H[j]))return j;return -1;};
-    var cS=ci(/^SEG/),cM=ci(/^MC$|^MC ?(CODE|NO)/),cN=ci(/^MC ?NAME|^DESC|^NAME/),cR=ci(/^REMARK|^BUCKET|^GROUP|^CATEG/);
-    var cG=ci(/^GROWTH ?(TARGET|TGT|%)/),cQ=ci(/^QTY ?(TARGET|TGT)/),cU=ci(/^TARGET GIVEN/),tg={},nt=0;
-    var L=[],seen={};g.slice(hi+1).forEach(function(r){var mc=String(r[cM]||'').replace(/\D/g,'');if(mc.length<6||seen[mc])return;seen[mc]=1;L.push([cS>=0?fcsSegOf(r[cS]):'',mc,cN>=0?String(r[cN]).trim():'',cR>=0?String(r[cR]).trim():'']);
-      var rm=cR>=0?String(r[cR]).trim()||'Others':'Others',q=cQ>=0?parseFloat(String(r[cQ]).replace(/,/g,'')):NaN,gs=cG>=0?String(r[cG]).trim():'',gv=parseFloat(gs);
-      if(!tg[rm]){if(q>0){tg[rm]={q:q};var u=cU>=0?String(r[cU]).trim():'';if(/kg/i.test(u))tg[rm].u=u.replace(/ *(\/|per).*$/i,'');nt++;}else if(!isNaN(gv)){tg[rm]={g:/%/.test(gs)||Math.abs(gv)>3?gv/100:gv};nt++;}}});
-    if(!L.length)throw new Error('No MC codes found in the file.');
-    FCS_PEND={file:f.name,list:L};if(nt)FCS_PEND.tg=tg;var cnt={};L.forEach(function(x){var s=x[0]||'?';cnt[s]=(cnt[s]||0)+1;});
-    $('fcsPrev').innerHTML='<div class="kpis" style="margin-bottom:8px"><div class="kpi glass"><span>FOCUS MCs</span><b>'+L.length+'</b></div>'+Object.keys(cnt).map(function(s){return '<div class="kpi glass"><span>'+esc(s.toUpperCase())+'</span><b>'+cnt[s]+'</b></div>';}).join('')+'</div><button class="btn" onclick="fcsSave()">Save &amp; start tracking</button>';
-  }).catch(function(e){$('fcsPrev').innerHTML='<div class="err">'+esc(e.message||String(e))+'</div>';});}
-function fcsSave(){if(!FCS_PEND)return;var a=$('fcsFrom').value,b=$('fcsTo').value||a;if(!a){toast('Choose the date.');return;}if(b<a){var x=a;a=b;b=x;}
-  var o=fcsLocal(),d=new Date(a+'T12:00:00'),n=0,rec={at:nowStr().slice(0,16),by:(S.user&&S.user.name)||'',file:FCS_PEND.file,list:FCS_PEND.list};if(FCS_PEND.tg)rec.tg=FCS_PEND.tg;
-  while(n<15){var k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());if(k>b)break;o[k]=rec;n++;d.setDate(d.getDate()+1);}
-  try{localStorage.setItem('fcs_lists',JSON.stringify(o));}catch(e){toast('Could not save on this device.');return;}
-  FCS_PEND=null;S.fup=false;toast('Focus MCs saved for '+n+' day'+(n>1?'s':'')+'.');render();}
-(function(){
- var b0=render0;render0=function(){if(S.view==='fcs'){ZC={};renderFcs();return;}return b0.apply(this,arguments);};
- var bh=vHome;vHome=function(){var h=bh();if(!fcsOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var w=document.createElement('div');w.innerHTML=fcsTile();var k=w.firstChild,a=g.querySelector('.tile[onclick^="openLive"]');
-  if(a&&a.nextSibling)g.insertBefore(k,a.nextSibling);else if(a)g.appendChild(k);else g.insertBefore(k,g.firstChild);return t.innerHTML;};
- setInterval(function(){if(S.token&&S.view==='fcs'&&!document.hidden)refresh();},10*60*1000);
-})();
-</script>
-<style>.ftab th.fsrt{cursor:pointer;user-select:none}.ftab th.fsrt .ar{opacity:.85;font-size:10px;margin-left:3px}</style>
-<script>
-// Focus Drive store-wise: tap Apps / GM / FMCG / Total header to sort high-to-low, tap again for low-to-high (12 Dec)
-function fcsSortCol(x){if((S.fss||'Overall')===x)S.fso=(S.fso||'best')==='best'?'worst':'best';else{S.fss=x;S.fso='best';}render();}
-(function(){var b=fcsStoreTab;fcsStoreTab=function(c){var h=b(c),t=document.createElement('div');t.innerHTML=h;var tb=t.querySelector('table.ftab');if(!tb)return h;
-  var ths=tb.querySelectorAll('thead th'),keys=['Apps','GM','FMCG','Overall'],sg=S.fss||'Overall',w=(S.fso||'best')==='worst';
-  keys.forEach(function(k,i){var th=ths[i+2];if(!th)return;th.classList.add('fsrt');th.setAttribute('onclick',"fcsSortCol('"+k+"')");th.title='Tap to sort';
-    th.innerHTML=th.textContent+'<span class="ar">'+(sg===k?(w?'▲':'▼'):'⇅')+'</span>';});
-  var sub=t.querySelector('.sub');if(sub)sub.textContent=sub.textContent.replace('tap a store for its MCs.','tap a store for its MCs · tap Apps / GM / FMCG / Total to sort.');
-  return t.innerHTML;};})();
-</script>
 <style>
 .segtg{display:inline-flex;gap:0;border:1px solid #c9d6e6;border-radius:20px;overflow:hidden;background:#fff}
 .segtg button{border:0;background:#fff;color:#36506b;font-weight:800;font-size:12.5px;padding:7px 12px;cursor:pointer}
 .segtg button.on{background:#2F4FC4;color:#fff}
 .tab.dect{background:#fff4e5!important;color:#a0520a!important;border-color:#f3c99a!important}
-.ftab tr.sm td{background:#fff}.ftab tr.sm td:first-child{white-space:nowrap}
-.fctl{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.fctl button{border:1px solid #d5d9e6;background:#fff;border-radius:8px;padding:5px 10px;font-weight:700;font-size:12px;cursor:pointer;color:#36506b}
 </style>
 <script>
-// 12 Dec: Focus Drive live for everyone (HC excluded); 2nd sub-tab = Store › MC (collapsed);
 // Live Sale: Segment & Division moved inside Store-wise (toggle next to the date); Dec'25 Reports moved into Live Sale after FMCG SSR; Dec'25 tile removed from home.
-fcsOk=function(){return !!S.user&&liveOk();};   // 27 Dec: AM only again
-(function(){
- var bv=vFcs;vFcs=function(d){var h=bv(d).replace('<span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span>','');
-   if(!(S.user&&S.user.role==='AM'))h=h.replace('<button class="btn sm blue" onclick="S.fup=!S.fup;render()">⬆ Upload focus MCs</button>','');return h;};
- var br=renderFcs;renderFcs=function(){br.apply(this,arguments);[].forEach.call($('tabs').querySelectorAll('button'),function(b){if(b.textContent==='MC-wise')b.textContent='Store › MC';});};
- var bm=fcsMcTab;fcsMcTab=function(c){var v=S.fmv==='mc'?'mc':'st';
-   var tg='<div style="margin-bottom:10px"><span class="segtg"><button class="'+(v==='st'?'on':'')+'" onclick="S.fmv=\'st\';render()">Store › MC</button><button class="'+(v==='mc'?'on':'')+'" onclick="S.fmv=\'mc\';render()">MC total (all stores)</button></span></div>';
-   return tg+(v==='mc'?bm(c):fcsStoreMc(c));};
-})();
-function fcsStoreMc(c){
-  var fs=S.fseg||'All',ms=c.MCS.filter(function(m){return fs==='All'||m.seg===fs;});S.fsm=S.fsm||{};
-  var ST={};ms.forEach(function(m){Object.keys(m.st).forEach(function(si){(ST[si]||(ST[si]=fcsZ()));fcsAdd(ST[si],m.st[si]);});});
-  var ord=fcsOrd(Object.keys(ST),function(s){return ST[s];}),w=(S.fso||'best')==='worst',TT=fs==='All'?c.T:c.SEG[fs];
-  var rows=ord.map(function(si,ix){var a=ST[si],nm=c.stores[si]||[si,''],op=S.fsm[si];
-    var ml=ms.filter(function(m){return m.st[si];}).sort(function(p,q){var x=fcsGs(p.st[si]),y=fcsGs(q.st[si]);return w?x-y:y-x;});
-    var hit=ml.filter(function(m){var b=m.st[si];return (b.lv>0&&b.v/b.lv-1>=FCS_TG)||(b.lv<=0&&b.v>0);}).length;
-    var h='<tr class="r sm" onclick="S.fsm[\''+si+'\']=!S.fsm[\''+si+'\'];render()"><td class="l"><span class="frank'+(ix<3?' r'+(ix+1):'')+'">'+(ix+1)+'</span> <b>'+esc(nm[0])+'</b> '+esc(srTitle(nm[1]||''))+' <span class="sub">'+(op?'▾':'▸')+' '+hit+'/'+ml.length+' MCs at +30%</span></td><td class="l"></td><td>'+n0(a.q)+'</td><td>'+n0(a.lq)+'</td><td>'+n0(a.v)+'</td><td>'+n0(a.lv)+'</td><td>'+fcsChip(a.v,a.lv)+'</td><td>'+fcsDf(a)+'</td></tr>';
-    if(op)h+=ml.map(function(m){var b=m.st[si];return '<tr class="sub"><td class="l" style="padding-left:40px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+FCS_COL[m.seg]+';margin-right:6px"></span>'+esc(m.n)+'</td><td class="l">'+esc(m.rem)+'</td><td>'+n0(b.q)+'</td><td>'+n0(b.lq)+'</td><td>'+n0(b.v)+'</td><td>'+n0(b.lv)+'</td><td>'+fcsChip(b.v,b.lv)+'</td><td>'+fcsDf(b)+'</td></tr>';}).join('');
-    return h;}).join('');
-  return '<div class="glass pad"><h2 style="margin:0 0 10px">STORE <em>› MC</em></h2><div class="fseg2">'+['All'].concat(FCS_SEG).map(function(s){return '<button class="'+(fs===s?'on':'')+'" onclick="S.fseg=\''+s+'\';render()">'+(s==='All'?'Overall':s)+'</button>';}).join('')+'<span style="margin-left:auto"></span>'+fcsSortSel()+'</div>'+
-   '<div class="fctl"><button onclick="S.fsm={};'+ord.map(function(s){return 'S.fsm[\''+s+'\']=1;';}).join('')+'render()">Expand all stores</button><button onclick="S.fsm={};render()">Collapse all</button></div>'+
-   '<div class="tw"><table class="ftab"><thead><tr><th class="l">Store / MC</th><th class="l">Drive MC</th><th>TY Q</th><th>LY Q</th><th>TY Sale</th><th>LY Sale</th><th>Gr%</th><th>Diff for 30% Gr</th></tr></thead><tbody>'+rows+
-   '<tr class="tot"><td class="l">'+(c.sc?'Store total':'Region total')+'</td><td></td><td>'+n0(TT.q)+'</td><td>'+n0(TT.lq)+'</td><td>'+n0(TT.v)+'</td><td>'+n0(TT.lv)+'</td><td>'+fcsChip(TT.v,TT.lv)+'</td><td>'+fcsDf(TT)+'</td></tr></tbody></table></div>'+
-   '<div class="sub" style="margin-top:8px">Stores sorted by focus MC growth ('+(w?'worst':'best')+' first); tap a store to see its MCs. Diff for 30% Gr = TY sale − LY sale × 1.30.</div></div>';}
+try{localStorage.removeItem('fcs_lists');}catch(e){}   // 30 Dec: Focus Drive removed; clear lists saved on this device
 // ---- Live Sale: tabs ----
 function decOkL(){return !!S.user&&!isHC();}
 function lSegTg(){var on=S.view==='lseg';return '<span class="segtg" style="margin-left:6px"><button class="'+(on?'':'on')+'" onclick="go(\'lstores\')">Store-wise</button><button class="'+(on?'on':'')+'" onclick="go(\'lseg\')">Segment &amp; Division</button></span>';}
@@ -2958,34 +2610,6 @@ function lSegTg(){var on=S.view==='lseg';return '<span class="segtg" style="marg
  var bd=renderDec;renderDec=function(){var r=bd.apply(this,arguments);$('tabs').insertAdjacentHTML('afterbegin','<button class="tab" onclick="openLive()">‹ Live Sale</button>');return r;};
  var bh=vHome;vHome=function(){var h=bh();return h.replace(/<button class="tile glass" onclick="openDec\(\)">[\s\S]*?<\/button>/,'');};
 })();
-</script>
-<script>
-// Focus Drive: no rank numbers and no Best/Worst order dropdowns (12 Dec). Store-wise still sorts by tapping Apps / GM / FMCG / Total.
-fcsSortSel=function(){return '';};
-(function(){var b=vFcs;vFcs=function(d){var h=b(d),t=document.createElement('div');t.innerHTML=h;
-  [].forEach.call(t.querySelectorAll('table.ftab'),function(tb){var f=tb.querySelector('thead th');if(!f||f.textContent.trim()!=='#')return;
-    [].forEach.call(tb.querySelectorAll('tr'),function(tr){if(tr.firstElementChild)tr.removeChild(tr.firstElementChild);});});
-  [].forEach.call(t.querySelectorAll('.frank'),function(x){x.remove();});
-  [].forEach.call(t.querySelectorAll('select[aria-label="Sort"],select[aria-label="Order"]'),function(x){x.remove();});
-  return t.innerHTML;};})();
-</script>
-<script>
-// Focus Drive snapshot: banner/message "Focus MC's Drive Till <time>" and file name Focus-MCs-Drive-<date>.png (12 Dec)
-(function(){var bc=snapCaption;snapCaption=function(){if(S.view!=='fcs')return bc.apply(this,arguments);var d=fcsDate(),sn=fcsSn(d);
-  return 'Focus MC\'s Drive'+(sn?(lFull(sn)?' '+fD(d)+' Full Day':' Till '+fT('0000-00-00 '+sn.time)):'')+(S.ftab==='mc'?' · Store › MC':'');};
- var bs=showSnap;showSnap=function(){if(S.view==='fcs'&&SNAP){var d=fcsDate(),sn=fcsSn(d);SNAP.name='Focus-MCs-Drive-'+d+(sn&&!lFull(sn)?'-'+sn.time.replace(':',''):'')+(S.ftab==='mc'?'-Store-MC':'')+'.png';}return bs.apply(this,arguments);};})();
-</script>
-<script>
-// Focus Drive: Snapshot button on the Store-wise Performance card (snaps just that card) (12 Dec)
-var FCS_PART='';
-function fcsSnapSt(){FCS_PART='st';snapshot('fcsStSnap','Store-wise');setTimeout(function(){FCS_PART='';},8000);}
-(function(){var b=fcsStoreTab;fcsStoreTab=function(c){var h=b(c),t=document.createElement('div');t.innerHTML=h;var card=t.firstElementChild;if(!card)return h;
-  card.id='fcsStSnap';var h2=card.querySelector('h2');
-  if(h2){h2.style.display='flex';h2.style.alignItems='center';h2.style.gap='8px';h2.insertAdjacentHTML('beforeend','<button class="btn sm nosnap" style="margin-left:auto;font-size:12.5px" onclick="event.stopPropagation();fcsSnapSt()">📷 Snapshot</button>');}
-  var f=card.querySelector('.fseg2');if(f)f.classList.add('nosnap');
-  return t.innerHTML;};
- var bc=snapCaption;snapCaption=function(){var c=bc.apply(this,arguments);if(S.view==='fcs'&&FCS_PART==='st'){var sg=S.fss||'Overall';c+=' · Store-wise'+(sg==='Overall'?'':' · '+sg);}return c;};
- var bs=showSnap;showSnap=function(){var p=FCS_PART;FCS_PART='';var r=bs.apply(this,arguments);if(S.view==='fcs'&&p==='st'&&SNAP){SNAP.name=SNAP.name.replace(/\.png$/,'-Store-wise'+((S.fss&&S.fss!=='Overall')?'-'+S.fss:'')+'.png');}return r;};})();
 </script>
 <style>
 /* Mobile refresh button inside the header card (12 Dec) – DEMO: AM only */
@@ -3552,7 +3176,7 @@ function cuTile(){var L=cuLoad().list,o=0,p=0;L.forEach(function(c){var s=cuSum(
  return '<button class="tile glass" onclick="openCu()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>Central Ops communications – stores confirm with photos. '+o+' open · '+p+' pending.</p></button>';}
 (function(){var b0=render0;render0=function(){if(S.view==='cu'){ZC={};renderCu();return;}return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(!cuOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var w=document.createElement('div');w.innerHTML=cuTile();var k=w.firstChild,a=g.querySelector('.tile[onclick^="openKpi"]')||g.querySelector('.tile[onclick^="openFcs"]')||g.querySelector('.tile[onclick^="openLive"]');
+  var w=document.createElement('div');w.innerHTML=cuTile();var k=w.firstChild,a=g.querySelector('.tile[onclick^="openKpi"]')||g.querySelector('.tile[onclick^="openLive"]');
   if(a&&a.nextSibling)g.insertBefore(k,a.nextSibling);else if(a)g.appendChild(k);else g.appendChild(k);return t.innerHTML;};})();
 </script>
 
@@ -3645,28 +3269,6 @@ function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt,ok=false;
 /* Mobile: header card, header buttons and tab pills about 15% smaller (13 Dec) */
 @media(max-width:600px){.top{padding:5px 12px;margin-bottom:8px}.top .t{font-size:19px}.top .tl{gap:2px}.top .tl>div:not(.t){font-size:12px}.top .btn,.top .arow .btn{padding:5px 9px;font-size:11px;min-height:26px}.tabs{gap:5px;margin-bottom:10px}.tab{padding:7px 13px;font-size:13.5px}html.mref #mRef i{width:31px;height:31px}html.mref #mRef i svg{width:16px;height:16px}html.mref #mRef b{font-size:8.5px}}
 </style>
-<style>.fgpanel th.fgsrt{cursor:pointer;user-select:none;white-space:nowrap}.fgpanel th.fgsrt .ar{font-size:10px;margin-left:3px;opacity:.9}</style>
-<script>
-// Focus Drive (13 Dec): hero wording; MC-group panel – Gr% ascending/descending + Snapshot of the panel
-(function(){
- var bv=vFcs;vFcs=function(){var h=bv.apply(this,arguments);try{
-  h=h.replace(/<div class="ft">FOCUS DRIVE · ([^<]*?)(?: · [^<·]*)?<\/div>/,function(m,d){return '<div class="ft">Focus Drive - '+d.replace(/^(\d+) (\w)(\w+)/,function(x,a,b,c){return a+' '+b+c.toLowerCase();})+'</div>';});
-  h=h.replace(/<div class="fh">Grow focus MCs[\s\S]*?<\/div>/,'<div class="fh">Target = 30% Growth<br>over LYSD</div>');
-  h=h.replace(/<div class="fs">\d+ focus MCs · (\d+) Apps · (\d+) GM · (\d+) FMCG<br>[\s\S]*?<\/div>/,function(m,a,g,f){var p=function(n){return n+' MC'+(n==1?'':"'s");};return '<div class="fs">Apps - '+p(a)+' · GM - '+p(g)+' · FMCG - '+p(f)+'</div>';});
- }catch(e){}return h;};
- var bg=fcsGrpPanel;fcsGrpPanel=function(c,k){var o=fcsOrd,h;
-  if(S.fgs)fcsOrd=function(keys,get){var g=function(x){var a=get(x);return a.lv>0?a.v/a.lv-1:(a.v>0?9e9:-9e9);};return keys.slice().sort(function(p,q){return S.fgs==='asc'?g(p)-g(q):g(q)-g(p);});};
-  try{h=bg(c,k);}finally{fcsOrd=o;}
-  var ar=S.fgs==='asc'?'▲':S.fgs==='desc'?'▼':'⇅';
-  h=h.replace('<div class="fgpanel">','<div class="fgpanel" id="fcsGpSnap">').replace('<th>Gr%</th>','<th class="fgsrt" onclick="fcsGsort()" title="Sort by growth">Gr% <span class="ar">'+ar+'</span></th>')
-   .replace('<button class="btn ghost sm" onclick="S.fgk=\'\';render()">✕ Close</button>','<button class="btn sm nosnap" style="font-size:12.5px" onclick="event.stopPropagation();fcsSnapGp()">📷 Snapshot</button><button class="btn ghost sm nosnap" onclick="S.fgk=\'\';render()">✕ Close</button>');
-  return h;};
-})();
-function fcsGsort(){S.fgs=S.fgs==='desc'?'asc':'desc';var y=window.scrollY;render();window.scrollTo(0,y);}
-function fcsSnapGp(){FCS_PART='gp';snapshot('fcsGpSnap','Focus MC group');setTimeout(function(){FCS_PART='';},8000);}
-(function(){var bc=snapCaption;snapCaption=function(){var c=bc.apply(this,arguments);if(S.view==='fcs'&&FCS_PART==='gp'&&S.fgk)c+=' · '+S.fgk.split('|').reverse().join(' · ');return c;};
- var bs=showSnap;showSnap=function(){var p=FCS_PART,k=S.fgk||'';var r=bs.apply(this,arguments);if(S.view==='fcs'&&p==='gp'&&SNAP&&k){SNAP.name=SNAP.name.replace(/\.png$/,'-'+k.split('|').reverse().join('-').replace(/[^A-Za-z0-9-]+/g,'-')+'.png');}return r;};})();
-</script>
 <style>
 /* "Snap" button – light blue pill (option 15, 13 Dec) */
 .btn.snapb{background:#E9ECFE!important;color:#2F4FC4!important;border:1px solid #B4BFF0!important;border-radius:16px!important;box-shadow:none!important}
@@ -3691,7 +3293,7 @@ function fcsSnapGp(){FCS_PART='gp';snapshot('fcsGpSnap','Focus MC group');setTim
 // and sign-in brings the tracker data in the same server call (one wait instead of two).
 var XL_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',XL_P=null,PRELOAD=null;
 function xlLoad(){if(window.XLSX)return Promise.resolve();return XL_P||(XL_P=new Promise(function(res,rej){var s=document.createElement('script');s.src=XL_URL;s.async=true;s.onload=function(){res();};s.onerror=function(){XL_P=null;s.remove();rej(new Error('Excel tools could not load – check internet.'));};document.head.appendChild(s);}));}
-['ctDownload','ctsRead','decEcXlsx','tpaRead','ctuReadXlsx','readFile','dlZsList','fcsRead'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var a=arguments,t=this;if(window.XLSX)return f.apply(t,a);toast('Loading Excel tools…');xlLoad().then(function(){f.apply(t,a);}).catch(function(e){toast(e.message);});};});
+['ctDownload','ctsRead','decEcXlsx','tpaRead','ctuReadXlsx','readFile','dlZsList'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var a=arguments,t=this;if(window.XLSX)return f.apply(t,a);toast('Loading Excel tools…');xlLoad().then(function(){f.apply(t,a);}).catch(function(e){toast(e.message);});};});
 window.addEventListener('load',function(){setTimeout(function(){(window.requestIdleCallback||function(c){setTimeout(c,1);})(function(){xlLoad().catch(function(){});});},6000);});
 (function(){var _api=api;api=function(a,p){
   if(a==='login'&&p&&p.pin!=null){p.withData=true;return _api(a,p).then(function(r){if(r&&r.data){PRELOAD=r.data;delete r.data;}return r;});}
@@ -4124,13 +3726,13 @@ isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/
 var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive|openWka)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
 // Store IDs (role STORE, 24 Dec): only these 4 tiles
 var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
-function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|wka|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v)||v==='fcs';}
+function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|wka|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v);}
 // Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
 function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
 function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
 (function(){var b0=render0;render0=function(){if(S.view!=='home')S.sv=false;if(S.user&&!liveOk()&&nonAmBlocked(S.view))S.view='home';return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(liveOk()&&!S.sv)return h;var t=document.createElement('div');t.innerHTML=h;
-  [].forEach.call(t.querySelectorAll('.tile'),function(b){var oc=b.getAttribute('onclick')||'';if(!(isStoreId()?STOREID_TILES:NONAM_TILES).test(oc)||(/^open(Live|Fcs)/.test(oc)&&!liveOk()&&!lMgt()))b.remove();});
+  [].forEach.call(t.querySelectorAll('.tile'),function(b){var oc=b.getAttribute('onclick')||'';if(!(isStoreId()?STOREID_TILES:NONAM_TILES).test(oc)||(/^openLive/.test(oc)&&!liveOk()&&!lMgt()))b.remove();});
   var cu=t.querySelector('.tile[onclick^="openCu"]');if(cu&&cu.parentNode)cu.parentNode.insertBefore(cu,cu.parentNode.firstChild);   // Communication Update first (19 Dec)
   if(S.sv&&liveOk()){var g=t.querySelector('.tiles');if(g)g.classList.add('sv-tiles');t.insertAdjacentHTML('afterbegin','<div class="sv-band"><b>Store View</b><span>This is the Home screen a store login (SM, ASM, DM) sees. Look only: tiles do not open here.</span><button class="btn sm" style="margin-left:auto" onclick="closeSv()">✕ Exit Store View</button></div>');}
   return t.innerHTML;};})();
@@ -5119,7 +4721,7 @@ function wkaTgRead(f){if(!f)return;var d=wkaDay();xlLoad().then(function(){retur
   var sc=document.querySelector('#wkaSt .scr'),x=sc?sc.scrollLeft:0;$('view').innerHTML=vWka();if(x&&(sc=document.querySelector('#wkaSt .scr')))sc.scrollLeft=x;};
  var bh=vHome;vHome=function(){var h=bh.apply(this,arguments);if(!wkaOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
   var tl='<button class="tile glass" onclick="openWka()"><div class="ic" style="background:#C2006F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>'+wkaTitle()+'</h3><p>ABV, Apparel, GM and FMCG focus items against target.</p></button>';
-  var a=g.querySelector('.tile[onclick^="openFcs"]'),b=g.querySelector('.tile[onclick^="openCu"]');if(a)a.insertAdjacentHTML('beforebegin',tl);else if(b)b.insertAdjacentHTML('afterend',tl);else g.insertAdjacentHTML('afterbegin',tl);return t.innerHTML;};
+  var b=g.querySelector('.tile[onclick^="openCu"]');if(b)b.insertAdjacentHTML(liveOk()?'beforebegin':'afterend',tl);else g.insertAdjacentHTML('afterbegin',tl);return t.innerHTML;};
  var bs0=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.wkaUp=e.filter(function(x){return x.zname===WKA_TAG;});d.ecom=e.filter(function(x){return x.zname!==WKA_TAG;});return bs0(d);};
  var bc=snapCaption;snapCaption=function(){if(S.view!=='wka')return bc.apply(this,arguments);var d=wkaDay(),sn=d&&wkaSn(d);return wkaTitle(d)+(sn?(lFull(sn)?' Full Day':' Till '+fT('0000-00-00 '+sn.time)):'');};
  var bs=showSnap;showSnap=function(){if(S.view==='wka'&&SNAP)SNAP.name='Todays-Agenda-'+wkaDay()+'.png';return bs.apply(this,arguments);};
