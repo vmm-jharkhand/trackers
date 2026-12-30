@@ -3985,7 +3985,11 @@ var BB_AREAS=[
  {id:'hyg',n:'Hygiene Standard – PPT Confirmation',s:'Hygiene standards as per the PPT',c:'#2E7D32',d:'2026-12-22',ppt:1},
  {id:'ops',n:'Ops Excellence – PPT Confirmation',s:'Ops excellence points as per the PPT',c:'#C2006F',d:'2026-12-23',ppt:1},
  {id:'sdp',n:'Stationery – SDP and Signages Implementation',s:'Stationery SDP and signages put up as per plan',c:'#8A4B08',d:'2026-12-28',ph:[5,10],nofile:1},
- {id:'fwsdp',n:'Footwear – SDP and Signages Implementation',s:'Footwear SDP and signages put up as per plan',c:'#8A4B08',d:'2026-12-29',ph:[5,10],nofile:1}];
+ {id:'fwsdp',n:'Footwear – SDP and Signages Implementation',s:'Footwear SDP and signages put up as per plan',c:'#8A4B08',d:'2026-12-29',ph:[5,10],nofile:1},
+ {id:'ctm',n:'Cash Tills Management',s:'Cash tills, CSD, bin plan, gondolas behind tills, clip strips',c:'#8A4B08',d:'2026-12-30',ph:[5,10],nofile:1,
+  pts:['All Cash Tills Cleanliness','CSD Cleanliness','Cash Till Bin Plan','Gondola Recovery and Replenishment Behind the Cash Tills','Clip Strips, Bill Buster Implementation']}];
+// 30 Dec: pts = points the store must cover, listed on the store's send page
+function bbPts(a){return a.pts?'<div class="bb-ft" style="padding-top:12px"><div style="font-size:13px;font-weight:700;margin:0 0 4px">Points to cover</div><ol style="margin:0;padding-left:20px;font-size:13.5px;color:#424242;line-height:1.6">'+a.pts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></div>':'';}
 // 25 Dec: an area can set ph:[min,max] photos (default 0-5) and nofile:1 (no PPT/PDF box)
 function bbPMin(a){return a.ph?a.ph[0]:0;}function bbPMax(a){return a.ph?a.ph[1]:BB_N;}
 function bbWhat(a){return a.ppt?'PPT/PDF':a.ph?a.ph[0]+'–'+a.ph[1]+' photos':'Photos, PPT/PDF';}
@@ -4039,7 +4043,7 @@ function bbForm(a,st){var t=bbAD(a),r=bbRec(t,a.id,st),h=bbBack()+'<div class="b
    (r.st!=='ok'?'<div class="bb-ft"><button class="bb-btn" onclick="S.bbRe=1;BB_SHOTS={};BB_FILE=null;render()">Send again</button></div>':'')+'</div>';return h;}
  if(r&&r.st==='redo')h+='<div class="bb-kp" style="display:block"><span class="pe">Disapproved by AM – work the area again and submit again.</span>'+(r.amRem?'<div style="margin-top:4px;color:#424242"><b style="font-size:13px">AM remarks:</b> “'+esc(r.amRem)+'”</div>':'')+'</div>';
  else if(bbToday()<t)h+='<div class="bb-kp"><span>This area is for <b style="font-size:14px">'+bbDay(t)+'</b>. You can send it now or on that day.</span></div>';
- var have=0;S.bbPpt=!!a.ppt;S.bbMin=bbPMin(a);h+=a.ppt?'<div style="padding:12px 14px 0">':'<div class="bb-slots">';for(var i=0;i<(a.ppt?0:bbPMax(a));i++){var p=BB_SHOTS[i];if(p)have++;
+ h+=bbPts(a);var have=0;S.bbPpt=!!a.ppt;S.bbMin=bbPMin(a);h+=a.ppt?'<div style="padding:12px 14px 0">':'<div class="bb-slots">';for(var i=0;i<(a.ppt?0:bbPMax(a));i++){var p=BB_SHOTS[i];if(p)have++;
   h+='<div class="bb-sl'+(p?' on':'')+'"><div class="bb-ph"'+(p?' onclick="cuZoom(this)"':'')+'>'+(p?'<img src="'+p+'" alt=""><button class="x" onclick="event.stopPropagation();delete BB_SHOTS['+i+'];render()" aria-label="Remove">✕</button>':CU_CAM)+'<span class="lb">Photo '+(i+1)+'</span></div>'+
    '<div class="bb-act"><label>📷 Take<input type="file" accept="image/*" capture="environment" onchange="bbShot(this,'+i+',0)"></label><label>🖼 Upload<input type="file" accept="image/*" onchange="bbShot(this,'+i+',1)"></label></div></div>';}
  h+='</div><div class="bb-ft">'+(a.ph?'<div style="font-size:12.5px;color:#616161;margin:0 0 10px">Minimum '+a.ph[0]+' photos, up to '+a.ph[1]+'.</div>':'')+(a.nofile?'':bbFileBox())+'<label style="display:block;font-size:13px;font-weight:700;margin:0 0 4px">Remarks <span style="color:#c50f1f">*</span></label><textarea placeholder="What was done in this area (required)" oninput="S.bbRem=this.value;bbBtn('+have+')">'+esc(S.bbRem||'')+'</textarea>'+
