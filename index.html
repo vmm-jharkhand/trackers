@@ -5126,3 +5126,100 @@ function wkaTgRead(f){if(!f)return;var d=wkaDay();xlLoad().then(function(){retur
  setInterval(function(){if(S.token&&S.view==='wka'&&!document.hidden)refresh();},10*60*1000);
 })();
 </script>
+<style>
+/* Loyalty-Staff Training (30 Dec) */
+.lst{--b:#2F4FC4;--ink:#14213a;--mut:#55617a;--ln:#E4E7F4;--soft:#EEF0FC;color:var(--ink);font-size:15px;line-height:1.45;font-family:Outfit,'Segoe UI',sans-serif}
+.lst *{box-sizing:border-box;min-width:0}
+.lst td,.lst .sb{white-space:normal}.lst .md i{text-align:center}
+.lst .dm{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF4D6;color:#5c4300;border-radius:12px;padding:8px 14px;margin-bottom:14px;font-size:14px}
+.lst .dm select{width:auto;max-width:100%;min-height:42px;font-size:16px;border-radius:10px}.lst .dm button{border:0;background:none;color:inherit;text-decoration:underline;min-height:42px;padding:0 4px}
+.lst .kp{display:grid;grid-template-columns:1.5fr repeat(5,1fr);background:#fff;border:1px solid var(--ln);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.lst .kp div{padding:14px 16px;border-left:1px solid var(--ln)}.lst .kp div:first-child{border:0;background:var(--b);color:#fff}
+.lst .kp b{display:block;font-size:27px;line-height:1.15;font-weight:700}.lst .kp div:first-child b{font-size:38px}.lst .kp span{font-size:14px;color:var(--mut)}.lst .kp div:first-child span{color:#fff}
+.lst .card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:14px}
+.lst .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.lst h2{font-size:20px;margin:0}
+.lst .fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lst .fl button,.lst .bk{min-height:40px;border:1px solid #C9D1F0;background:#fff;border-radius:99px;padding:0 14px;color:var(--b);font-weight:600}.lst .fl .on{background:var(--b);color:#fff;border-color:var(--b)}
+.lst input{min-height:42px;font-size:16px;border:1px solid #C9D1F0;border-radius:10px;padding:0 12px;width:230px;max-width:100%}
+.lst .sc{overflow-x:auto}.lst table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.lst th{background:var(--b);color:#fff;font-weight:600;font-size:13px;line-height:1.2;padding:9px 8px;text-align:center;vertical-align:middle}
+.lst th:first-child{border-radius:10px 0 0 0}.lst th:last-child{border-radius:0 10px 0 0}
+.lst th button{all:unset;cursor:pointer;display:block}.lst th button:focus-visible{outline:2px solid #fff}
+.lst td{padding:9px 8px;border-bottom:1px solid #E9ECF5;text-align:center;background:#fff}.lst .l{text-align:left}
+.lst #lstSt tbody tr{cursor:pointer}.lst #lstSt tbody tr:hover td{background:#F6F8FD}.lst #lstSt td.l button{all:unset;cursor:pointer;color:var(--b);font-weight:600}.lst #lstSt td.l button:focus-visible{outline:2px solid #EC1C8C}
+.lst tfoot td{font-weight:700;background:var(--soft);border-top:2px solid var(--b)}
+.lst .ch{display:inline-block;min-width:62px;border-radius:7px;padding:3px 8px;font-weight:600;color:#14213a;white-space:nowrap}
+.lst .md{display:inline-flex;gap:3px}.lst .md i{font-style:normal;font-size:13px;width:32px;padding:3px 0;border-radius:5px;background:#EDEFF5;color:var(--mut)}
+.lst .sb{display:block;font-size:13px;color:var(--mut)}
+.lst .mk{min-height:44px;border:0;border-radius:10px;background:var(--b);color:#fff;font-weight:600;padding:0 16px;white-space:nowrap}
+.lst .un{border:0;background:none;color:var(--b);text-decoration:underline;min-height:32px;padding:0 6px}
+.lst .ok{font-weight:600;color:#1F6B00}.lst .pn{color:var(--mut)}
+.lst .nt{font-size:14px;color:var(--mut);margin:12px 0 0;max-width:85ch}.lst .lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:13px}
+@media(max-width:760px){.lst .kp{grid-template-columns:repeat(3,1fr)}.lst .kp div:first-child{grid-column:1/-1}.lst .kp div{padding:10px 12px;border-top:1px solid var(--ln)}.lst .kp div:nth-child(2),.lst .kp div:nth-child(5){border-left:0}.lst .kp b{font-size:23px}
+.lst .card{padding:12px}.lst #lstSt{font-size:13.5px}.lst #lstSt th,.lst #lstSt td{padding:8px 6px}.lst #lstSt th:first-child,.lst #lstSt td:first-child{position:sticky;left:0;min-width:104px}
+.lst #lstAs thead{display:none}.lst #lstAs,.lst #lstAs tbody{display:block}.lst #lstAs tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--ln);align-items:center}.lst #lstAs td{border:0;padding:0;text-align:left}.lst #lstAs .c3,.lst #lstAs .c5{grid-column:1/-1}.lst #lstAs .c4{grid-area:1/2}.lst #lstAs .c3 .sb{display:inline;margin-left:6px}.lst .md i{width:30px}.lst #lstAs .mk{width:100%}.lst input{width:100%}}
+</style>
+<script>
+// ===== Loyalty-Staff Training (30 Dec, DEMO for AM only): loyalty module completion store-wise and associate-wise; SM / ASM mark each associate Completed =====
+// Staff names and E-Codes are only in training/lst.enc, locked with its own key; lst.key is that key locked with the portal key (this page is public).
+// Demo: marks are kept on this device only. Go-live needs lstOk() for SM / ASM (own store) and saving on the server.
+var LST={data:null,load:null,err:'',ver:'1'};
+function lstOk(){return !!(S.user&&S.user.role==='AM'&&!S.sv);}
+function lstOpen(){S.view='trnl';TRNP.doc=null;render();window.scrollTo(0,0);}
+(function(){
+const K='lst_demo',T={who:'AM',store:'',f:'all',q:'',sort:10,dir:1,marks:{}};let D=null;
+try{Object.assign(T,JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(T));}catch(e){}};
+const C={'Certified':'#57CA08','In Progress':'#FFD966','Failed':'#F4705E','Not Initiated':'#E1E5EF','Not Assigned':'#E1E5EF'};
+const col=p=>p>=95?'#57CA08':p>=75?'#6AF50B':p>=50?'#FFD966':p>=25?'#F4705E':'#F04028';
+const pct=(a,b)=>b?Math.round(a*1000/b)/10:0,chip=(t,c)=>`<span class="ch" style="background:${c}">${t}</span>`,P=p=>chip(p.toFixed(1)+'%',col(p));
+const done=e=>e[7]==='Certified'||!!T.marks[e[1]];
+function sum(L){const n=s=>L.filter(e=>e[7]===s).length,c=n('Certified'),m=L.filter(e=>e[7]!=='Certified'&&T.marks[e[1]]).length;
+ return {n:L.length,c,ip:n('In Progress'),fl:n('Failed'),ni:n('Not Initiated')+n('Not Assigned'),cp:pct(c,L.length),m,d:c+m,pd:L.length-c-m,p:pct(c+m,L.length)}}
+const of=i=>D.e.filter(e=>e[0]===i);
+const kpi=(t,n)=>`<div class="kp"><div><b>${t.p.toFixed(1)}%</b><span>${n}: ${t.d} of ${t.n} staff completed</span></div><div><b>${t.c}</b><span>Certified in report</span></div><div><b>${t.m}</b><span>Marked by SM / ASM</span></div><div><b>${t.ip}</b><span>In progress in report</span></div><div><b>${t.fl}</b><span>Failed in report</span></div><div><b>${t.pd}</b><span>Still pending</span></div></div>`;
+const H=['Store','Employees','Certified','In Progress','Failed','Not Initiated','% Certified','Marked by SM / ASM','Total completed','Pending','Completion %'];
+const vals=t=>[t.n,t.c,t.ip,t.fl,t.ni,t.cp,t.m,t.d,t.pd,t.p];
+const tds=t=>vals(t).map((v,i)=>`<td>${i===5?v.toFixed(1)+'%':i===9?P(v):i===6||i===7?'<b>'+v+'</b>':v}</td>`).join('');
+function stores(){
+ const R=D.s.map((s,i)=>({i,s,t:sum(of(i))}));
+ R.sort((a,b)=>{const x=T.sort?vals(a.t)[T.sort-1]:a.s[0],y=T.sort?vals(b.t)[T.sort-1]:b.s[0];return (x<y?-1:x>y?1:a.s[0]<b.s[0]?-1:1)*(x===y?1:T.dir)});
+ const A=sum(D.e);
+ return kpi(A,'All 20 stores')+`<section class="card"><div class="hd"><h2>Store-wise completion</h2><span class="pn">Tap a store to see its associates</span></div><div class="sc"><table id="lstSt"><thead><tr>${H.map((h,i)=>`<th class="${i?'':'l'}" aria-sort="${T.sort===i?(T.dir>0?'ascending':'descending'):'none'}"><button data-s="${i}">${h} ${T.sort===i?(T.dir>0?'▲':'▼'):''}</button></th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr data-o="${r.i}"><td class="l"><button>${r.s[0]}</button> ${esc(r.s[1])}</td>${tds(r.t)}</tr>`).join('')}</tbody><tfoot><tr><td class="l">Total</td>${tds(A)}</tr></tfoot></table></div>
+ <div class="lg">${[['95% and above',95],['75% to 95%',75],['50% to 75%',50],['25% to 50%',25],['Below 25%',0]].map(x=>chip(x[0],col(x[1]))).join('')}</div>
+ <p class="nt">Certified to % Certified come from the 29 Dec report, same as its first sheet. Total completed = certified in the report + marked by SM / ASM. Staff not yet assigned the course count in Not Initiated, as in the report.</p></section>`}
+function mods(e){return `<span class="md">${e[4].map((v,i)=>`<i title="Module ${i+1}: ${v===null?'not done':v+'%'}"${v===null?'':` style="background:${v>=70?'#CDF3B4':'#FBC6BE'};color:#14213a"`}>${v===null?'–':v}</i>`).join('')}</span>`}
+function list(i,can){
+ const A=of(i),t=sum(A),q=T.q.trim().toLowerCase(),F=[['all','All',A.length],['pend','Pending',t.pd],['done','Completed',t.d]];
+ const L=A.filter(e=>(T.f==='all'||(T.f==='done')===done(e))&&(!q||(e[2]+' '+e[1]).toLowerCase().includes(q)));
+ return kpi(t,D.s[i][0]+' '+esc(D.s[i][1]))+`<section class="card"><div class="hd"><h2>Associate-wise status</h2>${can?'':'<button class="bk" data-b>‹ All stores</button>'}</div>
+ <div class="hd"><div class="fl">${F.map(f=>`<button data-f="${f[0]}" class="${T.f===f[0]?'on':''}" aria-pressed="${T.f===f[0]}">${f[1]} (${f[2]})</button>`).join('')}</div><input id="lstQ" aria-label="Search name or code" placeholder="Search name or code" value="${esc(T.q)}"></div>
+ <table id="lstAs"><thead><tr><th class="l">Associate</th><th>Modules 1 to 7, score %</th><th>Report status</th><th>SM / ASM confirmation</th></tr></thead><tbody>${L.map(e=>{const m=T.marks[e[1]];return `<tr><td class="l c1"><b>${esc(e[2])}</b><span class="sb">${e[1]} · ${esc(e[3])}</span></td><td class="c3">${mods(e)}<span class="sb">${e[5]} of 7 cleared${e[6]===null?'':', average '+e[6]+'%'}</span></td><td class="c4">${chip(e[7],C[e[7]])}</td><td class="c5">${e[7]==='Certified'?'<span class="ok">✓ Completed as per report</span>':m?`<span class="ok">✓ Marked completed</span><span class="sb">${esc(m)}${can?` <button class="un" data-u="${e[1]}">Undo</button>`:''}</span>`:can?`<button class="mk" data-m="${e[1]}" aria-label="Mark ${esc(e[2])} completed">Mark Completed</button>`:'<span class="pn">Pending with SM / ASM</span>'}</td></tr>`}).join('')||'<tr><td colspan="4">No associate matches this filter.</td></tr>'}</tbody></table>
+ <p class="nt">${can?'Mark an associate only after all 7 modules are complete. Your store % updates at once.':'Only the SM and ASM of this store can mark completion.'}</p></section>`}
+
+function load(){if(LST.load||!(S.data&&S.data.key))return;LST.err='';
+ const get=f=>encFetch('training/'+f+'?v='+LST.ver).then(r=>{if(!r.ok)throw new Error('The staff list is not added yet.');return r.arrayBuffer();}).then(b=>new Uint8Array(b));
+ LST.load=Promise.all([get('lst.key').then(w=>njDec(b64bytes(S.data.key),w)),get('lst.enc')]).then(v=>njDec(new Uint8Array(v[0]),v[1]))
+  .then(p=>new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).json()).then(d=>{LST.data=d;},e=>{LST.err=e.message||'Could not open the staff list.';}).then(()=>{LST.load=null;if(S.view==='trnl')render();});}
+function draw(){D=LST.data;
+ if(!D){if(!LST.err)load();$('view').innerHTML='<div class="glass pad">'+(LST.err?esc(LST.err)+' <button class="btn ghost sm" onclick="LST.err=\'\';render()">Try again</button>':'Opening the staff list…')+'</div>';return;}
+ if(T.who!=='AM'&&!D.s[T.who])T.who='AM';save();const am=T.who==='AM';
+ $('view').innerHTML='<div class="lst"><div class="dm"><b>DEMO, visible to AM only</b><span>See it as</span><select id="lstWho" aria-label="See it as"><option value="AM">Area Manager (all stores)</option>'+D.s.map((s,i)=>`<option value="${i}"${String(i)===T.who?' selected':''}>SM / ASM, ${s[0]} ${esc(s[1])}</option>`).join('')+'</select><button data-r>Clear my demo marks</button><span>Report of 29 Dec 2026. Marks stay on this device only.</span></div>'+(am?(T.store===''?stores():list(+T.store,false)):list(+T.who,true))+'</div>';}
+const V=$('view'),on=f=>e=>{if(S.view==='trnl'&&D)f(e);};
+V.addEventListener('change',on(e=>{if(e.target.id!=='lstWho')return;T.who=e.target.value;T.store='';T.f=T.who==='AM'?'all':'pend';T.q='';draw();}));
+V.addEventListener('input',on(e=>{if(e.target.id!=='lstQ')return;T.q=e.target.value;const p=e.target.selectionStart;draw();const x=$('lstQ');x.focus();x.setSelectionRange(p,p);}));
+V.addEventListener('click',on(e=>{const b=e.target.closest('button'),d=b?b.dataset:{},n=c=>D.e.find(x=>x[1]===+c)[2];
+ if(d.r!==undefined){T.marks={};draw();toast('Demo marks cleared');}
+ else if(d.s!==undefined){const i=+d.s;T.dir=T.sort===i?-T.dir:1;T.sort=i;draw();}
+ else if(d.f){T.f=d.f;draw();}
+ else if(d.b!==undefined){T.store='';draw();}
+ else if(d.m){T.marks[d.m]='SM / ASM, '+new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});draw();toast(n(d.m)+' marked completed. Store is now '+sum(of(+T.who)).p.toFixed(1)+'%');}
+ else if(d.u){delete T.marks[d.u];draw();toast(n(d.u)+' is pending again');}
+ else{const r=e.target.closest('[data-o]');if(r){T.store=r.dataset.o;T.f='all';T.q='';draw();window.scrollTo(0,0);}}}));
+const tb=trnTabsHtml;trnTabsHtml=function(){if(njOn())return tb();const m=TRNP.main,l=S.view==='trnl';if(l)TRNP.main='';let h;try{h=tb();}finally{TRNP.main=m;}
+ return h+(lstOk()?'<button class="tab trntab'+(l?' on':'')+'" style="background:#00796B" onclick="lstOpen()">Loyalty-Staff Training</button>':'');};
+const rt=renderTrn;renderTrn=function(){if(S.view!=='trnl')return rt.apply(this,arguments);if(!lstOk()){S.view='trn';return rt.apply(this,arguments);}
+ $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');draw();};
+const lo=logout;logout=function(){LST.data=LST.load=null;LST.err='';D=null;return lo.apply(this,arguments);};
+})();
+</script>
