@@ -4573,8 +4573,10 @@ var WKA=[['Mens Socks',{'113070001':'MSE_A_SOCKS','113010025':'MSE_SW_UNISEX SOC
  ['Ladies Lingerie',{'121020001':'L_EW_L_BRA','122060004':'LW_SW_SPORTS BRA','121020003':'L_EW_L_PANTY','121020004':'L_EW_L_SLIPS'}],
  ['Almond',{'342020301':'ALMOND (P)'}],
  ['Tea',{'312020312':'TEA(P)'}],
- ['Mixer Grinder',{'263010012':'CDIT_MIXER GRINDER'}]];
-var WKB=WKA.length,WKO=[WKB].concat(WKA.map(function(x,i){return i;})),WKA_TAG='__WKA__';   // WKB: index of ABV; WKO: display order, ABV first
+ ['Mixer Grinder',{'263010012':'CDIT_MIXER GRINDER'}],
+ ['Mens Sweat Shirt',{'116020001':'MWS_SWEATSHIRT'}],
+ ['Mens Jacket',{'114010001':'MWU_JACKET_F/S','114010002':'MWU_JACKET_S/L','113010026':'MSE_SW_RUN JACKET'}]];   // last two: from 30 Dec, full MCs
+var WKB=WKA.length,WKO=[WKB,0,1,2,3,4,5,6,7,8],WKA_TAG='__WKA__';   // WKB: index of ABV; WKO: display order till 28 Dec, ABV first
 // 29 Dec: three parts. Apparel = the first 6 items above (value, TY vs LY). GM and FMCG = Ajay's list with his names and targets:
 // t = pieces per store for the day, g = growth % over LY (sale value). a: articles, sale from the sale file uploads; m: whole MCs, from the live sale.
 var WKG_FROM='2026-12-29',WKG=[
@@ -4589,7 +4591,8 @@ var WKG_FROM='2026-12-29',WKG=[
  {p:'FMCG',n:'ALMOND (P)',g:25,m:{'342020301':'ALMOND (P)'}}];
 var WKX=100,WKP={'-2':'GM','-3':'FMCG'};   // store table: WKX+i = item i of WKG, -2 / -3 = all GM / FMCG items
 function wkgOn(){return wkaDay()>=WKG_FROM;}
-function wkaO(){return wkgOn()?[WKB,0,1,2,3,4,5]:WKO;}
+// Apparel items: 30 Dec (Ajay) Mens Socks, Mens Hankey, Mens Sweat Shirt, Mens Jacket; 29 Dec the first six
+function wkaO(){return wkaDay()>='2026-12-30'?[WKB,0,4,9,10]:wkgOn()?[WKB,0,1,2,3,4,5]:WKO;}
 function wkgOf(p){return WKG.map(function(w,i){return i;}).filter(function(i){return WKG[i].p===p;});}
 // x.q[i] = {s: sale (null: not uploaded), t: target, l: LY, c: {code: sale}} for every store row and the total
 function wkgCalc(c,o){var d=wkaDay(),st={},mi={};(o.stores||[]).forEach(function(s,i){st[i]=s[0];});
@@ -4636,11 +4639,11 @@ function wkaSsr(sn){var k=sn.date+'|'+sn.time,re=function(){if(S.view==='wka')re
  else if(SSRC[k]===null&&!WKS.t)WKS.t=setTimeout(function(){WKS.t=0;re();},1500);   // another page is already loading it
  return SSRC[k];}
 // New stores (29 Dec, Ajay): shown in every store table with TY only: no LY, so growth reads "New" and the LFL totals leave them out.
-// Their live figures come with the store targets, sn.tga[store][3] = {a: ABV, m: {MC: [qty,value]}} (lsync.js); null = not in the live sale yet.
+// Their live figures come with the store targets, sn.tga[store][3] = {a: ABV, m: {MC: [qty,value]}} (lsync.js); null = not in the live sale yet. v:2 = read with the MCs of 30 Dec too.
 var WKN={HJ29:'Adityapur',HJ30:'Ranchi Shelter Mall'};
 function wkaNew(sn,R){var am=liveOk(),me=String((S.user||{}).store||'').toUpperCase();Object.keys(WKN).forEach(function(c){if(R[c]||!(am||me===c))return;
   var f=(sn.tga&&sn.tga[c]&&sn.tga[c][3])||{},M=f.m,x={s:c,n:(sn.tnames||{})[c]||WKN[c],nw:1,lm:M||null,mc:{},v:[]};
-  WKA.forEach(function(w,i){var t=M?0:null;Object.keys(w[1]).forEach(function(k){var a=M?+(M[k]||[0,0])[1]||0:null;x.mc[k]=[a,null];if(M)t+=a;});x.v[i]=[t,null];});x.v[WKB]=[+f.a||null,null];R[c]=x;});}
+  WKA.forEach(function(w,i){var on=M&&(i<9||f.v>=2),t=on?0:null;Object.keys(w[1]).forEach(function(k){var a=on?+(M[k]||[0,0])[1]||0:null;x.mc[k]=[a,null];if(on)t+=a;});x.v[i]=[t,null];});x.v[WKB]=[+f.a||null,null];R[c]=x;});}
 // rows: one per store, v[i] = [TY,LY] of each item, v[WKB] = ABV; tg = ABV target; mc = the same per MC
 function wkaCalc(sn,o){var mi={},R={},T={v:WKA.map(function(){return [0,0];}),mc:{}},row=function(c,n){return R[c]||(R[c]={s:c,n:n||'',v:WKA.map(function(){return [0,0];}),mc:{}});},
   add=function(x,g,c,a,b){x.v[g][0]+=a;x.v[g][1]+=b;var m=x.mc[c]||(x.mc[c]=[0,0]);m[0]+=a;m[1]+=b;};
@@ -4675,7 +4678,7 @@ function wkaItems(c){var g=wkgOn();return '<div class="glass pad card"'+(g?'':' 
   wkaO().map(function(i){var v=c.T.v[i],mc=i<WKB,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+(!mc&&c.T.bs?'<tr><td class="l tgl" colspan="5">TD ABV Base <b>'+n0(c.T.bs)+'</b> <span class="sub">full day'+(c.R.length>1?', average of stores':'')+'</span>'+(v[0]?' · TY vs base '+wkaDf([v[0],c.T.bs]):'')+'</td></tr>':'')+(!mc&&c.T.tg?'<tr><td class="l tgl" colspan="5">Min Req ABV <b>'+n0(c.T.tg)+'</b>'+(c.R.length>1?' <span class="sub">average of stores</span>':'')+' · TY vs minimum '+(v[0]?wkaDf([v[0],c.T.tg])+' '+wkaPc([v[0],c.T.tg]):'–')+'</td></tr>':'')+
    (op?wkaMcs(c.T,i).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+' <span class="sub">'+m[1]+'</span></td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+
   (g&&!isStoreId()?'<tr class="r nosnap" onclick="wkaGo(\'eoss\')"><td class="l" colspan="5"><b>Apps Winter EOSS</b> <span class="wkl">Open tracker ›</span></td></tr>':'')+'</tbody></table></div></div>';}
-function wkaStores(c){if(!wkgOn()&&(WKS.it>=WKX||WKS.it<-1)){WKS.it=-1;WKS.sk='';}if(wkgOn()&&WKS.it>5&&WKS.it<WKB){WKS.it=-1;WKS.sk='';}
+function wkaStores(c){if(!wkgOn()&&(WKS.it>=WKX||WKS.it<-1)){WKS.it=-1;WKS.sk='';}if(WKS.it>=0&&WKS.it<WKB&&wkaO().indexOf(WKS.it)<0){WKS.it=-1;WKS.sk='';}
  var it=WKS.it,gx=it>=WKX||it<-1,L=it<0?wkaO():[it],multi=it>=0&&it<WKB&&Object.keys(WKA[it][1]).length>1;
  var R=wkaSorted(c);
  return '<div class="glass pad card'+(it<0?' wide':'')+'" id="wkaSt"><h2 style="display:flex;align-items:center;gap:8px"><span>STORE-WISE <em>'+(it===-1?(wkgOn()?'ABV AND APPAREL':'ALL ITEMS'):it<0?'ALL '+WKP[it]:it>=WKX?esc(WKG[it-WKX].n):esc(wkaName(it).toUpperCase()))+'</em></span><button class="btn sm nosnap" style="margin-left:auto;font-size:12.5px" onclick="snapshot(\'wkaSt\',\'Store-wise\')">📷 Snapshot</button></h2>'+
