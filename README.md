@@ -1,7 +1,6 @@
-# Apps Winter EOSS Tracker – Jharkhand
+# VMM Jharkhand Trackers
 
-Daily sell-thru tracker for Apps Winter EOSS stock (qty level) across Jharkhand stores.
+Daily portal for the Jharkhand stores (Live Sale, Today's Agenda, Communication Update, Training, Signage Printing, Brilliant Basics).
 
 - `index.html` – the portal (GitHub Pages). Sign in with E-Code + EOSS PIN (first PIN 1234, separate from Leave Planner).
-- `stock.enc` – EOSS opening stock (fresh list as on 23 Dec 2026, PW + W by MC Type; gzip inside), encrypted; unlocked only after sign-in.
-- Sale data is uploaded from the 0ANALYSIS sale report and stored in the separate "EOSS Tracker" Google Sheet via its own Apps Script backend (apps-script/Code.gs).
+- Article-wise sale for Today's Agenda comes from the BW report (asale.js) or the 0ANALYSIS sale file and is stored in the separate "EOSS Tracker" Google Sheet via its own Apps Script backend (apps-script/Code.gs).

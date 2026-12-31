@@ -6,7 +6,7 @@
 <title>VMM Jharkhand Trackers</title>
 <link rel="manifest" href="manifest.json?v=3"><link rel="icon" href="icon-192.png?v=3"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VMM Jharkhand Trackers">
-<meta property="og:title" content="VMM Jharkhand Trackers"><meta property="og:description" content="FMCG Zero Sale and Apps Winter EOSS – store-wise daily tracking">
+<meta property="og:title" content="VMM Jharkhand Trackers"><meta property="og:description" content="Store-wise daily tracking">
 <meta property="og:image" content="https://vmm-jharkhand.github.io/trackers/icon-512.png?v=3"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
 <meta property="og:url" content="https://vmm-jharkhand.github.io/trackers/"><meta property="og:type" content="website">
 <meta name="theme-color" content="#0A4FB5">
@@ -153,7 +153,6 @@ html.standalone .instBtn{display:none!important}
 .ctupt th,.ctupt td{text-align:center;white-space:nowrap;padding:3px 4px}.ctuin{width:52px;padding:4px;text-align:center;border:1px solid #cfd8e3;border-radius:5px;font-size:13px}.ctuin.chk{background:#fff1b8;border-color:#e0a800}
 .ctcall{display:inline-block;padding:4px 10px;border-radius:16px;background:#e3f4e8;color:#145c2a;font-weight:800;text-decoration:none;white-space:nowrap}.ctcall:active{background:#c9ecd3}.top .arow2.ctrow{justify-content:center;gap:16px}
 .ctcards{display:none}@media(max-width:700px){.cttbl{display:none}.ctcards{display:block}}.ctcard{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid #e6ebf1}.ctcard .ctl{min-width:0}.ctcard .ctl b{font-size:14px}.ctcard .ctcall{flex:0 0 auto}
-.cdl3{display:flex;align-items:center;gap:6px;margin-left:auto}.cdl3t{font-size:12px;font-weight:700;color:#36506b;margin-right:2px}.cdl3b{background:#fff;border:1px solid #cfd8e3;border-radius:10px;padding:3px 10px;text-align:center;min-width:54px}.cdl3b span{display:block;font-size:11px;color:#5b6b7c}.cdl3b b{font-size:15px;color:#2F4FC4}.cdl3b.on{background:#2F4FC4;border-color:#2F4FC4}.cdl3b.on span,.cdl3b.on b{color:#fff}button.cdl3b{font:inherit;cursor:pointer}button.cdl3b:hover{border-color:#2F4FC4}.cdl3b.sel{background:#dcecf8;border-color:#2F4FC4;box-shadow:0 0 0 1px #2F4FC4}.cdl3t small{font-weight:600}@media(max-width:600px){.cdl3{margin-left:0;width:100%}.cdl3t{flex:1}.cdl3b{min-width:48px;padding:3px 6px}}
 .toolbar select{max-width:100%}
 .fltbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.chipbtn{border:1px solid #cfd8e3;background:#fff;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:600;color:#36506b;cursor:pointer;min-height:30px}.chipbtn.on{background:#2F4FC4;border-color:#2F4FC4;color:#fff}
 body.snapping .sortth .ar{display:none}
@@ -279,7 +278,7 @@ var LN=(function(){var g=function(i){return document.getElementById(i);},last=''
 <!-- APP -->
 <div id="appView" class="wrap hidden">
   <div class="top glass">
-    <div class="navcol"><button class="btn ghost sm hidden" id="homeBtn" onclick="goHome()">⌂ Home</button><button class="btn ghost sm hidden" id="kpiBack" onclick="openKpi()" title="Back to Daily KPI's Trackers">‹ Daily KPI's</button></div><div class="tl"><div class="t"><span id="trkName"></span></div>
+    <div class="navcol"><button class="btn ghost sm hidden" id="homeBtn" onclick="goHome()">⌂ Home</button></div><div class="tl"><div class="t"><span id="trkName"></span></div>
     <div class="who"><b id="whoName"></b><span id="whoRole" hidden></span></div></div>
     <div class="acts"><div class="arow">
       <button class="btn ghost sm" id="pinBtn" onclick="openPin()">Change PIN</button>
@@ -321,8 +320,6 @@ var LN=(function(){var g=function(i){return document.getElementById(i);},last=''
 <script>
 /* ===== SETTINGS ===== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbwSPywNdYSR_1iM2Y0tnzWtnN9qD2upx8nHpg1pif3qvTwBxiY3qkeIF8QOf9zQamGU/exec';               // Google Apps Script URL (empty = sample mode in this browser)
-var DAILY_TARGET_PCT = 5;
-var STOCK_VERSION = '23dec';
 var DEC_VERSION = '19dec-2';
 var JAN_VERSION = '31dec-1';   // Jan'26 Reports data (jan26*.enc)
 var NPS_VERSION = '6dec-1';
@@ -569,44 +566,17 @@ function fT(s){var h=+s.slice(11,13),m=s.slice(14,16);return (h%12||12)+':'+m+(h
 function n0(x){return Math.round(x).toLocaleString('en-IN');}
 function pc(x){return (isFinite(x)?x:0).toFixed(1)+'%';}
 
-/* ---------- stock index ---------- */
-var TRK={
-  eoss:{name:'Apps Winter EOSS Tracker',tag:'APPS WINTER EOSS',pct:5,file:'stock.enc',kf:'stock.key'},   // 23 Dec list: own key, locked with the portal key
-  zs:{name:'FMCG Zero Sale Tracker',tag:'FMCG ZERO SALE',pct:5,file:'zs.enc',kf:'zs.key'},
-  gz:{name:'GM Zero Sale Tracker',tag:'GM ZERO SALE',pct:5,file:'gz.enc'},
-  az:{name:'Apps Zero Sale Tracker',tag:'APPS ZERO SALE',pct:5,file:'az.enc'}};   // kf: the list's own key, locked with the portal key; gz (GM) uses the portal key directly
-var MODE='eoss',BUILT={},ST=null, IDX={}, STORE_LIST=[], OPEN={};
-function buildIdx(st){var b={ST:st,IDX:{},OPEN:{},STORE_LIST:Object.keys(st.stores).sort()};
-  b.STORE_LIST.forEach(function(s){b.IDX[s]={};var t=0,dv={},ty=[];st.arts[s].forEach(function(a){b.IDX[s][a[0]]=a;t+=a[3];dv[a[1]]=(dv[a[1]]||0)+a[3];if(st.types)ty[a[4]]=(ty[a[4]]||0)+a[3];});b.OPEN[s]={qty:t,div:dv,typ:ty};});return b;}
-function initStock(st,m){BUILT[m||'eoss']=buildIdx(st);if((m||'eoss')===MODE)useMode(MODE);}
-function useMode(m){MODE=m;var b=BUILT[m];DAILY_TARGET_PCT=TRK[m].pct;ZC={};if(!b)return;ST=b.ST;IDX=b.IDX;OPEN=b.OPEN;STORE_LIST=b.STORE_LIST;}
+/* ---------- article-wise sale of the Today's Agenda articles ---------- */
 var ZC={};
-if(typeof EOSS_STOCK!=='undefined')initStock(EOSS_STOCK,'eoss');
-if(typeof ZS_STOCK!=='undefined')initStock(ZS_STOCK,'zs');
-var TTG_ART='1310001965';   // Tata Tea Gold 500g: its sale rides with the zero-sale sale record (ZS_Sales), no back-end change
-var CDL_ARTS={};'1265002460 1265003361 1265006065 1265006371 1265006940 1265006969 1265007650 1265009440 1265010606 1265011221 1265011404 1265011422 1265011546 1265012030 1265012032 1265012321 1265013380 1265013881 1265013900 1265013926'.split(' ').forEach(function(a){CDL_ARTS[a]=1;});   // CDIT Liquidation articles: their sale rides in ZS_Sales too
+var TTG_ART='1310001965';   // Tata Tea Gold 500g: its sale is kept in the ZS_Sales sheet
 var SRF_ART='1311024304',AG_FROM='2026-12-29 10:50';   // Surf Excel 7kg and the Today's Agenda articles (29 Dec): kept from sale files uploaded after AG_FROM
 var AG_ARTS={};(SRF_ART+' 1265004540 1265014122 1265014063 1265013677 1265011323 1310001970 1310018701 1310019553 1310019554 1310019555 1310020421 1310020423').split(' ').forEach(function(a){AG_ARTS[a]=1;});
-function xArt(a){return a===TTG_ART||!!CDL_ARTS[a]||!!AG_ARTS[a];}   // kept for their own trackers, not zero-sale articles
+function xArt(a){return a===TTG_ART||!!AG_ARTS[a];}   // the only articles kept from a sale file
 // qty of article a in store s on day d; null when no sale file with these articles is uploaded for that day
 function agUp(d){var x=S.data&&S.data.zs&&S.data.zs.sales&&S.data.zs.sales[d];return x&&Object.keys(x).some(function(s){return String(x[s].at||'')>=AG_FROM;})?x:null;}
 function agQty(d,s,a){var x=agUp(d);return x?(x[s]&&x[s].arts&&+x[s].arts[a])||0:null;}
 function agAt(d){var x=agUp(d)||{},m='';Object.keys(x).forEach(function(s){var a=String(x[s].at||'');if(a>m)m=a;});return m;}
-var ZX=['gz','az'];   // extra zero-sale lists (GM, Apps) – same working as FMCG
-var Z=function(){return MODE==='zs'||ZX.indexOf(MODE)>=0;};
-function zPre(){return MODE==='gz'?'GM':MODE==='az'?'Apps':'FMCG';}
-// live site: the stock list is stored encrypted (stock.enc); the key is given only to signed-in users
 function b64bytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
-function loadStock(key){return Promise.all(['eoss','zs'].map(function(m){return loadOne(key,m);})).then(function(r){return Promise.all(ZX.map(function(m){return loadOne(key,m).catch(function(){});})).then(function(){return r;});});}
-function loadOne(key,m){
-  var get=function(f){return encFetch(f+'?v='+STOCK_VERSION).then(function(r){if(!r.ok)throw new Error('Stock file missing');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});};
-  var dec=function(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});};
-  var kp=TRK[m].kf?get(TRK[m].kf).then(function(w){return dec(b64bytes(key),w);}):Promise.resolve(b64bytes(key));
-  return Promise.all([kp,get(TRK[m].file)]).then(function(v){return dec(new Uint8Array(v[0]),v[1]);}).then(function(pt){var u=new Uint8Array(pt);if(u[0]===0x1f&&u[1]===0x8b)return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return new TextDecoder().decode(pt);}).then(function(tx){initStock(JSON.parse(tx),m);});
-}
-function targetOf(q){return q>0?Math.max(1,Math.round(q*DAILY_TARGET_PCT/100)):0;}
-// Apps EOSS (Dec list onwards): stock is split by MC Type – PW (Pre Winter, 3% a day) and W (Winter, 5% a day)
-function SPLIT(){return !Z()&&!!(ST&&ST.types);}
 
 /* ---------- sample backend (same login rules as Leave Planner) ---------- */
 var DKEY='trackersSample_v2',mem=null;
@@ -618,29 +588,10 @@ var db={all:function(t){return tables()[t].map(function(r){return Object.assign(
 var env={secret:'eoss-sample',today:todayStr,now:nowStr};
 var core=LeaveCore.create(db,env);
 function seed(){
-  var keepMode=MODE;useMode('eoss');try{return seed2();}finally{useMode(keepMode);}
-}
-function seed2(){
-  var T={Users:[],Stores:[],Leaves:[],EOSS:{sales:{},hourly:{},uploads:[],names:{}}},h=function(e,p){return core.hashPin(e,p);};
+  var T={Users:[],Stores:[],Leaves:[],EOSS:{sales:{},hourly:{},uploads:[],names:{}},ZS:{sales:{}}},h=function(e,p){return core.hashPin(e,p);};
   T.Users.push({emp:MGT_DATA.am[0],name:MGT_DATA.am[1],role:'AM',store:'',dept:'',pinHash:h(MGT_DATA.am[0],'1234'),mustChange:'Y',active:'Y'});
   T.Users.push({emp:'6012345',name:'Sample User',role:'AM',store:'',dept:'',pinHash:h('6012345','1234'),mustChange:'Y',active:'Y'});
   MGT_DATA.staff.forEach(function(u){T.Users.push({emp:u.emp,name:u.name,role:u.role,dept:u.dept,store:u.store,pinHash:h(u.emp,'1234'),mustChange:'Y',active:'Y'});});
-  // demo sales for day 1 (26 Nov): six hourly uploads, clearly marked as demo
-  var rnd=(function(x){return function(){x=(x*1103515245+12345)%2147483648;return x/2147483648;};})(42);
-  var day=ST.asOn, slots=['11:00','13:00','15:00','17:00','19:00','21:00'], frac=[.14,.3,.47,.63,.82,1];
-  T.EOSS.sales[day]={};T.EOSS.hourly[day]={};
-  STORE_LIST.forEach(function(s){
-    var pool=ST.arts[s].filter(function(a){return a[3]>0;}), goal=Math.round(OPEN[s].qty*(0.02+rnd()*0.07)), arts={};
-    for(var i=0;i<goal&&pool.length;i++){var a=pool[Math.floor(rnd()*pool.length)];if((arts[a[0]]||0)<a[3])arts[a[0]]=(arts[a[0]]||0)+1;}
-    T.EOSS.sales[day][s]={at:day+' 21:00',by:'Demo',arts:arts,val:Object.keys(arts).reduce(function(t,k){return t+arts[k]*ST.flatPP;},0)};
-    var tot=Object.keys(arts).reduce(function(t,k){return t+arts[k];},0);
-    T.EOSS.hourly[day][s]=slots.map(function(sl,j){return [day+' '+sl,Math.round(tot*frac[j])];});
-  });
-  // demo zero-sale: some unique articles sold on the zero-sale start day
-  var Zb=BUILT.zs,zday=Zb.ST.asOn;T.ZS={sales:{}};T.ZS.sales[zday]={};
-  Zb.STORE_LIST.forEach(function(s){var arts={},list=Zb.ST.arts[s],k=Math.round(list.length*(0.03+rnd()*0.2));for(var i=0;i<k;i++){var a=list[Math.floor(rnd()*list.length)];arts[a[0]]=(arts[a[0]]||0)+1+Math.floor(rnd()*3);}
-    T.ZS.sales[zday][s]={at:zday+' 13:00',by:'Demo',arts:arts,val:Object.keys(arts).reduce(function(t,k){return t+arts[k]*(60+Math.floor(rnd()*140));},0)};});
-  T.EOSS.uploads.push({at:day+' 21:00',by:'Demo data',file:'(sample figures)',dates:[day],stores:STORE_LIST.length,lines:0,matched:0,qty:0,demo:true});
   return T;
 }
 function resetDemo(){ls(DKEY,null);mem=null;logout();toast('Sample reset');}
@@ -686,10 +637,10 @@ function doLogin(){
   var e=$('lEmp').value.trim(),p=$('lPin').value.trim();$('lErr').textContent='';
   if(!e||!p){$('lErr').textContent='Enter E-Code and PIN.';return;}
   $('lBtn').disabled=true;
-  api('login',{emp:e,pin:p}).then(function(r){S.view='home';S.divStore=null;S.date=null;S.token=r.token;S.user=r.user;ls('eoss_tok2',r.token);ls('dt_usr',JSON.stringify({name:r.user.name,role:r.user.role}));$('lPin').value='';showApp();if(r.mustChange)openPin(true);})
+  api('login',{emp:e,pin:p}).then(function(r){S.view='home';S.token=r.token;S.user=r.user;ls('eoss_tok2',r.token);ls('dt_usr',JSON.stringify({name:r.user.name,role:r.user.role}));$('lPin').value='';showApp();if(r.mustChange)openPin(true);})
   .catch(function(er){$('lErr').textContent=er.message;}).then(function(){$('lBtn').disabled=false;});
 }
-function logout(){fsClear();try{if(window.caches)caches.delete('daily-tracker-data');}catch(e){}PRE={};STK=null;S.cached=false;staleBar('');ls('dt_usr',null);ls('dt_home',null);closeTeam();closeSi();$('teamBtn').classList.add('hidden');$('siBtn').classList.add('hidden');navReset();S.view='home';S.lview=null;S.lvsel='';S.ldst='';S.token=null;S.data=null;ls('eoss_tok2',null);$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
+function logout(){fsClear();try{if(window.caches)caches.delete('daily-tracker-data');}catch(e){}PRE={};S.cached=false;staleBar('');ls('dt_usr',null);ls('dt_home',null);closeTeam();closeSi();$('teamBtn').classList.add('hidden');$('siBtn').classList.add('hidden');navReset();S.view='home';S.lview=null;S.lvsel='';S.ldst='';S.token=null;S.data=null;ls('eoss_tok2',null);$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
 function openPin(force){$('pinModal').classList.remove('hidden');$('pErr').textContent='';['pOld','pNew','pNew2'].forEach(function(i){$(i).value='';});$('pinNote').textContent=force?'First sign-in: please set your own PIN (not 1234).':'';$('pCancel').classList.toggle('hidden',!!force);}
 function closePin(){$('pinModal').classList.add('hidden');}
 function savePin(){if($('pNew').value!==$('pNew2').value){$('pErr').textContent='New PINs do not match.';return;}
@@ -791,11 +742,11 @@ function showApp(){try{roleClasses();}catch(e){}$('loginView').classList.add('hi
   // instant first paint on refresh: greeting + date, and the home tiles from the last visit (tappable once data arrives)
   try{if(!S.user){var cu=JSON.parse(ls('dt_usr')||'null');if(cu){S.user=cu;}}}catch(e){}
   $('trkName').textContent=greetTxt();$('whoName').textContent=fDay(todayStr());
-  if(!S.data&&S.view==='home'){var h=ls('dt_home');$('view').innerHTML=h||'<div class="glass pad sub">Loading…</div>';$('view').classList.add('booting');}
+  if(!S.data&&S.view==='home'){var h=ls('dt_home');if(h&&/openKpi|openSlg/.test(h))h='';   // a saved home from before 31 Dec still has the removed tiles
+    $('view').innerHTML=h||'<div class="glass pad sub">Loading…</div>';$('view').classList.add('booting');}
   refresh();fastOpen();}
 function refresh(){
-  if(fast())preStock();
-  return api('eossLoad').then(function(d){trimDays(d);fsSave(d);return stockReady(d.key).then(function(){return d;});}).then(function(d){applyData(d,false);
+  return api('eossLoad').then(function(d){trimDays(d);fsSave(d);applyData(d,false);
   }).catch(function(e){$('view').classList.remove('booting');if(S.cached&&!/sign in again|expired/i.test(e&&e.message||''))staleBar('Offline – showing saved data from '+S.cached);else handleErr(e);});
 }
 function applyData(d,cached){
@@ -804,7 +755,6 @@ function applyData(d,cached){
     $('whoName').textContent=fDay(todayStr());
     $('whoRole').textContent=d.user.role==='AM'?'AM · all stores':((isHC()?'HC':d.user.role)+' · '+d.user.store);
     $('teamBtn').classList.toggle('hidden',d.user.role!=='AM');$('siBtn').classList.toggle('hidden',d.user.role!=='AM');$('svBtn').classList.toggle('hidden',d.user.role!=='AM');
-    useMode(MODE);ZC={};var ds=dates();if(!S.date||ds.indexOf(S.date)<0)S.date=ds[ds.length-1]||ST.asOn;
     render();try{if(S.view==='home'&&!cached){ls('dt_home',$('view').innerHTML);}}catch(e){}$('view').classList.remove('booting');
 }
 // ===== 3-DAY RULE: daily records older than the last 3 days are dropped when data loads (also from the copy saved on the phone) =====
@@ -831,9 +781,6 @@ var PRE={};
 function encFetch(u){if(!fast())return fetch(u,{cache:'no-store'});
   if(!PRE[u])PRE[u]=fetch(u+(u.indexOf('?')<0?'?':'&')+'c=1').then(function(r){if(!r.ok)delete PRE[u];return r;},function(e){delete PRE[u];throw e;});
   return PRE[u].then(function(r){return r.clone();});}
-function preStock(){try{['eoss','zs'].concat(ZX).forEach(function(m){if(BUILT[m])return;encFetch(TRK[m].file+'?v='+STOCK_VERSION).catch(function(){});if(TRK[m].kf)encFetch(TRK[m].kf+'?v='+STOCK_VERSION).catch(function(){});});}catch(e){}}
-var STK=null;
-function stockReady(key){if(BUILT.eoss&&BUILT.zs)return Promise.resolve();return STK||(STK=loadStock(key).catch(function(e){STK=null;throw e;}));}
 function staleBar(t){var b=$('staleBar');if(!t){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='staleBar';var v=$('view');v.parentNode.insertBefore(b,v);}b.textContent=t;}
 // saved copy: gzip + AES-GCM with a key that never leaves this browser (IndexedDB, non-extractable); cleared on sign-out
 var FSDB=null;
@@ -848,53 +795,15 @@ function fsLoad(){if(!fast()||!window.indexedDB||!window.DecompressionStream)ret
   return fsOp('readonly',function(o){return o.get('d');}).then(function(c){if(!c)return null;var u=JSON.parse(ls('dt_usr')||'{}');if(c.who!==u.name)return null;
     return fsKey().then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:c.iv},k,c.ct);}).then(function(z){return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){var d=JSON.parse(t);d._at=c.at;return d;});}).catch(function(){return null;});}
 function fsClear(){try{if(window.indexedDB)fsOp('readwrite',function(o){o.clear();}).catch(function(){});}catch(e){}}
-function fastOpen(){if(!fast()||S.data)return;fsLoad().then(function(d){if(!d||S.data)return;return stockReady(d.key).then(function(){if(S.data)return;applyData(d,true);});}).catch(function(){});}
+function fastOpen(){if(!fast()||S.data)return;fsLoad().then(function(d){if(!d||S.data)return;applyData(d,true);}).catch(function(){});}
 
 /* ---------- calculations ---------- */
-function SALES(){return Z()?((S.data.zs&&S.data.zs.sales)||{}):S.data.sales;}
 function nextDay(d){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10);}
 function prevDay(d){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);}
-function zsRep(d){return Z()&&ST&&ST.preThru&&d<=ST.preThru;}   // day covered by the FMCG day-wise sale report: uploads for it are not used
-function dates(){var k=Object.keys(SALES()),t=todayStr();if(Z()&&ST&&ST.preThru&&ST.asOn){for(var dx=ST.asOn;dx<=ST.preThru;dx=nextDay(dx))if(k.indexOf(dx)<0)k.push(dx);}k.sort();if(ST&&ST.asOn)k=k.filter(function(d){return d>=ST.asOn;});if(ST&&ST.asOn&&t>=ST.asOn&&(!k.length||t>k[k.length-1]))k.push(t);return k;}
-// zero sale: articles already sold on earlier days (they are no longer "zero sale")
-function zsPrior(s,d){var k=s+'|'+d;if(ZC[k])return ZC[k];var set={},SL=SALES(),P=(ST.pre&&ST.pre[s])||{};Object.keys(P).forEach(function(a){if(P[a][0]<d&&IDX[s][a])set[a]=1;});dates().forEach(function(x){if(x<d&&!zsRep(x)){var y=SL[x]&&SL[x][s];if(y)Object.keys(y.arts).forEach(function(a){if(IDX[s][a]&&y.arts[a]>0)set[a]=1;});}});return ZC[k]=set;}
-function soldOf(d,s){var x=zsRep(d)?null:SALES()[d]&&SALES()[d][s];
-  if(Z()&&ST.pre&&ST.pre[s]){var P=ST.pre[s],ex=null;Object.keys(P).forEach(function(a){if(P[a][0]===d&&!(x&&x.arts[a]>0)){ex=ex||{};ex[a]=P[a][1];}});if(ex){var ar=Object.assign({},x?x.arts:{}),vv=(x&&x.val&&typeof x.val==='object')?Object.assign({},x.val):{};Object.keys(ex).forEach(function(a){ar[a]=1;vv[a]=ex[a];});x={arts:ar,val:vv,at:x?x.at:null};}}
-  if(!x)return {q:0,div:{},ty:[0,0],arts:{},val:0};
-  if(Z()){var pr=zsPrior(s,d),q2=0,dv2={},list=[];Object.keys(x.arts).forEach(function(a){var r=IDX[s][a];if(!r||!(x.arts[a]>0)||pr[a])return;q2++;dv2[r[1]]=(dv2[r[1]]||0)+1;list.push(a);});var v2=0;if(x.val&&typeof x.val==='object')list.forEach(function(a){v2+=+x.val[a]||0;});else v2=+x.val||0;return {q:q2,div:dv2,arts:x.arts,list:list,at:x.at,val:Math.round(v2)};}var q=0,dv={},ty=[0,0];Object.keys(x.arts).forEach(function(a){var r=IDX[s][a];if(!r)return;q+=x.arts[a];dv[r[1]]=(dv[r[1]]||0)+x.arts[a];if(r[4]!=null)ty[r[4]]=(ty[r[4]]||0)+x.arts[a];});return {q:q,div:dv,ty:ty,arts:x.arts,at:x.at,val:+x.val||0};}
-// opening stock of a day = stock file qty minus everything sold on earlier days (= previous day's balance)
-function openOn(s,d,div){var o=div==null?OPEN[s].qty:(OPEN[s].div[div]||0);
-  if(Z()){var pr=zsPrior(s,d);Object.keys(pr).forEach(function(a){if(div==null||IDX[s][a][1]===div)o--;});return Math.max(0,o);}dates().forEach(function(x){if(x<d){var so=soldOf(x,s);o-=div==null?so.q:(so.div[div]||0);}});return Math.max(0,o);}
-function openT(s,d,t){var o=OPEN[s].typ[t]||0;dates().forEach(function(x){if(x<d)o-=soldOf(x,s).ty[t]||0;});return Math.max(0,o);}
-function storeRow(s,d){var o=openOn(s,d),td=soldOf(d,s),r={s:s,name:ST.stores[s],open:o,tgt:targetOf(o),today:td.q,val:td.val,st:o?td.q/o*100:0,bal:Math.max(0,o-td.q),at:td.at};
-  if(SPLIT()){r.tg=ST.types.map(function(n,t){var ot=openT(s,d,t),q=td.ty[t]||0;return {open:ot,tgt:ot>0?Math.max(1,Math.round(ot*ST.tpct[t]/100)):0,today:q,st:ot?q/ot*100:0};});r.tgt=r.tg[0].tgt+r.tg[1].tgt;}
-  if(Z()){r.total=OPEN[s].qty;r.outM=Math.max(0,r.total-r.bal);r.outP=r.total?r.outM/r.total*100:0;}
-  r.tp=SPLIT()&&r.open?r.tgt/r.open*100:DAILY_TARGET_PCT;return r;}
-function rows(d){var rs=STORE_LIST.map(function(s){return storeRow(s,d);});if(SPLIT()){var t=totals(rs);rs.forEach(function(r){r.tp=t.tp;});}return rs;}  // PW/W: one region target % for colours
-function totals(rs){var t={open:0,today:0,bal:0,tgt:0,val:0};rs.forEach(function(r){t.open+=r.open;t.today+=r.today;t.bal+=r.bal;t.tgt+=r.tgt;t.val+=r.val;if(r.total!=null){t.total=(t.total||0)+r.total;t.outM=(t.outM||0)+r.outM;}if(r.tg){t.tg=t.tg||[{open:0,tgt:0,today:0},{open:0,tgt:0,today:0}];r.tg.forEach(function(x,i){t.tg[i].open+=x.open;t.tg[i].tgt+=x.tgt;t.tg[i].today+=x.today;});}});t.st=t.open?t.today/t.open*100:0;if(t.total!=null)t.outP=t.total?t.outM/t.total*100:0;if(t.tg)t.tg.forEach(function(x){x.st=x.open?x.today/x.open*100:0;});t.tp=t.tg&&t.open?t.tgt/t.open*100:DAILY_TARGET_PCT;return t;}
-// sell-thru colour bands: below 2% red, 2–5% amber, above 5–8% green, above 8% dark green
-function col(p,tp){p=Math.round(p*10)/10;if(Z())return p>=8?['#57CA08','#102a00']:p>=5?['#6AF50B','#102a00']:p>=2?['#FFD966','#3a2a00']:['#F4705E','#3b0a03'];var g=tp||DAILY_TARGET_PCT;return p>g*1.6?['#57CA08','#102a00']:p>g?['#6AF50B','#102a00']:p>=g*0.4?['#FFD966','#3a2a00']:['#F4705E','#3b0a03'];}
-function chip(p,tp){var c=col(p,tp);return '<span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+pc(p)+'</span>';}
-function lastUpload(){var u=S.data.uploads;return u.length?u[u.length-1]:null;}
-// labels that differ between the two trackers
-function L(k){var z=Z();return ({open:z?'Zero-sale articles':'Opening stock',sold:z?'Sold articles':'Sale qty',bal:z?'Still zero sale':'Balance stock',tile:z?'Articles':'Stock Qty',tileSold:z?'Sold Articles':'Sale Qty'})[k];}
-function myStore(){return null;}   // everyone sees the same full view – no store-wise restriction or highlight
 var WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function fDay(d){var p=d.split('-');return +p[2]+' '+MON[+p[1]-1]+' '+p[0]+', '+WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()];}
-function legend(){return '';}
-function legendOld(){if(Z())return '<div class="legend"><span><s style="background:#F4705E"></s>Below 2%</span><span><s style="background:#FFD966"></s>2–5%</span><span><s style="background:#6AF50B"></s>5–8%</span><span><s style="background:#57CA08"></s>8% & above</span></div>';return '<div class="legend"><span><s style="background:#F4705E"></s>Below 2%</span><span><s style="background:#FFD966"></s>2–5%</span><span><s style="background:#6AF50B"></s>Above 5–8%</span><span><s style="background:#57CA08"></s>Above 8%</span></div>';}
-
 /* ---------- views ---------- */
 function goHome(){S.view='home';render();window.scrollTo(0,0);}
-function openTracker(m){useMode(m);var ds=dates();S.date=ds[ds.length-1]||ST.asOn;S.divStore=null;S.view='stores';render();window.scrollTo(0,0);}
-function summary(m){var keep=MODE;useMode(m);var ds=dates(),d=ds[ds.length-1]||ST.asOn,t=totals(rows(d));useMode(keep);return {d:d,t:t};}
-
-function topBottom(rs){
-  var v=rs.filter(function(r){return r.open>0;});if(!v.some(function(r){return r.today>0;}))return '';
-  var srt=v.slice().sort(function(a,b){return b.st-a.st||b.today-a.today;}),top=srt.slice(0,3),bot=srt.slice(-3).reverse().filter(function(r){return top.indexOf(r)<0;}),md=['🥇','🥈','🥉'];
-  function it(r,i,isTop){var c=col(r.st,r.tp);return '<button class="tbi" onclick="go(\'store\',\''+r.s+'\')"><span class="md">'+(isTop?md[i]:'⚠')+'</span><span class="tn"><b>'+r.s+'</b> '+esc(r.name)+'</span><span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+pc(r.st)+'</span></button>';}
-  return '<div class="glass pad tbstrip"><div class="tbc"><div class="tbh tbtop">TOP STORES</div>'+top.map(function(r,i){return it(r,i,true);}).join('')+'</div><div class="tbc"><div class="tbh tbbot">NEED PUSH</div>'+bot.map(function(r,i){return it(r,i,false);}).join('')+'</div></div>';
-}
 /* ================= ECOM OMS tracker ================= */
 var EK=[{i:4,k:'can',n:'Cancel %'},{i:2,k:'pk',n:'Packing >30 min %'},{i:8,k:'dq',n:'Delta %'},{i:11,k:'dly',n:'Delayed %'}];
 var EBAND=[['#F4705E','#3b0a03','Delayed orders'],['#FFD966','#3a2a00','Packing &gt; 30 min (no delays)'],['#6AF50B','#102a00','No delays · Cancel or Delta 5%+'],['#57CA08','#102a00','No delays · Cancel &amp; Delta below 5%']];
@@ -1843,35 +1752,14 @@ function vDecAbv(D){
 function decCsv(){var t=$('dpTab'),L=[];if(!t)return;t.querySelectorAll('tr').forEach(function(tr){var m=tr.className.match(/d(\d)/),dep=m?+m[1]:0;L.push([].map.call(tr.children,function(c,j){var s=c.textContent.replace(/[⊞⊟⇅▲▼]/g,'').trim();if(j===0&&dep)s=Array(dep+1).join('   ')+s;return '"'+s.replace(/"/g,'""')+'"';}).join(','));});
   try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'}));a.download=DECSET[S.view].tab.replace(/[^A-Za-z0-9]+/g,'-')+(DP.day&&!DECSET[S.view].bulk?('0'+DP.day).slice(-2)+dPr().sx:'month')+'.csv';document.body.appendChild(a);a.click();a.remove();}catch(e){toast('Download not available here');}}
 function greetTxt(){var hr=new Date().getHours(),fn=String((S.user&&S.user.name)||'').trim().split(/\s+/)[0]||'';fn=fn?fn.charAt(0).toUpperCase()+fn.slice(1).toLowerCase():'';return (hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(fn?', '+fn:'');}
-// HC home: only the Live Sale, CTU and NPS tiles
-function vHome(){var h=vHome0();if(!isHC())return h;var t=document.createElement('div');t.innerHTML=h;
-  t.querySelectorAll('.tile').forEach(function(b){if(!/^(openLive|openCtu|openNps)\(/.test(b.getAttribute('onclick')||''))b.remove();});return t.innerHTML;}
-function vHome0(){
-  var cards=[['zs','#C2006F','<circle cx="8" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="17" cy="5" r="3.2" fill="#C2006F"/><text x="17" y="6.5" font-size="4.4" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle" font-family="Arial">0</text>','Clear the Dec zero-sale FMCG article list, store by store. A sold article drops off the list automatically. Daily target: 5% of articles still at zero.'],
-               ['eoss','#0068A9','<path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/>','Apps EOSS stock sell-thru by qty – Winter (W) and Pre Winter (PW). Daily target: W 5%, PW 3% of opening stock.']];
-  var hr=new Date().getHours(),gw=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',fn=String((S.user&&S.user.name)||'').trim().split(/\s+/)[0]||'',fn2=fn?fn.charAt(0).toUpperCase()+fn.slice(1).toLowerCase():'',lu=lastUpload();
-  var sz=summary('zs'),se=summary('eoss'),okz,oke,nz,ne;(function(){var k=MODE;function f(d){var r=rows(d).filter(function(x){return x.open>0;});return [r.filter(function(x){return x.tg?x.today>=x.tgt:Math.round(x.st*10)/10>=DAILY_TARGET_PCT;}).length,r.length];}useMode('zs');var a=f(sz.d);okz=a[0];nz=a[1];useMode('eoss');a=f(se.d);oke=a[0];ne=a[1];useMode(k);})();
-  var greet='<div class="glass greet"><div class="g1">'+gw+(fn2?', '+esc(fn2):'')+'</div><div class="g2">'+fDay(todayStr())+'</div>'+
-   '</div>';
-  var tc=function(m){var c=cards.filter(function(x){return x[0]===m;})[0];
-    return '<button class="tile glass" onclick="openTracker(\''+m+'\')"><div class="ic" style="background:'+c[1]+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c[2]+'</svg></div><h3>'+TRK[m].name+'</h3><p>'+c[3]+'</p>'+'</button>';};
-  // trackers still being set up: tile shows "Coming soon" until their data is added
-  var soon=function(name,bg,ic,txt){return '<button class="tile glass" onclick="toast(\''+name+' is coming soon.\')"><div class="ic" style="background:'+bg+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg></div><h3>'+name+' <span class="chip" style="background:#eef0f3;color:#555;font-size:11px;vertical-align:middle">Coming soon</span></h3><p>'+txt+'</p></button>';};
-  var ZIC='<circle cx="8" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="17" cy="5" r="3.2"/>';
-  $('whoName').textContent=fDay(todayStr());
-  return '<div class="tiles" style="margin-top:4px">'+liveCard()+decCard()+tc('eoss')+tc('zs')+
-   (BUILT.az?'<button class="tile glass" onclick="openTracker(\'az\')"><div class="ic" style="background:#7B3FA0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZIC+'</svg></div><h3>Apps Zero Sale Tracker</h3><p>Clear the Dec zero-sale Apps article list, store by store. A sold article drops off the list automatically. Daily target: 5% of articles still at zero.</p></button>':
-   soon('Apps Zero Sale Tracker','#7B3FA0',ZIC,'Clear the zero-sale Apps article list, store by store. A sold article drops off the list automatically.'))+
-   (BUILT.gz?'<button class="tile glass" onclick="openTracker(\'gz\')"><div class="ic" style="background:#2E7D32"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZIC+'</svg></div><h3>GM Zero Sale Tracker</h3><p>Clear the Dec zero-sale GM article list, store by store. A sold article drops off the list automatically. Daily target: 5% of articles still at zero.</p></button>':
-   soon('GM Zero Sale Tracker','#2E7D32',ZIC,'Clear the zero-sale GM article list, store by store. A sold article drops off the list automatically.'))+'</div>';
-}
-var TITLES={dash:'Region Dashboard',stores:'Store-wise',hourly:'Hourly Tracker',divs:'Division-wise',upload:'Upload Sale Excel',store:'Store Detail'};
-function go(v,arg){S.view=v;if(v==='store')S.store=arg;render();window.scrollTo(0,0);}
+// the other tiles add themselves further down
+function vHome(){$('whoName').textContent=fDay(todayStr());return '<div class="tiles" style="margin-top:4px">'+liveCard()+decCard()+'</div>';}
+function go(v){S.view=v;render();window.scrollTo(0,0);}
 function render(){render0();setBand();navRecord();try{upHeadBtn();}catch(e){}}
 /* ---------- page history: ‹ › buttons and phone Back ---------- */
 var NAV={stack:[],i:-1,busy:false};
-function navSnap(){return {view:S.view,mode:MODE,store:S.store||null,date:S.date||null,ds:S.divStore||null,ed:S.edate||null};}
-function navSame(a,b){return a&&b&&a.view===b.view&&a.mode===b.mode&&(a.view!=='store'||a.store===b.store);}
+function navSnap(){return {view:S.view,ed:S.edate||null};}
+function navSame(a,b){return a&&b&&a.view===b.view;}
 function navRecord(){
   if(NAV.busy||!S.token)return;var n=navSnap(),cur=NAV.stack[NAV.i];
   if(navSame(cur,n)){NAV.stack[NAV.i]=n;navBtns();return;}
@@ -1882,7 +1770,7 @@ function navRecord(){
 function navBtns(){var b=$('navBack'),f=$('navFwd');if(b)b.disabled=NAV.i<=0;if(f)f.disabled=NAV.i>=NAV.stack.length-1;}
 function navGo(d){var j=NAV.i+d;if(j<0||j>=NAV.stack.length)return;try{history.go(d);}catch(e){navShow(j);}}
 function navShow(j){var n=NAV.stack[j];if(!n)return;NAV.i=j;NAV.busy=true;
-  try{if(n.mode!==MODE)useMode(n.mode);S.view=n.view;S.store=n.store;if(n.date)S.date=n.date;S.divStore=n.ds;if(n.ed)S.edate=n.ed;render();window.scrollTo(0,0);}finally{NAV.busy=false;}navBtns();}
+  try{S.view=n.view;if(n.ed)S.edate=n.ed;render();window.scrollTo(0,0);}finally{NAV.busy=false;}navBtns();}
 window.addEventListener('popstate',function(e){var j=e.state&&typeof e.state.nav==='number'?e.state.nav:null;if(j===null||!S.token)return;navShow(j);});
 function navReset(){NAV.stack=[];NAV.i=-1;navBtns();}
 
@@ -1895,214 +1783,11 @@ function render0(){
   if(/^ctu/.test(S.view)){renderCtu();return;}
   if(/^tpa/.test(S.view)){renderTpa();return;}
   if(S.view==='contacts'){renderContacts();return;}
-  var home=S.view==='home',up=S.view==='upload';$('homeBtn').classList.toggle('hidden',home);$('upBtn').classList.add('hidden');   /* Upload button only inside Daily KPI's Trackers (19 Dec) */
-  $('trkName').textContent=home?greetTxt():up?'Upload Files':TRK[MODE].name;$('tabs').classList.toggle('hidden',home||up);
-  if(home){$('view').innerHTML=vHome();return;}
-  if(up){$('view').innerHTML=vUpload();return;}
-  var tabs=[['stores','Store-wise'],['divs','Division-wise']];if(SPLIT())tabs.push(['stock','Stock (PW · W)']);else if(S.view==='stock')S.view='stores';   // Dashboard tab removed (19 Dec): trackers open on Store-wise
-  $('tabs').innerHTML=tabs.map(function(t){return '<button class="tab'+(S.view===t[0]||(S.view==='store'&&t[0]==='stores')?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
-  if(S.view==='hourly'||S.view==='dash')S.view='stores';
-  $('view').innerHTML=({home:vHome,dash:vDash,stores:vStores,divs:vDivs,upload:vUpload,store:vStore,stock:vStock})[S.view]();
+  var up=S.view==='upload',home=!up;if(home)S.view='home';   // anything unknown opens Home
+  $('homeBtn').classList.toggle('hidden',home);$('upBtn').classList.add('hidden');
+  $('trkName').textContent=home?greetTxt():'Upload Files';$('tabs').classList.add('hidden');
+  $('view').innerHTML=home?vHome():vUpload();
 }
-function dateBar(extra){
-  var ds=dates().slice(-KEEP),lu=lastUpload();if(ds.indexOf(S.date)<0&&S.date){ds.push(S.date);ds.sort();}
-  var sel=ds.length?'<select id="dSel" aria-label="Date" onchange="S.date=this.value;render()">'+ds.map(function(d){return '<option value="'+d+'"'+(d===S.date?' selected':'')+'>'+fDay(d)+(zsRep(d)?' – sale report':SALES()[d]?'':' – no upload yet')+'</option>';}).join('')+'</select>':'<b>'+fDay(S.date)+'</b>';
-  return '<div class="toolbar">'+sel+'<span class="sub" style="margin-left:auto">'+(lu?'Last update '+fD(lu.at.slice(0,10))+', '+fT(lu.at)+' by '+esc(lu.by):'No sale uploaded yet')+'</span>'+(extra?'<span class="snapbtns">'+extra+'</span>':'')+'</div>';
-}
-// ===== LAST 3 DAYS SOLD (25 Dec): date-wise window in every tracker of Daily KPI's Trackers =====
-// The 3 full days before today plus their total; a day with no sale file shows "–". Tap a day to see the tracker for that day, tap it again for the latest day.
-function last3(){var a=prevDay(todayStr()),b=prevDay(a);return [prevDay(b),b,a];}
-function q3(v){return v==null?'–':n0(v);}
-function tot3(q){return q.every(function(x){return x==null;})?null:q.reduce(function(t,x){return t+(x||0);},0);}
-// q: the 3 day figures; o.sel: day now on screen; o.can(d): day can be opened; o.fn: name of the function a tap calls; o.unit: small note after the title
-function win3(q,o){o=o||{};var box=function(l,v,cls,d){var t=d&&v!=null&&o.fn&&o.can(d),on=t&&o.sel===d,c='cdl3b'+cls+(on?' sel':''),h='<span>'+l+'</span><b>'+q3(v)+'</b>';
-   return t?'<button type="button" class="'+c+'" aria-pressed="'+on+'" title="'+(on?'Back to the latest day':'Show '+l)+'" onclick="'+o.fn+'(\''+d+'\')">'+h+'</button>':'<div class="'+c+'">'+h+'</div>';};
-  return '<div class="cdl3"><span class="cdl3t">Last 3 days sold'+(o.unit?' <small>('+o.unit+')</small>':'')+'</span>'+last3().map(function(d,i){return box(fD(d),q[i],'',d);}).join('')+box('Total',tot3(q),' on')+'</div>';}
-// Apps EOSS (qty) and Zero Sale (articles cleared) for the given stores
-function trkDay3(d,sts){var x=SALES()[d],old=d<ST.asOn;if(Z()&&old)return null;
-  if(!zsRep(d)&&!(x&&sts.some(function(s){return x[s];})))return null;
-  return sts.reduce(function(t,s){if(!old)return t+soldOf(d,s).q;   // before the present EOSS list: the qty saved from that day's file
-    var a=(x[s]&&x[s].arts)||{};return t+Object.keys(a).reduce(function(n,k){return n+(+a[k]||0);},0);},0);}
-function trkWin3(sts){var ds=dates();return win3(last3().map(function(d){return trkDay3(d,sts);}),{sel:S.date,can:function(d){return ds.indexOf(d)>=0;},fn:'trkPick3',unit:Z()?'articles':''});}
-function trkPick3(d){var ds=dates();S.date=S.date===d?ds[ds.length-1]:d;render();}
-function trkBar3(sts){return '<div class="fltbar">'+trkWin3(sts)+'</div>';}
-function kpis(r){
-  var c=col(r.st,r.tp);
-  if(r.tg){var g=r.tg,sp=function(k){return 'PW '+n0(g[0][k])+' · W '+n0(g[1][k]);};
-   return '<div class="kpis"><div class="kpi glass"><span>OPENING STOCK</span><b>'+n0(r.open)+'</b><span>'+sp('open')+'</span></div>'+
-   '<div class="kpi glass"><span>TODAY TARGET</span><b>'+n0(r.tgt)+'</b><span>'+sp('tgt')+'</span></div>'+
-   '<div class="kpi glass"><span>TODAY SOLD QTY</span><b>'+n0(r.today)+'</b><span>'+sp('today')+'</span></div>'+
-   '<div class="kpi glass"><span>SELL-THRU</span><b style="color:'+c[0]+'">'+pc(r.st)+'</b><span>PW '+pc(g[0].st)+' · W '+pc(g[1].st)+'</span></div>'+
-   '<div class="kpi glass pk"><span>BALANCE STOCK</span><b>'+n0(r.bal)+'</b><span>Opening stock for next day</span></div></div>';}
-  var z=Z();
-  if(z&&r.total!=null){var oc=col(r.outP,5);return '<div class="kpis"><div class="kpi glass"><span>ZERO-SALE LIST ('+fD(ST.asOn).toUpperCase()+')</span><b>'+n0(r.total)+'</b><span>Articles at month start</span></div>'+
-   '<div class="kpi glass"><span>OUT FROM ZERO SALE</span><b style="color:'+oc[0]+'">'+n0(r.outM)+'</b><span>'+pc(r.outP)+' of the list cleared (month to date)</span></div>'+
-   '<div class="kpi glass"><span>CLEARED TODAY</span><b>'+n0(r.today)+'</b><span>Target '+n0(r.tgt)+' (5% of '+n0(r.open)+' still zero at start)</span></div>'+
-   '<div class="kpi glass"><span>TODAY SELL-THRU</span><b style="color:'+c[0]+'">'+pc(r.st)+'</b><span>Target 5% a day</span></div>'+
-   '<div class="kpi glass pk"><span>STILL ZERO SALE</span><b>'+n0(r.bal)+'</b><span>Sold articles drop off the list automatically</span></div></div>';}
-  return '<div class="kpis"><div class="kpi glass"><span>'+(z?'ZERO-SALE ARTICLES':'OPENING STOCK')+'</span><b>'+n0(r.open)+'</b><span>'+(z?'Still unsold at start of day':'Previous day\'s balance')+'</span></div>'+
-   '<div class="kpi glass"><span>'+(z?'ARTICLES SOLD TODAY':'TODAY SOLD QTY')+'</span><b>'+n0(r.today)+'</b><span>'+(z?'Article count only':'EOSS articles only')+'</span></div>'+
-   '<div class="kpi glass"><span>SELL-THRU</span><b style="color:'+(c[0]==='#7cc142'?'#3d7a16':c[0]==='#f59e0b'?'#a35f00':c[0])+'">'+pc(r.st)+'</b><span>Target '+DAILY_TARGET_PCT+'% a day</span></div>'+
-   '<div class="kpi glass pk"><span>'+(z?'STILL ZERO SALE':'BALANCE STOCK')+'</span><b>'+n0(r.bal)+'</b><span>'+(z?'Carried to next day':'Opening stock for next day')+'</span></div></div>';
-}
-function vDash(){
-  var rs=rows(S.date),t=totals(rs),me=myStore();
-  var dv=ST.divs.map(function(n,i){var o=0,s=0;STORE_LIST.forEach(function(st){o+=openOn(st,S.date,i);s+=soldOf(S.date,st).div[i]||0;});return {n:n,o:o,sold:s,p:o?s/o*100:0};}).filter(function(x){return x.o>0;});
-  var mx=Math.max.apply(null,dv.map(function(x){return x.p;}).concat([10]));
-  var _ds=dates(),_pi=_ds.indexOf(S.date),prevRow={};if(_pi>0)STORE_LIST.forEach(function(x){prevRow[x]=storeRow(x,_ds[_pi-1]);});
-  var SB='<button class="btn sm" onclick="snapshot(\'snapFull\',\'Snapshot\')">📷 Snapshot</button>';
-  var h=dateBar(SB)+'<div id="snapFull">'+'<div class="snaponly snaphead" style="margin-bottom:10px"><b>'+TRK[MODE].tag+' · TOTALS AND STORE-WISE</b><span>'+fDay(S.date)+(lastUpload()?' · Last update '+fT(lastUpload().at):'')+'</span></div>'+'<div id="snapKpi"><div class="snaponly part snaphead" style="margin-bottom:10px"><b>'+TRK[MODE].tag+' · REGION TOTALS</b><span>'+fDay(S.date)+(lastUpload()?' · Last update '+fT(lastUpload().at):'')+'</span></div>'+kpis(t)+'</div>';
-  h+='<div class="grid2">'+(true?'':'<div class="glass pad"><h2>DIVISION <em>SELL-THRU</em> TODAY</h2><div class="bars">'+dv.map(function(x){var c=col(x.p);
-    return '<div class="bg"><div class="bp"><div class="bar" style="height:'+Math.max(2,x.p/mx*150)+'px;background:'+c[0]+'"><i>'+pc(x.p)+'</i></div></div><div class="bl">'+esc(x.n)+'<br><b>'+x.sold+'</b>/'+x.o+'</div></div>';}).join('')+
-   '</div>'+legend()+'</div>');
-  h+='<div class="glass pad" id="snapTiles"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">STORE <em>SELL-THRU</em> TODAY</h2></div><div class="snaponly part sub" style="margin:-6px 0 10px">'+TRK[MODE].name+' · '+fDay(S.date)+(lastUpload()?' · Last update '+fT(lastUpload().at):'')+'</div><div class="ctiles">'+(SPLIT()||Z()?rs.slice().sort(function(a,b){return a.st-b.st||a.s.localeCompare(b.s);}):rs).map(function(r){var c=col(r.st,r.tp),pv=prevRow[r.s],dlt=pv?r.st-pv.st:null,pg=r.tgt?Math.min(100,r.today/r.tgt*100):0,need=Math.max(0,r.tgt-r.today);
-    return '<button class="ct" style="background:'+c[0]+';color:'+c[1]+(r.s===me?';outline:3px solid #C2006F;outline-offset:1px':'')+'" onclick="go(\'store\',\''+r.s+'\')" title="'+esc(r.s+' '+r.name)+' · '+L('tile')+' '+n0(r.open)+'"><span class="r1"><span class="p">'+pc(r.st)+'</span>'+'</span><span class="nm">'+r.s+' '+esc(r.name)+'</span><span class="pbr"><span class="pb"><i style="width:'+pg.toFixed(0)+'%;background:'+c[1]+'"></i></span><span class="nd">'+(need?'need '+n0(need):'✓ done')+'</span></span><span class="r4"><span><small>TGT</small><b>'+n0(r.tgt)+'</b></span><span><small>'+(Z()?'SOLD ART':'SOLD QTY')+'</small><b>'+n0(r.today)+(need?'':' ✓')+'</b></span><span><small>VALUE</small><b>₹'+n0(r.val)+'</b></span></span></button>';}).join('')+
-   '</div>'+legend()+'</div></div></div>';
-  return h;
-}
-function sortBy(k){var o=S.sort||{};S.sort=(o.k===k)?{k:k,d:-o.d}:{k:k,d:-1};render();}
-function sortTh(k,lab){var o=S.sort||{},on=o.k===k,ar=on?(o.d<0?' ▼':' ▲'):' ⇅';return '<th class="sortth'+(on?' on':'')+'" onclick="sortBy(\''+k+'\')" title="Tap to sort">'+lab+'<span class="ar">'+ar+'</span></th>';}
-function setShow(v){S.show=v;render();}
-function vStores(){
-  if(SPLIT())return vStoresSplit();
-  if(Z())return vStoresZ();
-  var all=rows(S.date),t=totals(all),me=myStore(),rs=all.slice(),sh=S.show||'all',tp=DAILY_TARGET_PCT,R1=function(r){return Math.round(r.st*10)/10;};
-  if(sh==='below')rs=rs.filter(function(r){return R1(r)<tp;});else if(sh==='met')rs=rs.filter(function(r){return R1(r)>=tp;});else if(sh==='none')rs=rs.filter(function(r){return !r.today;});
-  if(S.sort&&S.sort.k){var k=S.sort.k,d=S.sort.d;rs.sort(function(a,b){return ((a[k]||0)-(b[k]||0))*d||a.s.localeCompare(b.s);});}
-  var nb=all.filter(function(r){return R1(r)<tp;}).length,nm=all.length-nb,nn=all.filter(function(r){return !r.today;}).length;
-  var flt='<div class="fltbar nosnap"><span class="sub">Show:</span>'+[['all','All stores ('+all.length+')'],['below','Below target ('+nb+')'],['met','Target achieved ('+nm+')'],['none','No sale yet ('+nn+')']].map(function(o){return '<button class="chipbtn'+(sh===o[0]?' on':'')+'" onclick="setShow(\''+o[0]+'\')">'+o[1]+'</button>';}).join('')+(S.sort&&S.sort.k?'<button class="chipbtn" onclick="S.sort=null;render()">✕ Clear sort</button>':'')+trkWin3(STORE_LIST)+'</div>';
-  return dateBar('<button class="btn ghost sm" onclick="dlCsv()">Download Excel (CSV)</button> <button class="btn sm" onclick="snapshot(\'snapArea\',\'Store-wise\')">📷 Snapshot</button>')+'<div class="glass pad" id="snapArea"><div class="snaphead"><b>'+TRK[MODE].tag+' · STORE-WISE SELL-THRU</b><span>'+fDay(S.date)+' · '+(function(){var u=lastUpload();return u?'Last update '+fD(u.at.slice(0,10))+', '+fT(u.at):'';})()+'</span></div>'+flt+'<div class="tw"><table><thead><tr><th>Store</th><th>'+L('open')+'</th><th>Target</th>'+sortTh('today',L('sold'))+sortTh('val','Sale value')+sortTh('st','Sell-thru')+'<th>'+L('bal')+'</th><th>Updated</th></tr></thead><tbody>'+
-   (rs.length?'':'<tr><td colspan="8" class="sub" style="text-align:center;padding:14px">No store in this filter.</td></tr>')+rs.map(function(r){return '<tr class="click'+(r.s===me?' me':'')+'" onclick="go(\'store\',\''+r.s+'\')"><td><b>'+r.s+'</b> '+esc(r.name)+'</td><td>'+n0(r.open)+'</td><td>'+n0(r.tgt)+'</td><td><b>'+n0(r.today)+'</b></td><td>₹'+n0(r.val)+'</td><td>'+chip(r.st)+'</td><td>'+n0(r.bal)+'</td><td class="sub">'+(r.at?fT(r.at):'–')+'</td></tr>';}).join('')+
-   '<tr class="tot"><td>Region total</td><td>'+n0(t.open)+'</td><td>'+n0(t.tgt)+'</td><td>'+n0(t.today)+'</td><td>₹'+n0(t.val)+'</td><td>'+chip(t.st)+'</td><td>'+n0(t.bal)+'</td><td></td></tr></tbody></table></div>'+legend()+'<div class="sub" style="margin-top:6px">Tap a store for division and article detail.</div></div>';
-}
-function vStoresSplit(){
-  var all=rows(S.date),t=totals(all),rs=all.slice(),sh=S.show||'all';
-  if(sh==='below')rs=rs.filter(function(r){return r.today<r.tgt;});else if(sh==='met')rs=rs.filter(function(r){return r.today>=r.tgt;});else if(sh==='none')rs=rs.filter(function(r){return !r.today;});
-  var k=S.sort&&S.sort.k,dd=S.sort&&S.sort.d;rs.sort(k?function(a,b){return ((a[k]||0)-(b[k]||0))*dd||a.s.localeCompare(b.s);}:function(a,b){return a.st-b.st||a.s.localeCompare(b.s);});
-  var nb=all.filter(function(r){return r.today<r.tgt;}).length,nm=all.length-nb,nn=all.filter(function(r){return !r.today;}).length;
-  var flt='<div class="fltbar nosnap"><span class="sub">Show:</span>'+[['all','All stores ('+all.length+')'],['below','Below target ('+nb+')'],['met','Target achieved ('+nm+')'],['none','No sale yet ('+nn+')']].map(function(o){return '<button class="chipbtn'+(sh===o[0]?' on':'')+'" onclick="setShow(\''+o[0]+'\')">'+o[1]+'</button>';}).join('')+(k?'<button class="chipbtn" onclick="S.sort=null;render()">✕ Worst to best</button>':'')+trkWin3(STORE_LIST)+'</div>';
-  var grp=function(x,tc){var a=x.tg;return [0,1].map(function(i){var g=a[i];return '<td>'+n0(g.open)+'</td><td>'+n0(g.tgt)+'</td><td>'+n0(g.today)+'</td><td class="pwst">'+g.st.toFixed(2)+'%</td>';}).join('');};
-  var cell=function(p,tp){var c=col(p,tp);return '<td class="stc" style="background:'+c[0]+';color:'+c[1]+'"><b>'+(isFinite(p)?p:0).toFixed(2)+'%</b></td>';};
-  var H='<thead><tr class="g1"><th colspan="2" class="gx"></th><th colspan="4" class="gpw">PW · Pre Winter</th><th colspan="4" class="gw">W · Winter</th><th colspan="4" class="gt">Total</th></tr>'+
-   '<tr class="g2"><th>Plant</th><th style="text-align:left">St Name</th><th>Stock_Q</th><th>TGT (3%)</th><th>Sale-Q</th><th>Sell Thru</th><th>Stock_Q</th><th>TGT (5%)</th><th>Sale-Q</th><th>Sell Thru</th><th>Stock_Q</th><th>TGT (Total)</th>'+sortTh('today','Sale-Q')+sortTh('st','Sell Thru')+'</tr></thead>';
-  return dateBar('<button class="btn ghost sm" onclick="dlCsv()">Download Excel (CSV)</button> <button class="btn sm" onclick="snapshot(\'snapArea\',\'Store-wise\')">📷 Snapshot</button>')+'<div class="glass pad" id="snapArea"><div class="snaphead"><b>'+TRK[MODE].tag+' · STORE-WISE SELL-THRU (PW · W · TOTAL)</b><span>'+fDay(S.date)+' · '+(function(){var u=lastUpload();return u?'Last update '+fD(u.at.slice(0,10))+', '+fT(u.at):'';})()+'</span></div>'+flt+
-   '<div class="tw"><table class="pwt">'+H+'<tbody>'+(rs.length?'':'<tr><td colspan="14" class="sub" style="text-align:center;padding:14px">No store in this filter.</td></tr>')+
-   rs.map(function(r){return '<tr class="click" onclick="go(\'store\',\''+r.s+'\')"><td><b>'+r.s+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>'+grp(r)+'<td><b>'+n0(r.open)+'</b></td><td><b>'+n0(r.tgt)+'</b></td><td><b>'+n0(r.today)+'</b></td>'+cell(r.st,r.tp)+'</tr>';}).join('')+
-   '<tr class="tot"><td></td><td style="text-align:left">Region total</td>'+grp(t)+'<td>'+n0(t.open)+'</td><td>'+n0(t.tgt)+'</td><td>'+n0(t.today)+'</td>'+cell(t.st,t.tp)+'</tr></tbody></table></div>'+
-   '<div class="sub" style="margin-top:6px">Worst to best by total sell-thru. Stock_Q = opening stock of the day (previous day\'s balance). Daily target: PW 3%, W 5% of opening stock. Tap a store for division and article detail.</div></div>';
-}
-function vStoresZ(){
-  var all=rows(S.date),t=totals(all),rs=all.slice(),sh=S.show||'all',vw=S.zsv||'b',sM=vw!=='t',sT=vw!=='m';
-  if(sh==='below')rs=rs.filter(function(r){return r.today<r.tgt;});else if(sh==='met')rs=rs.filter(function(r){return r.today>=r.tgt;});else if(sh==='none')rs=rs.filter(function(r){return !r.today;});
-  var k=S.sort&&S.sort.k,dd=S.sort&&S.sort.d;rs.sort(k?function(a,b){return ((a[k]||0)-(b[k]||0))*dd||a.s.localeCompare(b.s);}:function(a,b){return vw==='t'?(a.st-b.st||a.today-b.today||a.s.localeCompare(b.s)):(a.outP-b.outP||a.s.localeCompare(b.s));});
-  var nb=all.filter(function(r){return r.today<r.tgt;}).length,nm=all.length-nb,nn=all.filter(function(r){return !r.today;}).length;
-  var vbar='<div class="fltbar nosnap"><span class="sub">View:</span>'+[['b','Month to date + Today'],['m','Month to date only'],['t','Today only']].map(function(o){return '<button class="chipbtn'+(vw===o[0]?' on':'')+'" onclick="S.zsv=\''+o[0]+'\';S.sort=null;render()">'+o[1]+'</button>';}).join('')+trkWin3(STORE_LIST)+'</div>';
-  var flt=vbar+'<div class="fltbar nosnap"><span class="sub">Show:</span>'+[['all','All stores ('+all.length+')'],['below','Below today\'s target ('+nb+')'],['met','Today\'s target achieved ('+nm+')'],['none','No article cleared today ('+nn+')']].map(function(o){return '<button class="chipbtn'+(sh===o[0]?' on':'')+'" onclick="setShow(\''+o[0]+'\')">'+o[1]+'</button>';}).join('')+(k?'<button class="chipbtn" onclick="S.sort=null;render()">✕ Worst to best</button>':'')+'</div>';
-  var cell=function(p,tp){var c=col(p,tp);return '<td class="stc" style="background:'+c[0]+';color:'+c[1]+'"><b>'+(isFinite(p)?p:0).toFixed(2)+'%</b></td>';};
-  // Out %: Excel-style 3-colour scale across stores – lowest red, median yellow, highest green
-  var ov=all.map(function(r){return r.outP;}).sort(function(a,b){return a-b;}),lo=ov[0]||0,hi=ov[ov.length-1]||0,md=ov.length?(ov.length%2?ov[(ov.length-1)/2]:(ov[ov.length/2-1]+ov[ov.length/2])/2):0;
-  var mix=function(a,b,t){return 'rgb('+[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*Math.max(0,Math.min(1,t)));}).join(',')+')';},RD=[248,105,107],YL=[255,235,132],GN=[99,190,123];
-  var sc=function(p){return hi<=lo?mix(YL,YL,0):p<=md?mix(RD,YL,md>lo?(p-lo)/(md-lo):0):mix(YL,GN,hi>md?(p-md)/(hi-md):1);};
-  var ocell=function(p,tot){return '<td class="stc" style="'+(tot?'':'background:'+sc(p)+';')+'color:#1a1a1a"><b>'+(isFinite(p)?p:0).toFixed(2)+'%</b></td>';};
-  var H='<thead><tr class="g1"><th colspan="2" class="gx"></th>'+(sM?'<th colspan="4" class="gt">Month to date (list of '+fD(ST.asOn)+')</th>':'')+(sT?'<th colspan="4" class="gpw">'+(S.date===todayStr()?'Today':fD(S.date))+'</th>':'')+'</tr><tr class="g2"><th>Site</th><th style="text-align:left">Site Name</th>'+(sM?'<th>Total Art Count</th><th>Zero Sale Art Count</th>'+sortTh('outM','Out From Zero Sale')+sortTh('outP','Out %'):'')+(sT?'<th>Zero at start</th><th>TGT (5%)</th>'+sortTh('today','Cleared')+sortTh('st','Sell-thru'):'')+'</tr></thead>';
-  var row=function(r,tot){return (tot?'<tr class="tot"><td></td><td style="text-align:left">Region total</td>':'<tr class="click" onclick="go(\'store\',\''+r.s+'\')"><td><b>'+r.s+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>')+(sM?'<td>'+n0(r.total)+'</td><td><b>'+n0(r.bal)+'</b></td><td><b>'+n0(r.outM)+'</b></td>'+ocell(r.outP,tot):'')+(sT?'<td>'+n0(r.open)+'</td><td>'+n0(r.tgt)+'</td><td><b>'+n0(r.today)+'</b></td>'+cell(r.st,5):'')+'</tr>';};
-  return dateBar('<button class="btn sm" style="background:#1b7f3b" onclick="dlZsList()">⬇ Zero Sale Art List (Excel)</button> <button class="btn ghost sm" onclick="dlCsv()">Download Excel (CSV)</button> <button class="btn sm" onclick="snapshot(\'snapArea\',\'Store-wise\')">📷 Snapshot</button>')+'<div class="glass pad" id="snapArea"><div class="snaphead"><b>'+TRK[MODE].tag+' · '+(vw==='t'?'STORE-WISE CLEARED '+(S.date===todayStr()?'TODAY':fD(S.date).toUpperCase()):vw==='m'?'STORE-WISE OUT FROM ZERO SALE · MONTH TO DATE':'STORE-WISE OUT FROM ZERO SALE')+'</b><span>'+fDay(S.date)+' · '+(function(){var u=lastUpload();return u?'Last update '+fD(u.at.slice(0,10))+', '+fT(u.at):'';})()+'</span></div>'+flt+
-   '<div class="tw"><table class="pwt zst">'+H+'<tbody>'+(rs.length?'':'<tr><td colspan="'+(2+(sM?4:0)+(sT?4:0))+'" class="sub" style="text-align:center;padding:14px">No store in this filter.</td></tr>')+rs.map(function(r){return row(r);}).join('')+row(t,1)+'</tbody></table></div>'+
-   '<div class="sub" style="margin-top:6px">'+(vw==='t'?'Worst to best by sell-thru: articles cleared on this day against the 5% target of articles still at zero at the start of the day. ':'Worst to best by Out %. ')+'An article is counted once – the first time it sells in that store – and then drops off that store\'s zero-sale list for the rest of the month. Zero Sale Art Count = still unsold at the end of this day. Tap a store for its articles.</div></div>';
-}
-function vHourly(){
-  var d=S.date,H=S.data.hourly[d]||{},sl={};
-  Object.keys(H).forEach(function(s){H[s].forEach(function(x){sl[x[0].slice(11,16)]=1;});});
-  var slots=Object.keys(sl).sort(),me=myStore();
-  if(!slots.length)return dateBar()+'<div class="glass pad">No uploads yet for this day.</div>';
-  function at(s,t){var v=null;(H[s]||[]).forEach(function(x){if(x[0].slice(11,16)<=t)v=x[1];});return v;}
-  var tot=slots.map(function(t){return STORE_LIST.reduce(function(a,s){return a+(at(s,t)||0);},0);}),T=totals(rows(d));
-  return dateBar()+'<div class="glass pad"><h2>QTY SOLD <em>AT EACH UPLOAD</em></h2><div class="sub" style="margin-bottom:8px">Small grey number = qty added since the previous upload</div><div class="tw"><table><thead><tr><th>Store</th><th>Opening stock</th>'+slots.map(function(t){return '<th>'+fT('0000-00-00 '+t)+'</th>';}).join('')+'<th>Sell-thru</th></tr></thead><tbody>'+
-   STORE_LIST.map(function(s){var o=openOn(s,d),prev=0,last=0;
-     return '<tr'+(s===me?' class="me"':'')+'><td><b>'+s+'</b> '+esc(ST.stores[s])+'</td><td>'+n0(o)+'</td>'+slots.map(function(t){var v=at(s,t);if(v==null)return '<td class="sub">–</td>';var inc=v-prev;prev=v;last=v;return '<td><b>'+v+'</b> <span class="sub">'+(inc>0?'+'+inc:'')+'</span></td>';}).join('')+'<td>'+chip(o?last/o*100:0)+'</td></tr>';}).join('')+
-   '<tr class="tot"><td>Region</td><td>'+n0(T.open)+'</td>'+tot.map(function(v){return '<td>'+n0(v)+'</td>';}).join('')+'<td>'+chip(T.st)+'</td></tr></tbody></table></div>'+legend()+'</div>';
-}
-function divRows(sts,d){
-  return ST.divs.map(function(n,i){var o=0,td=0;sts.forEach(function(s){o+=openOn(s,d,i);td+=soldOf(d,s).div[i]||0;});return {i:i,n:n,o:o,td:td,st:o?td/o*100:0,bal:Math.max(0,o-td)};}).filter(function(r){return r.o>0||r.td>0;});
-}
-function divTable(R){return '<table><thead><tr><th>Division</th><th>'+L('open')+'</th><th>'+L('sold')+' today</th><th>Sell-thru</th><th>'+L('bal')+'</th></tr></thead><tbody>'+R.map(function(r){return '<tr><td><b>'+esc(r.n)+'</b></td><td>'+n0(r.o)+'</td><td><b>'+n0(r.td)+'</b></td><td>'+chip(r.st)+'</td><td>'+n0(r.bal)+'</td></tr>';}).join('')+'</tbody></table>';}
-function divChart(sts){
-  var dv=ST.divs.map(function(n,i){var o=0,q=0;sts.forEach(function(st){o+=openOn(st,S.date,i);q+=soldOf(S.date,st).div[i]||0;});return {n:n,o:o,sold:q,p:o?q/o*100:0};}).filter(function(x){return x.o>0;});
-  var mx=Math.max.apply(null,dv.map(function(x){return x.p;}).concat([Z()?20:10]));
-  return '<div class="glass pad" style="margin-top:14px"><h2>DIVISION <em>SELL-THRU</em> TODAY</h2><div class="bars">'+dv.map(function(x){var c=col(x.p);
-    return '<div class="bg"><div class="bp"><div class="bar" style="height:'+Math.max(2,x.p/mx*150)+'px;background:'+c[0]+'"><i>'+pc(x.p)+'</i></div></div><div class="bl">'+esc(x.n)+'<br><b>'+x.sold+'</b>/'+x.o+'</div></div>';}).join('')+
-   '</div>'+legend()+'</div>';
-}
-// Apps EOSS live stock (19 Dec): store-wise PW / W stock = stock list qty minus that store's sale every day (article-wise); balance after the selected day's sale
-function vStock(){
-  var d=S.date,rs=STORE_LIST.map(function(s){var td=soldOf(d,s),g=[0,1].map(function(t){var l=OPEN[s].typ[t]||0,o=openT(s,d,t),q=td.ty[t]||0;return {list:l,sold:Math.max(0,l-o)+q,bal:Math.max(0,o-q)};});
-    return {s:s,name:ST.stores[s],g:g,list:g[0].list+g[1].list,sold:g[0].sold+g[1].sold,bal:g[0].bal+g[1].bal};});
-  rs.sort(function(a,b){return b.bal-a.bal||a.s.localeCompare(b.s);});
-  var T={g:[{list:0,sold:0,bal:0},{list:0,sold:0,bal:0}],list:0,sold:0,bal:0};rs.forEach(function(r){[0,1].forEach(function(i){['list','sold','bal'].forEach(function(k){T.g[i][k]+=r.g[i][k];});});T.list+=r.list;T.sold+=r.sold;T.bal+=r.bal;});
-  var mx=Math.max.apply(null,rs.map(function(r){return r.bal;}).concat([1]));
-  var grp=function(x){return x.g.map(function(g){return '<td>'+n0(g.list)+'</td><td>'+n0(g.sold)+'</td><td><b>'+n0(g.bal)+'</b></td>';}).join('')+'<td>'+n0(x.list)+'</td><td>'+n0(x.sold)+'</td><td><b>'+n0(x.bal)+'</b></td>';};
-  var bar=function(r){return '<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eee;min-width:90px"><i style="width:'+(r.g[0].bal/mx*100).toFixed(1)+'%;background:#f59e0b"></i><i style="width:'+(r.g[1].bal/mx*100).toFixed(1)+'%;background:#2563eb"></i></div>';};
-  var H='<thead><tr class="g1"><th colspan="2" class="gx"></th><th colspan="3" class="gpw">PW · Pre Winter</th><th colspan="3" class="gw">W · Winter</th><th colspan="3" class="gt">Total</th><th class="gx"></th></tr>'+
-   '<tr class="g2"><th>Plant</th><th style="text-align:left">St Name</th><th>List '+fD(ST.asOn)+'</th><th>Sold</th><th>Stock now</th><th>List '+fD(ST.asOn)+'</th><th>Sold</th><th>Stock now</th><th>List '+fD(ST.asOn)+'</th><th>Sold</th><th>Stock now</th><th style="text-align:left">PW <span style="color:#f59e0b">■</span> W <span style="color:#2563eb">■</span></th></tr></thead>';
-  return dateBar('<button class="btn sm" onclick="snapshot(\'snapArea\',\'Stock\')">📷 Snapshot</button>')+trkBar3(STORE_LIST)+'<div class="glass pad" id="snapArea"><div class="snaphead"><b>'+TRK[MODE].tag+' · STORE-WISE STOCK (PW · W)</b><span>Stock after sale of '+fDay(d)+(function(){var u=lastUpload();return u?' · Last update '+fD(u.at.slice(0,10))+', '+fT(u.at):'';})()+'</span></div>'+
-   '<div class="kpis"><div class="kpi glass"><span>PW STOCK NOW</span><b>'+n0(T.g[0].bal)+'</b><span>of '+n0(T.g[0].list)+' on '+fD(ST.asOn)+'</span></div><div class="kpi glass"><span>W STOCK NOW</span><b>'+n0(T.g[1].bal)+'</b><span>of '+n0(T.g[1].list)+' on '+fD(ST.asOn)+'</span></div><div class="kpi glass pk"><span>TOTAL STOCK NOW</span><b>'+n0(T.bal)+'</b><span>Sold since '+fD(ST.asOn)+': '+n0(T.sold)+'</span></div></div>'+
-   '<div class="tw"><table class="pwt">'+H+'<tbody>'+rs.map(function(r){return '<tr class="click" onclick="go(\'store\',\''+r.s+'\')"><td><b>'+r.s+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>'+grp(r)+'<td>'+bar(r)+'</td></tr>';}).join('')+
-   '<tr class="tot"><td></td><td style="text-align:left">Region total</td>'+grp(T)+'<td></td></tr></tbody></table></div>'+
-   '<div class="sub" style="margin-top:6px">Rule: stock now = stock list of '+fD(ST.asOn)+' minus everything that store sold from '+fD(ST.asOn)+' up to the selected day, article by article (100 in stock, 5 sold → 95 next day). Refreshes with every sale upload. Highest stock first.</div></div>';
-}
-function vDivs(){
-  var me=myStore(),pick=S.divStore||'ALL',sts=pick==='ALL'?STORE_LIST:[pick];
-  var sel='<select aria-label="Store" onchange="S.divStore=this.value;render()"><option value="ALL">All stores</option>'+STORE_LIST.map(function(s){return '<option value="'+s+'"'+(pick===s?' selected':'')+'>'+s+' '+esc(ST.stores[s])+(s===me?' (my store)':'')+'</option>';}).join('')+'</select>';
-  var DR=divRows(sts,S.date).sort(function(a,b){return b.o-a.o;});
-  if(!Z())return dateBar(sel)+trkBar3(sts)+'<div class="glass pad"><div class="tw">'+divTable(DR)+'</div>'+legend()+'</div>'+divChart(sts);
-  return dateBar(sel)+trkBar3(sts)+zsDivTable(DR,sts)+divChart(sts);
-}
-// article-wise detail (zero sale): highest stock on hand first, region & store wise
-function artRows(sts){
-  var R=[];sts.forEach(function(s){var pr=zsPrior(s,S.date),x=soldOf(S.date,s),now={};(x.list||[]).forEach(function(a){now[a]=1;});
-    ST.arts[s].forEach(function(a){if(pr[a[0]])return;R.push({rgn:ST.rgn||'',s:s,a:a,st:now[a[0]]?'Sold today':'Zero sale'});});});
-  return R.sort(function(p,q){return q.a[5]-p.a[5]||(p.s<q.s?-1:p.s>q.s?1:0);});
-}
-function zsDivTable(DR,sts){
-  var f=S.artFilter||'open',open=S.openDiv||{},all=artRows(sts);
-  var cnt={open:0,today:0,all:all.length};all.forEach(function(r){if(r.st==='Zero sale')cnt.open++;if(r.st==='Sold today')cnt.today++;});
-  var stCol={'Zero sale':['#fde2e2','#b42318'],'Sold today':['#dcf3e7','#1b7f3b'],'Sold earlier':['#eef2f7','#5f6b76']};
-  var btn=function(k,t){return '<button class="tab'+(f===k?' on':'')+'" style="padding:6px 12px;font-size:13px" onclick="S.artFilter=\''+k+'\';render()">'+t+' ('+cnt[k]+')</button>';};
-  var keep=function(r){return f==='all'?true:f==='open'?r.st==='Zero sale':r.st==='Sold today';};
-  var body=DR.map(function(r){
-    var isOpen=!!open[r.i],arts=all.filter(function(x){return x.a[1]===r.i&&keep(x);});
-    var head='<tr class="click" onclick="toggleDiv('+r.i+')"><td><b>'+(isOpen?'▾ ':'▸ ')+esc(r.n)+'</b> <span class="sub">'+(isOpen?'hide':'tap to see')+' '+arts.length+' articles</span></td><td>'+n0(r.o)+'</td><td><b>'+n0(r.td)+'</b></td><td>'+chip(r.st)+'</td><td>'+n0(r.bal)+'</td></tr>';
-    if(!isOpen)return head;
-    var inner='<table style="background:#fff"><thead><tr><th style="text-align:left">RGN</th><th style="text-align:left">Store</th><th style="text-align:left">MC</th><th style="text-align:left">Article</th><th>Stock on hand</th><th>Status</th></tr></thead><tbody>'+
-      (arts.length?arts.map(function(x){var a=x.a,c=stCol[x.st];return '<tr><td style="text-align:left">'+esc(x.rgn)+'</td><td style="text-align:left"><b>'+x.s+'</b> <span class="sub">'+esc(ST.stores[x.s])+'</span></td><td style="text-align:left" class="sub">'+esc(ST.mcs[a[2]])+'</td><td style="text-align:left;white-space:normal;min-width:220px">'+a[0]+'<div class="sub">'+esc(a[4])+'</div></td><td><b>'+n0(a[5])+'</b></td><td><span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+x.st+'</span></td></tr>';}).join(''):'<tr><td colspan="6" style="text-align:left">No articles</td></tr>')+'</tbody></table>';
-    return head+'<tr><td colspan="5" style="padding:0 0 10px 16px;background:#f7faff"><div class="tw" style="max-height:460px;overflow:auto;border-left:3px solid #C2006F">'+inner+'</div></td></tr>';
-  }).join('');
-  return '<div class="glass pad"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><h2 style="margin:0">DIVISION <em>WISE</em> · ARTICLE DETAIL</h2><button class="btn ghost sm" onclick="dlArtCsv()">Download Excel (CSV)</button></div>'+
-   '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><span class="sub">Articles to show:</span>'+btn('open','Still zero sale')+btn('today','Sold today')+btn('all','All articles')+'</div>'+
-   '<div class="tw"><table><thead><tr><th>Division</th><th>'+L('open')+'</th><th>'+L('sold')+' today</th><th>Sell-thru</th><th>'+L('bal')+'</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
-   '<div class="sub" style="margin-top:6px">Tap a division to open its articles – sorted by stock on hand, highest first.</div>'+legend()+'</div>';
-}
-function toggleDiv(i){S.openDiv=S.openDiv||{};S.openDiv[i]=!S.openDiv[i];render();}
-function dlArtCsv(){var pick=S.divStore||'ALL',R=artRows(pick==='ALL'?STORE_LIST:[pick]),LN=[['Date','RGN','Store','Store Name','Division','MC','Article','Article Name','Stock on hand','Status'].join(',')];
-  R.forEach(function(r){var a=r.a;LN.push([S.date,r.rgn,r.s,'"'+ST.stores[r.s]+'"',ST.divs[a[1]],'"'+ST.mcs[a[2]]+'"',a[0],'"'+String(a[4]).replace(/"/g,'""')+'"',a[5],r.st].join(','));});
-  try{var el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+LN.join('\n')],{type:'text/csv'}));el.download=zPre()+'-ZeroSale-articles-'+S.date+'.csv';document.body.appendChild(el);el.click();el.remove();}catch(e){toast('Download not available here');}}
-function vStore(){
-  var s=S.store,r=storeRow(s,S.date),x=soldOf(S.date,s),names=S.data.names||{};
-  var top=Object.keys(x.arts).filter(function(a){return IDX[s][a];}).map(function(a){return [a,x.arts[a]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,15);
-  return dateBar('<button class="btn ghost sm" onclick="go(\'stores\')">‹ All stores</button>')+trkBar3([s])+
-   '<div class="glass pad" style="margin-bottom:12px"><b style="color:var(--blue);font-size:17px">'+s+' · '+esc(r.name)+'</b> <span class="sub">Updated '+(r.at?fT(r.at):'–')+'</span></div>'+kpis(r)+
-   '<div class="grid2"><div class="glass pad"><h2>DIVISION <em>TODAY</em></h2><div class="tw">'+divTable(divRows([s],S.date))+'</div></div>'+
-   (Z()?zsLists(s,x):'<div class="glass pad"><h2>TOP <em>EOSS ARTICLES</em> SOLD</h2>'+(top.length?'<div class="tw"><table><thead><tr><th>Article</th><th>MC</th><th>Qty</th></tr></thead><tbody>'+top.map(function(a){var i=IDX[s][a[0]];return '<tr><td>'+a[0]+'<div class="sub">'+esc(names[a[0]]||'')+'</div></td><td class="sub">'+esc(ST.mcs[i[2]])+'</td><td><b>'+a[1]+'</b></td></tr>';}).join('')+'</tbody></table></div>':'<div class="sub">No EOSS article sold yet today.</div>')+'</div>')+'</div>';
-}
-
-function zsLists(s,x){
-  var pr=zsPrior(s,S.date),soldNow={};(x.list||[]).forEach(function(a){soldNow[a]=1;});
-  var left=ST.arts[s].filter(function(a){return !pr[a[0]]&&!soldNow[a[0]];});
-  function rowA(a){return '<tr><td>'+a[0]+'<div class="sub">'+esc(a[4])+'</div></td><td class="sub">'+esc(ST.mcs[a[2]])+'</td><td>'+a[5]+'</td></tr>';}
-  return '<div class="glass pad"><h2>SOLD <em>TODAY</em> ('+(x.list||[]).length+')</h2>'+((x.list||[]).length?'<div class="tw"><table><thead><tr><th>Article</th><th>MC</th><th>Stock</th></tr></thead><tbody>'+x.list.map(function(a){return rowA(IDX[s][a]);}).join('')+'</tbody></table></div>':'<div class="sub">No zero-sale article sold yet today.</div>')+
-   '<h2 style="margin-top:14px">STILL <em>ZERO SALE</em> ('+left.length+')</h2><div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Article</th><th>MC</th><th>Stock</th></tr></thead><tbody>'+left.map(rowA).join('')+'</tbody></table></div></div>';
-}
-
 /* ---------- snapshot for WhatsApp ---------- */
 var SNAP=null;
 function loadH2C(){return window.html2canvas?Promise.resolve():new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=res;s.onerror=function(){rej(new Error('Could not load the snapshot tool – check internet'));};document.head.appendChild(s);});}
@@ -2110,7 +1795,7 @@ function snapshot(id,label){
   id=id||'snapArea';label=label||'Store-wise';
   toast('Preparing snapshot…');var cap=snapCaption(),bn=null;
   loadH2C().then(function(){document.body.classList.add('snapping');try{bn=document.createElement('div');bn.className='capbanner';bn.textContent=cap;$(id).insertBefore(bn,$(id).firstChild);}catch(e){}document.body.classList.toggle('snapfull',id==='snapFull');return html2canvas($(id),{backgroundColor:'#ffffff',scale:1.25,windowWidth:Math.max(window.innerWidth,1000),ignoreElements:function(el){return el.classList&&el.classList.contains('nosnap');}});})
-  .then(function(cv){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');cv.toBlob(function(b){if(SNAP)URL.revokeObjectURL(SNAP.url);SNAP={blob:b,url:URL.createObjectURL(b),cap:cap,name:(S.view==='slg'?label+'-'+todayStr():isDec(S.view)?dPr().f+'-'+label:/^nps/.test(S.view)?label:ZX.indexOf(MODE)>=0&&!/^l|^e/.test(S.view)?zPre()+'-ZeroSale-'+label+'-'+S.date:/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'LiveSale-'+label:/^e(dash|stores|trend)$/.test(S.view)?'ECOM-OMS-'+label+'-'+S.edate:(Z()?'FMCG-ZeroSale-':'EOSS-')+label+'-'+S.date)+'.png'};showSnap();},'image/png');})
+  .then(function(cv){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');cv.toBlob(function(b){if(SNAP)URL.revokeObjectURL(SNAP.url);SNAP={blob:b,url:URL.createObjectURL(b),cap:cap,name:(isDec(S.view)?dPr().f+'-'+label:/^nps/.test(S.view)?label:/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'LiveSale-'+label:/^e(dash|stores|trend)$/.test(S.view)?'ECOM-OMS-'+label+'-'+S.edate:label+'-'+todayStr())+'.png'};showSnap();},'image/png');})
   .catch(function(e){if(bn)bn.remove();document.body.classList.remove('snapping','snapfull');toast(e.message);});
 }
 function showSnap(){
@@ -2123,7 +1808,7 @@ function showSnap(){
   document.body.appendChild(m);
 }
 function closeSnap(){var m=$('snapModal');if(m)m.remove();}
-function snapCaption(){var n=new Date(),h=n.getHours(),m=n.getMinutes(),t=((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');if(/^nps/.test(S.view))return 'NPS Tracker · Target = '+NPS_TGT+'%';if(isDec(S.view)){var pt=dPr().t,dt=DECSET[S.view].tab.replace('-'+pt,' '+pt);if(DECSET[S.view].abv)return dt+(DP.day===''?'':' · '+('0'+DP.day).slice(-2)+dPr().sx+' ('+decWd(+DP.day)+')');return dt.indexOf(pt)>=0?dt:dt+' '+pt;}var ld=/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)&&lsData();var ln=S.view==='labv'?'ABV Performance ':'Live Sale ';if(ld)return (lFull(ld)?ln+fD(ld.date)+' Full Day':ln+'Till '+fT('0000-00-00 '+ld.time));return (/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'Live Sale Till ':/^e(dash|stores|trend)$/.test(S.view)?'ECOM OMS Till ':Z()?zPre()+' Zero Sale Till ':'Apps EOSS Sale Till ')+t;}
+function snapCaption(){var n=new Date(),h=n.getHours(),m=n.getMinutes(),t=((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');if(/^nps/.test(S.view))return 'NPS Tracker · Target = '+NPS_TGT+'%';if(isDec(S.view)){var pt=dPr().t,dt=DECSET[S.view].tab.replace('-'+pt,' '+pt);if(DECSET[S.view].abv)return dt+(DP.day===''?'':' · '+('0'+DP.day).slice(-2)+dPr().sx+' ('+decWd(+DP.day)+')');return dt.indexOf(pt)>=0?dt:dt+' '+pt;}var ld=/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)&&lsData();var ln=S.view==='labv'?'ABV Performance ':'Live Sale ';if(ld)return (lFull(ld)?ln+fD(ld.date)+' Full Day':ln+'Till '+fT('0000-00-00 '+ld.time));return (/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'Live Sale Till ':/^e(dash|stores|trend)$/.test(S.view)?'ECOM OMS Till ':'Till ')+t;}
 function isIOS(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&'ontouchend' in document);}
 function copyCap(){var c=SNAP&&SNAP.cap||snapCaption();try{navigator.clipboard.writeText(c).then(function(){toast('Message copied – paste it in WhatsApp');},function(){toast(c);});}catch(e){toast(c);}}
 function snapShare(){var f=new File([SNAP.blob],SNAP.name,{type:'image/png'}),cap=SNAP.cap||snapCaption();try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(function(){});}catch(e){}
@@ -2133,7 +1818,7 @@ function snapDownload(){var a=document.createElement('a');a.href=SNAP.url;a.down
 
 /* ---------- upload (AM / upload team) ---------- */
 var PENDING=null;
-var UPK=[['sale','Sale file','Zero Sale – Apps, GM and FMCG, Apps Winter EOSS and Tata Tea Gold 500g','0ANALYSIS sale report (.xls)'],['oms','OMS file','ECOM OMS Tracker','Store_wise ECOM file'],['ctu','CTU file','CTU Tracker','CTU screenshot (.jpg / .png) or CTU score Excel (.xlsx)'],['tpa','3PA file','3PA Tracker','3PA Live Excel (.xlsx)'],['nps','NPS file','NPS Tracker','NPS query-results Excel'],['cts','Contacts file','MGT Contacts','Contact list Excel (Site, Name, Designation, Mobile)']],UPD={};
+var UPK=[['sale','Sale file','Article-wise sale for Today\'s Agenda (backup of the automatic update from BW)','0ANALYSIS sale report (.xls)'],['oms','OMS file','ECOM OMS Tracker','Store_wise ECOM file'],['ctu','CTU file','CTU Tracker','CTU screenshot (.jpg / .png) or CTU score Excel (.xlsx)'],['tpa','3PA file','3PA Tracker','3PA Live Excel (.xlsx)'],['nps','NPS file','NPS Tracker','NPS query-results Excel'],['cts','Contacts file','MGT Contacts','Contact list Excel (Site, Name, Designation, Mobile)']],UPD={};
 var UPLAST={};
 function upMins(at){var m=String(at||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);if(!m)return 1e9;return (Date.now()-(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])-19800000))/60000;}
 function upLastAt(k){var a=UPLAST[k]||'';if(k==='sale'){var u=(S.data&&S.data.uploads)||[];if(u.length&&u[u.length-1].at>a)a=u[u.length-1].at;}
@@ -2263,7 +1948,7 @@ function upSlots(){return '<div class="upgrid">'+UPK.filter(function(c){return (
 function upSend(only){var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e){toast('Sign in again to upload');return;}
   var jobs=[],done=[];
   var want=function(k){return UPD[k]&&UPD[k].p&&(!only||only.indexOf(k)>=0);};
-  if(want('sale')){var P=UPD.sale.p;jobs.push(function(){return api('eossUpload',{emp:e,pin:p,agg:P.agg,meta:P.meta,zsAgg:P.zsAgg,zsVals:P.zsVals,at:nowStr()}).then(function(){done.push('Zero Sale & EOSS');UPLAST.sale=nowStr();delete UPD.sale;});});}
+  if(want('sale')){var P=UPD.sale.p;jobs.push(function(){return api('eossUpload',{emp:e,pin:p,agg:P.agg,meta:P.meta,zsAgg:P.zsAgg,zsVals:P.zsVals,at:nowStr()}).then(function(){done.push('Article-wise sale');UPLAST.sale=nowStr();delete UPD.sale;});});}
   if(want('oms')){var O=UPD.oms.p;jobs.push(function(){return api('ecomUpload',{emp:e,pin:p,snap:O.ecom,at:nowStr()}).then(function(){done.push('ECOM OMS');UPLAST.oms=nowStr();delete UPD.oms;});});}
   if(want('nps')){var N=UPD.nps.p;jobs.push(function(){return api('npsUpload',{emp:e,pin:p,rows:N.nps}).then(function(){done.push('NPS');UPLAST.nps=nowStr();NPSD=null;delete UPD.nps;});});}
   if(want('cts')){var CP=UPD.cts.p;jobs.push(function(){return api('ecomUpload',{emp:e,pin:p,snap:{date:'2099-12-31',time:'00:01',file:String(UPD.cts.file||'Contacts').slice(0,100),zname:CT_TAG,st:{people:CP.people}},at:nowStr()}).then(function(){done.push('Contacts');UPLAST.cts=nowStr();delete UPD.cts;});});}
@@ -2298,61 +1983,30 @@ function toISO(s){var m=String(s).match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/
 function parseGrid(grid,file){
   if(isEcomGrid(grid))return parseEcom(grid,file);
   if(isNpsGrid(grid))return parseNps(grid,file);
-  var agg={},vals={},names={},lines=0,matched=0,qty=0,stores={},unknown={},EI=BUILT.eoss.IDX,ZI=BUILT.zs.IDX,XI=ZX.filter(function(m){return BUILT[m];}).map(function(m){return BUILT[m].IDX;}),inX=function(st,art){return XI.some(function(I){return I[st]&&(art==null||I[st][art]);});},zAgg={},zVals={},zSet={},gSet={},aSet={},ttgQ=0,cdlQ=0,srfQ=0,agQ=0;
+  var zAgg={},zVals={},ds={},stores={},other={},lines=0,matched=0,qty=0,ttgQ=0,srfQ=0,agQ=0,OUR={};CTU_ST.forEach(function(x){OUR[x[0]]=1;});
   grid.forEach(function(c){
     var d=toISO(c[0]);if(!d)return;
     var st=String(c[1]||'').toUpperCase(),ai=-1;for(var i=2;i<c.length;i++){if(/^\d{9,18}$/.test(c[i])){ai=i;break;}}
-    if(ai<0)return;lines++;
+    if(ai<0)return;lines++;if(!OUR[st]){other[st]=1;return;}
+    stores[st]=1;ds[d]=1;
     var art=c[ai],q=parseFloat(String(c[ai+2]||'0').replace(/,/g,''))||0,v=parseFloat(String(c[ai+3]||'0').replace(/,/g,''))||0;
-    if(!EI[st]&&!ZI[st]&&!inX(st)&&!xArt(art)){unknown[st]=1;return;}
-    stores[st]=1;
-    var isG=!!(BUILT.gz&&BUILT.gz.IDX[st]&&BUILT.gz.IDX[st][art]),isA=!!(BUILT.az&&BUILT.az.IDX[st]&&BUILT.az.IDX[st][art]);if(isG&&q>0)gSet[st+'|'+art]=1;if(isA&&q>0)aSet[st+'|'+art]=1;
-    if(art===TTG_ART)ttgQ+=q;if(CDL_ARTS[art])cdlQ+=q;if(art===SRF_ART)srfQ+=q;else if(AG_ARTS[art])agQ+=q;if((ZI[st]&&ZI[st][art])||isG||isA||xArt(art)){zAgg[d]=zAgg[d]||{};zAgg[d][st]=zAgg[d][st]||{};zAgg[d][st][art]=(zAgg[d][st][art]||0)+q;zVals[d]=zVals[d]||{};zVals[d][st]=zVals[d][st]||{};zVals[d][st][art]=(zVals[d][st][art]||0)+v;if(q>0&&art!==TTG_ART&&(!xArt(art)||(ZI[st]&&ZI[st][art])))zSet[st+'|'+art]=1;}
-    if(!EI[st]||!EI[st][art])return;
-    matched++;qty+=q;names[art]=c[ai+1]||'';
-    agg[d]=agg[d]||{};agg[d][st]=agg[d][st]||{};agg[d][st][art]=(agg[d][st][art]||0)+q;vals[d]=vals[d]||{};vals[d][st]=(vals[d][st]||0)+v;
+    if(!xArt(art))return;
+    matched++;qty+=q;if(art===TTG_ART)ttgQ+=q;else if(art===SRF_ART)srfQ+=q;else agQ+=q;
+    [[zAgg,q],[zVals,v]].forEach(function(p){var D=p[0][d]=p[0][d]||{},x=D[st]=D[st]||{};x[art]=(x[art]||0)+p[1];});
   });
-  // stores present in the file but with no EOSS sale still get a 0 figure for that date
-  var ds=Object.keys(agg);if(!ds.length){grid.some(function(c){var d=toISO(c[0]);if(d){ds=[d];return true;}});}
-  ds.forEach(function(d){agg[d]=agg[d]||{};zAgg[d]=zAgg[d]||{};Object.keys(stores).forEach(function(s){if(EI[s])agg[d][s]=agg[d][s]||{};if(ZI[s]||inX(s))zAgg[d][s]=zAgg[d][s]||{};});});
-  var gzArts=Object.keys(gSet).length,azArts=Object.keys(aSet).length,zsArts=Object.keys(zSet).filter(function(k){return !gSet[k]&&!aSet[k];}).length;
   if(!lines){$('upPrev').innerHTML='<div class="err">No sale lines found. Is this the 0ANALYSIS sale report?</div>';return;}
-  PENDING={agg:agg,zsAgg:zAgg,zsVals:zVals,meta:{vals:vals,file:file,names:names,lines:lines,matched:matched,qty:qty,zsArts:zsArts,stores:Object.keys(stores).length}};
-  $('upPrev').innerHTML='<div class="kpis"><div class="kpi glass"><span>BILL DATE(S)</span><b style="font-size:18px">'+ds.map(fD).join(', ')+'</b></div><div class="kpi glass"><span>STORES IN FILE</span><b>'+Object.keys(stores).length+'</b></div><div class="kpi glass"><span>SALE LINES READ</span><b>'+n0(lines)+'</b></div><div class="kpi glass pk"><span>EOSS LINES / QTY</span><b>'+matched+' / '+n0(qty)+'</b></div><div class="kpi glass pk"><span>FMCG ZERO-SALE ARTICLES SOLD</span><b>'+zsArts+'</b></div><div class="kpi glass pk"><span>TATA TEA GOLD 500G QTY</span><b>'+n0(ttgQ)+'</b></div><div class="kpi glass pk"><span>CDIT LIQUIDATION QTY</span><b>'+n0(cdlQ)+'</b></div><div class="kpi glass pk"><span>SURF EXCEL 7KG QTY</span><b>'+n0(srfQ)+'</b></div><div class="kpi glass pk"><span>TODAY\'S AGENDA ARTICLES QTY</span><b>'+n0(agQ)+'</b></div>'+(BUILT.gz?'<div class="kpi glass pk"><span>GM ZERO-SALE ARTICLES SOLD</span><b>'+gzArts+'</b></div>':'')+(BUILT.az?'<div class="kpi glass pk"><span>APPS ZERO-SALE ARTICLES SOLD</span><b>'+azArts+'</b></div>':'')+'</div>'+
-   (Object.keys(unknown).length?'<div class="sub">Ignored stores not in either list: '+Object.keys(unknown).join(', ')+'</div>':'')+
-   (ds.some(function(d){return d<BUILT.eoss.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the EOSS stock date ('+fD(BUILT.eoss.ST.asOn)+').</div>':'')+(ds.some(function(d){return d<BUILT.zs.ST.asOn;})?'<div class="sub" style="color:#b45309;margin-bottom:8px">Note: bill date is before the FMCG zero-sale list date ('+fD(BUILT.zs.ST.asOn)+').</div>':'')+'<button class="btn" onclick="confirmUpload()">Update portal for everyone</button> <button class="btn ghost" onclick="PENDING=null;render()">Cancel</button>';
+  ds=Object.keys(ds).sort();if(!ds.length){$('upPrev').innerHTML='<div class="err">No sale lines of our stores in this file.</div>';return;}
+  // stores in the file without a sale of these articles still get a 0 record for that date
+  ds.forEach(function(d){var D=zAgg[d]=zAgg[d]||{};Object.keys(stores).forEach(function(s){D[s]=D[s]||{};});});
+  PENDING={agg:{},zsAgg:zAgg,zsVals:zVals,meta:{file:file,lines:lines,matched:matched,qty:qty,stores:Object.keys(stores).length}};
+  var kp=function(n,v){return '<div class="kpi glass"><span>'+n+'</span><b>'+v+'</b></div>';};
+  $('upPrev').innerHTML='<div class="kpis">'+kp('BILL DATE(S)',ds.map(fD).join(', '))+kp('STORES IN FILE',Object.keys(stores).length)+kp('SALE LINES READ',n0(lines))+kp('TATA TEA GOLD 500G QTY',n0(ttgQ))+kp('SURF EXCEL 7KG QTY',n0(srfQ))+kp('OTHER AGENDA ARTICLES QTY',n0(agQ))+'</div>'+
+   (Object.keys(other).length?'<div class="sub">Ignored other stores: '+Object.keys(other).map(esc).join(', ')+'</div>':'')+'<button class="btn" onclick="confirmUpload()">Update portal for everyone</button> <button class="btn ghost" onclick="PENDING=null;render()">Cancel</button>';
 }
 function confirmUpload(){if(!PENDING)return;var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e){toast('Sign in again to upload');return;}
   if(PENDING.nps){api('npsUpload',{emp:e,pin:p,rows:PENDING.nps}).then(function(r){PENDING=null;NPSD=null;toast('NPS Tracker updated ('+((r&&r.rows)||0)+' store rows)');S.view='nps';render();window.scrollTo(0,0);}).catch(handleErr);return;}
   if(PENDING.ecom){api('ecomUpload',{emp:e,pin:p,snap:PENDING.ecom,at:nowStr()}).then(function(){PENDING=null;toast('ECOM OMS updated');return refresh();}).then(function(){openEcom();}).catch(handleErr);return;}
-  api('eossUpload',{emp:e,pin:p,agg:PENDING.agg,meta:PENDING.meta,zsAgg:PENDING.zsAgg,zsVals:PENDING.zsVals,at:nowStr()}).then(function(){PENDING=null;toast('Both trackers updated');return refresh();}).then(function(){goHome();}).catch(handleErr);}
-// Store-wise list of articles still at zero sale after the chosen day (articles cleared up to and including that day are left out)
-function dlZsList(){
-  if(typeof XLSX==='undefined'){toast('Excel writer not loaded – check internet.');return;}
-  var d=S.date,H=['Site','Site Name','SEG','DIV','MC','MC Name','Art','Art Name','Article Count','CL Stk Qty','MTD Sales Qty','Last GRC Qty','Last GRC Date','Article Count\nOut from Zero','Remarks'],L=[H],n=0;
-  STORE_LIST.forEach(function(st){var pr=zsPrior(st,d),td=soldOf(d,st),cl={};(td.list||[]).forEach(function(a){cl[a]=1;});
-    ST.arts[st].filter(function(a){return !pr[a[0]]&&!cl[a[0]];}).sort(function(x,y){return x[1]-y[1]||String(x[8]).localeCompare(String(y[8]))||x[0].localeCompare(y[0]);}).forEach(function(a){
-      var gd=a[7]?new Date(a[7]+'T00:00:00'):'';
-      L.push([st,(ST.snames&&ST.snames[st])||String(ST.stores[st]).toUpperCase(),ST.seg||'FM',String(ST.divs[a[1]]).toUpperCase(),a[8]||'',(ST.mcnames&&ST.mcnames[a[8]])||String(ST.mcs[a[2]]||'').toUpperCase(),a[0],a[4],1,a[5]||0,0,a[6]||0,gd,0,'Still in Zero ']);n++;});});
-  var ws=XLSX.utils.aoa_to_sheet(L,{cellDates:true});
-  ws['!cols']=[4.3,24.8,3.7,9.1,9,19.7,9.9,42,10.8,8.4,11.7,10.5,11.5,22.7,11.5].map(function(w){return {wch:w+1};});
-  for(var i=2;i<=L.length;i++){var c=ws['M'+i];if(c&&c.t==='d')c.z='dd-mm-yyyy';}
-  ws['!autofilter']={ref:'A1:O'+L.length};
-  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
-  try{XLSX.writeFile(wb,zPre()+'_Zero_Sale_Art_List_'+d.slice(8,10)+'_'+MON[+d.slice(5,7)-1]+'.xlsx');toast(n0(n)+' articles still at zero sale after '+fD(d));}catch(e){toast('Download not available here');}
-}
-function dlCsvZ(){var all=rows(S.date),rs=all.slice().sort(function(a,b){return a.outP-b.outP||a.s.localeCompare(b.s);}),t=totals(all),LN=[['Date','Site','Site Name','Total Art Count','Zero Sale Art Count','Out From Zero Sale','Out %','Zero at start of day','Today target','Cleared today','Today sell-thru %'].join(',')];
-  var f=function(s,n,x){return [S.date,s,'"'+n+'"',x.total,x.bal,x.outM,x.outP.toFixed(2),x.open,x.tgt,x.today,x.st.toFixed(2)].join(',');};
-  rs.forEach(function(r){LN.push(f(r.s,r.name,r));});LN.push(f('','Region total',t));
-  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+LN.join('\n')],{type:'text/csv'}));a.download=zPre()+'-ZeroSale-storewise-'+S.date+'.csv';document.body.appendChild(a);a.click();a.remove();}catch(e){toast('Download not available here');}}
-function dlCsvSplit(){var rs=rows(S.date).sort(function(a,b){return a.st-b.st||a.s.localeCompare(b.s);}),t=totals(rows(S.date)),LN=[['Date','Plant','St Name','PW Stock_Q','PW TGT (3%)','PW Sale-Q','PW Sell Thru %','W Stock_Q','W TGT (5%)','W Sale-Q','W Sell Thru %','Total Stock_Q','TGT (Total)','Total Sale-Q','Total Sell Thru %','Sale value'].join(',')];
-  var f=function(d,s,n,x){var g=x.tg;return [d,s,'"'+n+'"',g[0].open,g[0].tgt,g[0].today,g[0].st.toFixed(2),g[1].open,g[1].tgt,g[1].today,g[1].st.toFixed(2),x.open,x.tgt,x.today,x.st.toFixed(2),x.val].join(',');};
-  rs.forEach(function(r){LN.push(f(S.date,r.s,r.name,r));});LN.push(f(S.date,'','Region total',t));
-  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+LN.join('\n')],{type:'text/csv'}));a.download='EOSS-PW-W-sellthru-'+S.date+'.csv';document.body.appendChild(a);a.click();a.remove();}catch(e){toast('Download not available here');}}
-function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=rows(S.date),LN=[['Date','Store','Name',L('open'),'Target',L('sold'),'Sale value','Sell-thru %',L('bal')].join(',')];
-  rs.forEach(function(r){LN.push([S.date,r.s,'"'+r.name+'"',r.open,r.tgt,r.today,r.val,r.st.toFixed(1),r.bal].join(','));});
-  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+LN.join('\n')],{type:'text/csv'}));a.download=(Z()?zPre()+'-ZeroSale-':'EOSS-')+'sellthru-'+S.date+'.csv';document.body.appendChild(a);a.click();a.remove();}catch(e){toast('Download not available here');}}
-
+  api('eossUpload',{emp:e,pin:p,agg:PENDING.agg,meta:PENDING.meta,zsAgg:PENDING.zsAgg,zsVals:PENDING.zsVals,at:nowStr()}).then(function(){PENDING=null;toast('Article-wise sale updated');return refresh();}).then(function(){goHome();}).catch(handleErr);}
 /* ---------- start ---------- */
 (function(){
   if(isStandalone())document.documentElement.classList.add('standalone');
@@ -2363,10 +2017,6 @@ function dlCsv(){if(SPLIT())return dlCsvSplit();if(Z())return dlCsvZ();var rs=ro
   $('lPin').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
   var t=ls('eoss_tok2');if(t&&!LN.pv){S.token=t;showApp();}
 })();
-</script>
-<script>
-// 19 Dec: "‹ Daily KPI's" back button inside every tracker of Daily KPI's Trackers (Apps EOSS, Zero Sale – FMCG/Apps/GM, Tata Tea Gold)
-(function(){var br=render;render=function(){var r=br.apply(this,arguments);var b=$('kpiBack');if(b){var inT=S.view==='ttg'||S.view==='srf'||S.view==='cdl'||(['stores','divs','stock','store','dash','hourly'].indexOf(S.view)>=0&&['eoss','zs','az','gz'].indexOf(MODE)>=0);b.classList.toggle('hidden',!inT);}return r;};})();
 </script>
 </body>
 </html>
@@ -2597,34 +2247,6 @@ function vDecMty(D,C,st){
 (function(){var b=vDec;vDec=function(v){if((v==='dapps'||v==='japps')&&decSubOf(v)==='mty'){var D=DEC[v],C=DECSET[v],sc=decScope(),st=sc?(sc in D.code?D.code[sc]:-2):(DP.st===''?-1:+DP.st);
   if(st===-2)return b(v);var sb='mty',subBar='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">'+C.subs.map(function(x){return '<button class="btn sm'+(sb===x[0]?' blue':' ghost')+'" onclick="decSub(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
   return subBar+vDecMty(D,C,st);}return b(v);};})();
-</script>
-<script>
-// Home: SM-driven trackers grouped under one "Daily KPI's Trackers" tile – DEMO: AM only until approved (12 Dec)
-function kpiOk(){return !!(S.user&&S.user.role==='AM');}
-var KPI_TRK=["openTracker('eoss')","openTracker('zs')","openTracker('az')","openTracker('gz')"];   // 19 Dec: only Apps EOSS + Zero Sale (FMCG, Apps, GM) kept; no "Driven by" band
-function kpiIsTrk(b){return KPI_TRK.indexOf(b.getAttribute('onclick')||'')>=0;}
-function openKpi(){S.view='kpi';render();window.scrollTo(0,0);}
-var KPI_TILE='<button class="tile glass" onclick="openKpi()"><div class="ic" style="background:#283593"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="6" y="12" width="3" height="6"/><rect x="11" y="8" width="3" height="10"/><rect x="16" y="5" width="3" height="13"/></svg></div><h3>Daily KPI\'s Trackers</h3><p>Apps Winter EOSS and Zero Sale – Apps, GM and FMCG.</p></button>';
-(function(){
- var bh=vHome;
- vHome=function(){var h=bh();if(!kpiOk())return h;
-  var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var trk=[].filter.call(g.querySelectorAll('.tile'),kpiIsTrk);if(!trk.length)return h;
-  trk.forEach(function(b){b.remove();});
-  var w=document.createElement('div');w.innerHTML=KPI_TILE;var k=w.firstChild,dec=g.querySelector('.tile[onclick="openDec()"]'),live=g.querySelector('.tile[onclick^="openLive"]'),a=dec||live;
-  if(a&&a.nextSibling)g.insertBefore(k,a.nextSibling);else if(a)g.appendChild(k);else g.insertBefore(k,g.firstChild);
-  return t.innerHTML;};
- window.vKpi=function(){var t=document.createElement('div');t.innerHTML=bh();var g=t.querySelector('.tiles');
-  var trk=g?[].filter.call(g.querySelectorAll('.tile'),kpiIsTrk):[];
-  return '<div class="tiles" style="margin-top:4px">'+trk.map(function(b){return b.outerHTML;}).join('')+'</div>';};
- var b0=render0;render0=function(){if(S.view==='kpi'){ZC={};
-   $('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('trkName').textContent='Daily KPI\'s Trackers';$('tabs').classList.add('hidden');
-   $('view').innerHTML=kpiOk()?vKpi():'<div class="glass pad">Coming soon.</div>';return;}
-  return b0.apply(this,arguments);};
- var br=render;render=function(){var r=br.apply(this,arguments);document.documentElement.classList.toggle('homev',S.view==='home'||S.view==='kpi');return r;};
-})();
-</script>
-<script>kpiOk=function(){return !!S.user;};   // Daily KPI's Trackers: live for everyone (12 Dec)
 </script>
 <style>
 .fdp{color:#1E8E3E;font-weight:800}.fdn{color:#d93025;font-weight:800}
@@ -3259,7 +2881,7 @@ function cuTile(){var L=cuLoad().list,o=0,p=0;L.forEach(function(c){var s=cuSum(
  return '<button class="tile glass" onclick="openCu()"><div class="ic" style="background:#0F6CBD"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Communication Update</h3><p>Central Ops communications – stores confirm with photos. '+o+' open · '+p+' pending.</p></button>';}
 (function(){var b0=render0;render0=function(){if(S.view==='cu'){ZC={};renderCu();return;}return b0.apply(this,arguments);};
  var bh=vHome;vHome=function(){var h=bh();if(!cuOk())return h;var t=document.createElement('div');t.innerHTML=h;var g=t.querySelector('.tiles');if(!g)return h;
-  var w=document.createElement('div');w.innerHTML=cuTile();var k=w.firstChild,a=g.querySelector('.tile[onclick^="openKpi"]')||g.querySelector('.tile[onclick^="openLive"]');
+  var w=document.createElement('div');w.innerHTML=cuTile();var k=w.firstChild,a=g.querySelector('.tile[onclick="openDec()"]')||g.querySelector('.tile[onclick^="openLive"]');
   if(a&&a.nextSibling)g.insertBefore(k,a.nextSibling);else if(a)g.appendChild(k);else g.appendChild(k);return t.innerHTML;};})();
 </script>
 
@@ -3376,7 +2998,7 @@ function cuTile(){var L=cuLoad().list,o=0,p=0,ms=cuMyStore(),txt,ok=false;
 // and sign-in brings the tracker data in the same server call (one wait instead of two).
 var XL_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',XL_P=null,PRELOAD=null;
 function xlLoad(){if(window.XLSX)return Promise.resolve();return XL_P||(XL_P=new Promise(function(res,rej){var s=document.createElement('script');s.src=XL_URL;s.async=true;s.onload=function(){res();};s.onerror=function(){XL_P=null;s.remove();rej(new Error('Excel tools could not load – check internet.'));};document.head.appendChild(s);}));}
-['ctDownload','ctsRead','decEcXlsx','tpaRead','ctuReadXlsx','readFile','dlZsList'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var a=arguments,t=this;if(window.XLSX)return f.apply(t,a);toast('Loading Excel tools…');xlLoad().then(function(){f.apply(t,a);}).catch(function(e){toast(e.message);});};});
+['ctDownload','ctsRead','decEcXlsx','tpaRead','ctuReadXlsx','readFile'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var a=arguments,t=this;if(window.XLSX)return f.apply(t,a);toast('Loading Excel tools…');xlLoad().then(function(){f.apply(t,a);}).catch(function(e){toast(e.message);});};});
 window.addEventListener('load',function(){setTimeout(function(){(window.requestIdleCallback||function(c){setTimeout(c,1);})(function(){xlLoad().catch(function(){});});},6000);});
 (function(){var _api=api;api=function(a,p){
   if(a==='login'&&p&&p.pin!=null){p.withData=true;return _api(a,p).then(function(r){if(r&&r.data){PRELOAD=r.data;delete r.data;}return r;});}
@@ -3841,10 +3463,10 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
   else txt=BB_AREAS.length+' areas – photos, PPT/PDF + remarks.';
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
-// ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training, Daily KPI's Trackers
+// ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training
 // and Signage Printing (+ SSR Reports 25 Dec for SM/ASM/DM, own store, and Today's Agenda (was Weekend Agenda) 27 Dec for all, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
-var NONAM_TILES=/^(openCu|openTrn|openKpi|openSgn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
+var NONAM_TILES=/^(openCu|openTrn|openSgn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
 // Store IDs (role STORE, 24 Dec): only these 4 tiles
 var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
 function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v);}
@@ -3859,114 +3481,17 @@ function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
   return t.innerHTML;};})();
 </script>
 <script>
-// ===== TATA TEA GOLD 500G TRACKER (19 Dec, live for everyone) =====
-// Stock & daily target come from Ajay's "Tata Tea Gold" Excel (Plant, Plant Name, Stock_Q, MTD Sale, YD TGT, YD Sale), uploaded on the
-// Upload page and kept in ECOM_Uploads with tag __TTG__ (no back-end change). Day sale comes from the 0ANALYSIS sale file (article 1310001965).
-// Opening stock of a day = Stock_Q minus all sale uploaded from the stock date up to the day before.
-var TTG_TAG='__TTG__',TTP={d:'',so:'asc'},TTG_IC='<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5c-.8 1 .8 2 0 3.5M12 2.5c-.8 1 .8 2 0 3.5"/>';
+// Tata Tea Gold 500g in Today's Agenda: store list with daily target from Ajay's Excel (agRead), kept in ECOM_Uploads with tag __TTG__;
+// day sale comes from the article-wise sale (article TTG_ART). Its own tracker was removed on 31 Dec.
+var TTG_TAG='__TTG__';
 (function(){var b=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.ttgUp=e.filter(function(x){return x.zname===TTG_TAG;});d.ecom=e.filter(function(x){return x.zname!==TTG_TAG;});return b(d);};})();
-// built-in list (19 Dec): ttg.enc locked with its own key, which is kept in ttg.key locked with the portal key; a newer upload wins
-var TTG_BUILT=null,TTG_BL=null,TTG_VER='2';
-function ttgLoadBuilt(){if(TTG_BUILT||TTG_BL||!(S.data&&S.data.key))return;var dec=function(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});},
-  get=function(f){return encFetch(f+'?v='+TTG_VER).then(function(r){if(!r.ok)throw new Error(f+' missing');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});};
-  TTG_BL=Promise.all([get('ttg.key').then(function(w){return dec(b64bytes(S.data.key),w);}),get('ttg.enc')]).then(function(v){return dec(new Uint8Array(v[0]),v[1]);})
-   .then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){TTG_BUILT=JSON.parse(t);})
-   .catch(function(e){TTG_BUILT={err:e.message||String(e)};}).then(function(){TTG_BL=null;if(S.view==='ttg'||S.view==='kpi')render();});}
-function ttgBase(){var b=ttgBase0(),B=TTG_BUILT&&TTG_BUILT.rows?{asOn:TTG_BUILT.asOn,rows:TTG_BUILT.rows,at:TTG_BUILT.at,by:'',file:'built-in list',hist:TTG_BUILT.hist||null,mtd:TTG_BUILT.mtd||null}:null;if(!b)return B;if(!B)return b;if(String(b.at)<=String(B.at))return B;
-  var tg0={};B.rows.forEach(function(r){tg0[r[0]]=+r[3]||0;});return {asOn:b.asOn,rows:b.rows,at:b.at,by:b.by,file:b.file,hist:B.hist,mtd:B.mtd,tg0:tg0};}   // tg0: target before the new list
-function ttgBase0(){var U=((S.data&&S.data.ttgUp)||[]).filter(function(x){return x.st&&x.st.ttg;}).sort(function(a,b){return String(a.at).localeCompare(String(b.at));});
-  if(!U.length)return null;var u=U[U.length-1],b=u.st.ttg;return {asOn:b.asOn,rows:b.rows,at:u.at,by:u.by,file:u.file};}
-// day sale: from the sale file uploads; for days in the stock file's own day-wise sale (hist), that is used when no upload has the day
-function ttgUpDay(d){return (S.data&&S.data.zs&&S.data.zs.sales&&S.data.zs.sales[d])||null;}
-function ttgHist(){var B=ttgBase();return (B&&B.hist)||{};}
-function ttgSaleDay(d){return ttgUpDay(d)||ttgHist()[d]||null;}
-function ttgSold(d,s){var x=ttgUpDay(d),y=x&&x[s];if(y&&y.arts)return +y.arts[TTG_ART]||0;var h=ttgHist()[d];return h?(+h[s]||0):0;}
-function ttgDates(B){var t=todayStr(),k=[prevDay(B.asOn)];Object.keys(B.hist||{}).forEach(function(d){if(k.indexOf(d)<0)k.push(d);});for(var d=B.asOn;d<=t;d=nextDay(d))k.push(d);
-  Object.keys((S.data&&S.data.zs&&S.data.zs.sales)||{}).forEach(function(d){if(d>t&&k.indexOf(d)<0)k.push(d);});return k.sort();}
-// one store row for day d (Stock_Q = opening stock of asOn; earlier days are worked back from it)
-function ttgRow(B,r,d){var code=r[0],stock=+r[2]||0,tgt=+r[3]||0,mtd0=+r[4]||0,yd=+r[5]||0,y0=prevDay(B.asOn),o;if(B.tg0&&d<B.asOn&&code in B.tg0)tgt=B.tg0[code];o={s:code,name:r[1],tgt:tgt};
-  if(B.hist){o.sale=ttgSold(d,code);if(d<B.asOn){var after=0;for(var x=d;x<B.asOn;x=nextDay(x))after+=ttgSold(x,code);o.open=stock+after;}
-      else{var sold=0;for(var x2=B.asOn;x2<d;x2=nextDay(x2))sold+=ttgSold(x2,code);o.open=Math.max(0,stock-sold);}
-    o.bal=Math.max(0,o.open-o.sale);o.has=!!ttgSaleDay(d);
-    var M=B.mtd,m=0,from;if(M&&M.thru.slice(0,7)===d.slice(0,7)&&d>M.thru){m=+M.v[code]||0;from=nextDay(M.thru);}else from=d.slice(0,8)+'01';
-    for(var x3=from;x3<=d;x3=nextDay(x3))m+=ttgSold(x3,code);o.mtd=m;}
-  else if(d<B.asOn){o.open=stock+yd;o.sale=yd;o.bal=stock;o.mtd=mtd0;o.has=true;}
-  else{var sold2=0,m2=d.slice(0,7)===y0.slice(0,7)?mtd0:0;for(var x4=B.asOn;x4<d;x4=nextDay(x4)){var q=ttgSold(x4,code);sold2+=q;if(x4.slice(0,7)===d.slice(0,7))m2+=q;}
-    o.sale=ttgSold(d,code);o.open=Math.max(0,stock-sold2);o.bal=Math.max(0,o.open-o.sale);o.mtd=m2+o.sale;o.has=!!ttgSaleDay(d);}
-  o.ach=tgt?o.sale/tgt*100:0;return o;}
+function ttgBase(){var U=((S.data&&S.data.ttgUp)||[]).filter(function(x){return x.st&&x.st.ttg;}).sort(function(a,b){return String(a.at).localeCompare(String(b.at));}),u=U[U.length-1];return u?{asOn:u.st.ttg.asOn,rows:u.st.ttg.rows}:null;}
 function ttgCol(p){return p>=100?['#57CA08','#102a00']:p>=75?['#6AF50B','#102a00']:p>=50?['#FFD966','#3a2a00']:['#F4705E','#3b0a03'];}
 function ttgChip(p){var c=ttgCol(p);return '<span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+pc(p)+'</span>';}
-function openTtg(){ttgLoadBuilt();var B=ttgBase();TTP.d=B?(function(){var ds=ttgDates(B),t=todayStr();return ds.indexOf(t)>=0?t:ds[ds.length-1];})():'';S.view='ttg';render();window.scrollTo(0,0);}
-function ttgWin3(B,tap){var q=last3().map(function(d){return ttgSaleDay(d)?B.rows.reduce(function(t,r){return t+ttgSold(d,r[0]);},0):null;}),ds=ttgDates(B);
-  return win3(q,tap?{sel:TTP.d,can:function(d){return ds.indexOf(d)>=0;},fn:'ttgPick3'}:null);}
-function ttgPick3(d){var t=todayStr(),ds=ttgDates(ttgBase());TTP.d=TTP.d!==d?d:ds.indexOf(t)>=0?t:ds[ds.length-1];render();}
-function vTtg(){ttgLoadBuilt();var B=ttgBase();
-  if(!B&&(TTG_BL||!TTG_BUILT))return '<div class="glass pad">Opening Tata Tea Gold 500g…</div>';
-  if(!B)return '<div class="glass pad"><b>Tata Tea Gold 500g stock is not uploaded yet.</b><div class="sub" style="margin-top:6px">'+(upOk()?'Upload the Tata Tea Gold Excel (Plant, Plant Name, Stock_Q, YD TGT) on the Upload page in the <b>Tata Tea Gold file</b> box. The tracker then fills in by itself from every sale file upload.':'It shows here once the stock file is uploaded.')+'</div></div>';
-  var ds=ttgDates(B);if(ds.indexOf(TTP.d)<0)TTP.d=ds.indexOf(todayStr())>=0?todayStr():ds[ds.length-1];var d=TTP.d;
-  var R=B.rows.map(function(r){return ttgRow(B,r,d);}),T={open:0,tgt:0,sale:0,bal:0,mtd:0};R.forEach(function(r){['open','tgt','sale','bal','mtd'].forEach(function(k){T[k]+=r[k];});});T.ach=T.tgt?T.sale/T.tgt*100:0;
-  var met=R.filter(function(r){return r.tgt&&r.sale>=r.tgt;}).length,has=R.some(function(r){return r.has;});
-  var so=TTP.so;R.sort(function(a,b){return so==='site'?a.s.localeCompare(b.s):(so==='desc'?b.ach-a.ach:a.ach-b.ach)||a.s.localeCompare(b.s);});
-  var sel='<select aria-label="Date" onchange="TTP.d=this.value;render()">'+ds.slice(-8).map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+(ttgUpDay(x)?'':ttgHist()[x]?' – sale from stock file':x<B.asOn?' – from stock file':' – no sale upload yet')+'</option>';}).join('')+'</select>';
-  var c=ttgCol(T.ach);
-  var k='<div class="kpis"><div class="kpi glass"><span>OPENING STOCK</span><b>'+n0(T.open)+'</b><span>Previous day\'s sale deducted</span></div><div class="kpi glass"><span>DAY TARGET</span><b>'+n0(T.tgt)+'</b><span>Fixed daily target per store</span></div><div class="kpi glass"><span>DAY SALE QTY</span><b>'+n0(T.sale)+'</b><span>'+(has?met+' of '+R.length+' stores met target':'No sale upload yet')+'</span></div><div class="kpi glass"><span>ACH %</span><b style="color:'+c[0]+'">'+pc(T.ach)+'</b><span>Sale ÷ target</span></div><div class="kpi glass pk"><span>BALANCE STOCK</span><b>'+n0(T.bal)+'</b><span>Opening stock for next day</span></div><div class="kpi glass"><span>MTD SALE QTY</span><b>'+n0(T.mtd)+'</b><span>'+MON[+d.slice(5,7)-1]+' to date</span></div></div>';
-  var body=R.map(function(r){return '<tr><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td><td>'+n0(r.open)+'</td><td>'+n0(r.tgt)+'</td><td><b>'+n0(r.sale)+'</b></td><td>'+ttgChip(r.ach)+'</td><td>'+n0(r.bal)+'</td><td>'+n0(r.mtd)+'</td></tr>';}).join('');
-  return '<div class="toolbar">'+sel+'<span class="sub" style="margin-left:auto">Stock as on '+fD(B.asOn)+' (list of '+esc(fD(String(B.at).slice(0,10))+', '+fT(B.at))+(B.by?' by '+esc(B.by):'')+')</span><span class="snapbtns"><button class="btn sm" onclick="snapshot(\'ttgSnap\',\'Tata-Tea-Gold-500g\')">📷 Snapshot</button> <button class="btn ghost sm" onclick="ttgXl()">⬇ Excel</button></span></div>'+
-   '<div class="fltbar"><span class="sub">Sort Ach %:</span>'+[['asc','Low → High'],['desc','High → Low'],['site','By site']].map(function(o){return '<button class="chipbtn'+(TTP.so===o[0]?' on':'')+'" onclick="TTP.so=\''+o[0]+'\';render()">'+o[1]+'</button>';}).join('')+ttgWin3(B,1)+'</div>'+
-   '<div id="ttgSnap">'+k+'<div class="glass pad"><div class="snaphead"><b>TATA TEA GOLD 500G · STORE-WISE</b><span>'+fDay(d)+' · '+(TTP.so==='desc'?'highest Ach % first':TTP.so==='site'?'by site':'lowest Ach % first')+'</span></div><div class="tw"><table><thead><tr><th>Site</th><th style="text-align:left">Store</th><th>Opening Stock</th><th>Day Target</th><th>Day Sale</th><th style="cursor:pointer" onclick="TTP.so=TTP.so===\'asc\'?\'desc\':\'asc\';render()" title="Tap to sort">Ach % '+(TTP.so==='desc'?'▼':TTP.so==='asc'?'▲':'')+'</th><th>Balance Stock</th><th>MTD Sale</th></tr></thead><tbody>'+body+
-   '</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td><td><b>'+n0(T.open)+'</b></td><td><b>'+n0(T.tgt)+'</b></td><td><b>'+n0(T.sale)+'</b></td><td>'+ttgChip(T.ach)+'</td><td><b>'+n0(T.bal)+'</b></td><td><b>'+n0(T.mtd)+'</b></td></tr></tfoot></table></div>'+
-   '<div class="sub" style="margin-top:8px">Ach %: <span class="chip" style="background:#F4705E;color:#3b0a03">below 50%</span> <span class="chip" style="background:#FFD966;color:#3a2a00">50–75%</span> <span class="chip" style="background:#6AF50B;color:#102a00">75–100%</span> <span class="chip" style="background:#57CA08;color:#102a00">100% and above</span>. Day sale comes from the sale file uploads (article '+TTG_ART+').</div></div></div>';}
-function ttgXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');xlLoad().then(ttgXl).catch(function(e){toast(e.message||'Excel tools could not load');});return;}var B=ttgBase();if(!B)return;var d=TTP.d;
-  var L=[['Plant','Plant Name','Division','MC','MC Name','Brand','Material','Material Name','Opening Stock','Day TGT','Day Sale','ACH %','Balance Stock','MTD Sale']];
-  B.rows.map(function(r){return ttgRow(B,r,d);}).forEach(function(r){L.push([r.s,r.name,'FOOD','312020312','TEA(P)','TATA GOLD',TTG_ART,'TATA-TEA-GOLD-500G-24PK-BX',r.open,r.tgt,r.sale,r.tgt?Math.round(r.ach*10)/10/100:0,r.bal,r.mtd]);});
-  var ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[6,26,7,11,9,11,12,30,13,9,9,8,13,9].map(function(w){return {wch:w};});for(var i=2;i<=L.length;i++){var cc=ws['L'+i];if(cc)cc.z='0.0%';}
-  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tata Tea Gold');try{XLSX.writeFile(wb,'Tata_Tea_Gold_500g_'+d.slice(8,10)+'_'+MON[+d.slice(5,7)-1]+'.xlsx');}catch(e){toast('Download not available here');}}
-// tile inside Daily KPI's Trackers (everyone)
-// Stock tab (23 Dec): stock in the latest stock file, its day-wise sale, sale uploaded since, and stock now
-function vTtgStk(){ttgLoadBuilt();var B=ttgBase();if(!B)return vTtg();var t=todayStr(),H=Object.keys(B.hist||{}).sort(),up=[];for(var d=B.asOn;d<=t;d=nextDay(d))up.push(d);
-  var R=B.rows.map(function(r){var o={s:r[0],name:r[1],stk:+r[2]||0,tgt:+r[3]||0,h:H.map(function(d){return ttgSold(d,r[0]);}),since:0};up.forEach(function(d){o.since+=ttgSold(d,r[0]);});o.now=Math.max(0,o.stk-o.since);o.days=o.tgt?o.now/o.tgt:0;return o;});
-  var so=TTP.sso||'now';R.sort(function(a,b){return so==='site'?a.s.localeCompare(b.s):so==='days'?a.days-b.days:a.now-b.now;});
-  var T={stk:0,since:0,now:0,tgt:0,h:H.map(function(){return 0;})};R.forEach(function(r){T.stk+=r.stk;T.since+=r.since;T.now+=r.now;T.tgt+=r.tgt;r.h.forEach(function(q,i){T.h[i]+=q;});});
-  var low=R.filter(function(r){return r.tgt&&r.days<3;}).length,cl=prevDay(B.asOn);
-  var dc=function(x){var c=x<3?['#F4705E','#3b0a03']:x<7?['#FFD966','#3a2a00']:['#57CA08','#102a00'];return '<span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+x.toFixed(1)+'</span>';};
-  var th='<tr><th>Site</th><th style="text-align:left">Store</th><th>Stock '+fD(cl)+' closing</th>'+H.map(function(d){return '<th>Sale '+fD(d)+'</th>';}).join('')+'<th>Sold since '+fD(B.asOn)+'</th><th>Stock now</th><th>Day Target</th><th>Days of stock</th></tr>';
-  var body=R.map(function(r){return '<tr><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td><td>'+n0(r.stk)+'</td>'+r.h.map(function(q){return '<td>'+n0(q)+'</td>';}).join('')+'<td>'+n0(r.since)+'</td><td><b>'+n0(r.now)+'</b></td><td>'+n0(r.tgt)+'</td><td>'+(r.tgt?dc(r.days):'–')+'</td></tr>';}).join('');
-  var k='<div class="kpis"><div class="kpi glass"><span>STOCK '+fD(cl).toUpperCase()+' CLOSING</span><b>'+n0(T.stk)+'</b><span>From the latest stock file</span></div><div class="kpi glass"><span>SOLD SINCE '+fD(B.asOn).toUpperCase()+'</span><b>'+n0(T.since)+'</b><span>Sale file uploads</span></div><div class="kpi glass pk"><span>STOCK NOW</span><b>'+n0(T.now)+'</b><span>'+R.length+' stores</span></div><div class="kpi glass"><span>DAYS OF STOCK</span><b>'+(T.tgt?(T.now/T.tgt).toFixed(1):'–')+'</b><span>'+low+' stores under 3 days</span></div></div>';
-  return '<div class="toolbar"><span class="sub">Stock file: '+fD(cl)+' closing stock, with day-wise sale '+(H.length?fD(H[0])+' to '+fD(H[H.length-1]):'')+'</span><span class="snapbtns" style="margin-left:auto"><button class="btn sm" onclick="snapshot(\'ttgStkSnap\',\'Tata-Tea-Gold-Stock\')">📷 Snapshot</button></span></div>'+
-   '<div class="fltbar"><span class="sub">Sort:</span>'+[['now','Stock now ↑'],['days','Days of stock ↑'],['site','By site']].map(function(o){return '<button class="chipbtn'+(so===o[0]?' on':'')+'" onclick="TTP.sso=\''+o[0]+'\';render()">'+o[1]+'</button>';}).join('')+ttgWin3(B)+'</div>'+
-   '<div id="ttgStkSnap">'+k+'<div class="glass pad"><div class="snaphead"><b>TATA TEA GOLD 500G · STOCK STATUS</b><span>'+fDay(t)+'</span></div><div class="tw"><table><thead>'+th+'</thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td><td><b>'+n0(T.stk)+'</b></td>'+T.h.map(function(q){return '<td><b>'+n0(q)+'</b></td>';}).join('')+'<td><b>'+n0(T.since)+'</b></td><td><b>'+n0(T.now)+'</b></td><td><b>'+n0(T.tgt)+'</b></td><td>'+(T.tgt?dc(T.now/T.tgt):'–')+'</td></tr></tfoot></table></div>'+
-   '<div class="sub" style="margin-top:8px">Days of stock = stock now ÷ daily target: <span class="chip" style="background:#F4705E;color:#3b0a03">under 3</span> <span class="chip" style="background:#FFD966;color:#3a2a00">3–7</span> <span class="chip" style="background:#57CA08;color:#102a00">7 and more</span></div></div></div>';}
-(function(){var bc=snapCaption;snapCaption=function(){if(S.view!=='ttg')return bc.apply(this,arguments);var n=new Date(),h=n.getHours(),m=n.getMinutes(),d=TTP.d||todayStr();   // 20 Dec: own snapshot title
-  if(TTP.tab==='stk'){var B=ttgBase();return 'Tata Tea Gold 500g · Stock status · '+fD(todayStr())+(B?' (stock file '+fD(prevDay(B.asOn))+' closing)':'');}
-  return 'Tata Tea Gold 500g · '+fD(d)+(d===todayStr()?' · Sale till '+((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM'):'');};})();
-(function(){var bk=window.vKpi;window.vKpi=function(){ttgLoadBuilt();var h=bk(),B=S.data?ttgBase():null,txt='Store-wise Tata Tea Gold 500g sale against the daily target. Stock refreshes every day with the previous day\'s sale deducted.';
-  var tl='<button class="tile glass" onclick="openTtg()"><div class="ic" style="background:#B8860B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TTG_IC+'</svg></div><h3>Tata Tea Gold 500g Tracker</h3><p>'+txt+'</p></button>';
-  var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
- var b0=render0;render0=function(){if(S.view==='ttg'&&S.data){ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('trkName').textContent='Tata Tea Gold 500g Tracker';var tb=TTP.tab||'trk';$('tabs').classList.remove('hidden');$('tabs').innerHTML=[['trk','Tracker'],['stk','Stock']].map(function(x){return '<button class="tab'+(tb===x[0]?' on':'')+'" onclick="TTP.tab=\''+x[0]+'\';render()">'+x[1]+'</button>';}).join('');$('view').innerHTML=tb==='stk'?vTtgStk():vTtg();return;}return b0.apply(this,arguments);};})();
-// Upload page: "Tata Tea Gold file" box (stock + daily target), AM only like every upload
-UPK.push(['ttg','Tata Tea Gold file','Tata Tea Gold 500g Tracker','Tata Tea Gold Excel (Plant, Stock_Q, YD TGT)']);
-function ttgRead(f){xlLoad().then(function(){return f.arrayBuffer();}).then(function(buf){if(typeof XLSX==='undefined')throw new Error('Excel reader not loaded – check internet.');var wb=XLSX.read(buf,{type:'array'}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
-    var hi=-1,H=[];for(var i=0;i<Math.min(10,g.length);i++){var r=g[i].map(function(x){return String(x).trim().toLowerCase();});if(r.indexOf('plant')>=0&&r.some(function(x){return /stock/.test(x);})){hi=i;H=r;break;}}
-    var col=function(re){for(var j=0;j<H.length;j++)if(re.test(H[j]))return j;return -1;},cP=H.indexOf('plant'),cN=col(/plant name|store name/),cS=col(/stock/),cT=col(/tgt|target/),cM=col(/mtd/),cY=col(/^yd sale|yesterday sale/);
-    if(hi<0||cS<0||cT<0)throw new Error('The Tata Tea Gold file needs Plant, Stock_Q and YD TGT columns.');
-    var num=function(v){return parseFloat(String(v==null?'':v).replace(/,/g,''))||0;},R=[];
-    g.slice(hi+1).forEach(function(r){var st=String(r[cP]||'').toUpperCase().replace(/\s/g,'');if(!/^HJ\d+$/.test(st))return;R.push([st,cN>=0?String(r[cN]||'').trim():st,num(r[cS]),num(r[cT]),cM>=0?num(r[cM]):0,cY>=0?num(r[cY]):0]);});
-    if(!R.length)throw new Error('No store rows (HJxx) found in this file.');UPD.ttg={p:{asOn:todayStr(),rows:R},file:f.name};ttgPrev();upRender();})
-  .catch(function(e){UPD.ttg={err:(e&&e.message)||String(e),file:f.name};upRender();});}
-function ttgPrev(){var P=UPD.ttg.p,s=0,t=0;P.rows.forEach(function(r){s+=r[2];t+=r[3];});
-  UPD.ttg.prev='<div class="sub" style="margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label>Stock is opening stock of <input type="date" value="'+P.asOn+'" onchange="if(/^\\d{4}-\\d{2}-\\d{2}$/.test(this.value)){UPD.ttg.p.asOn=this.value;ttgPrev();upRender();}" style="width:auto"></label><span>'+P.rows.length+' stores · stock '+n0(s)+' · daily target '+n0(t)+'. Sale uploaded from this date on is deducted day by day. Uploading replaces the earlier stock file.</span></div>';}
-(function(){var bp=upPick;upPick=function(k,f){if(k==='ttg'&&f){UPD.ttg={busy:1,file:f.name};upRender();ttgRead(f);return;}return bp(k,f);};
- var bl=upLastAt;upLastAt=function(k){if(k==='ttg'){var a=UPLAST.ttg||'';((S.data&&S.data.ttgUp)||[]).forEach(function(x){if(x.at>a)a=x.at;});return a;}return bl(k);};
- var bs=upSend;upSend=function(only){if(!(UPD.ttg&&UPD.ttg.p&&(!only||only.indexOf('ttg')>=0)))return bs(only);
-  var e=$('uEmp').value.trim(),p=$('uPin').value.trim();if(!e){toast('Sign in again to upload');return;}
-  var P=UPD.ttg.p,rest=UPK.map(function(c){return c[0];}).filter(function(k){return k!=='ttg'&&UPD[k]&&UPD[k].p&&(!only||only.indexOf(k)>=0);});toast('Uploading…');
-  api('ecomUpload',{emp:e,pin:p,snap:{date:'2099-12-30',time:'00:02',file:String(UPD.ttg.file||'Tata Tea Gold').slice(0,100),zname:TTG_TAG,st:{ttg:{asOn:P.asOn,rows:P.rows}}},at:nowStr()})
-   .then(function(){UPLAST.ttg=nowStr();delete UPD.ttg;if(rest.length)return bs(rest);toast('Updated: Tata Tea Gold');return refresh().then(function(){S.view='upload';render();});}).catch(function(err){upRender();handleErr(err);});};})();
 </script>
 <script>
-// ===== UPLOAD PAGE (19 Dec): no E-Code/PIN box, no upload history, no separate Tata Tea Gold box =====
+// ===== UPLOAD PAGE (19 Dec): no E-Code/PIN box, no upload history =====
 // Uploads go with the signed-in AM's session (back end upUser_). Until the back end has that, the PIN box shows once on a refused upload.
-UPK=UPK.filter(function(c){return c[0]!=='ttg';});delete UPD.ttg;
 (function(){var bu=upSlots;upSlots=function(){var h=bu(),i=h.lastIndexOf('<div style="margin-top:12px;display:flex');return i>0&&/Upload all chosen files/.test(h.slice(i))?h.slice(0,i):h;};})();   // only the Sale box is left: no "Upload all" button (19 Dec)
 var UPPIN=false;
 (function(){var bv=vUpload;vUpload=function(){var t=document.createElement('div');t.innerHTML=bv();
@@ -3978,72 +3503,8 @@ var UPPIN=false;
   return r.catch(function(e){if(!(p&&p.pin)&&/Upload not allowed|PIN|E-Code/i.test(e&&e.message||'')){UPPIN=true;var b=$('uPinBox');if(b){b.style.display='';var i=$('uPin');if(i)i.focus();}throw new Error('Enter your PIN once, then press Upload again.');}throw e;});};})();
 </script>
 <script>
-// ===== CDIT LIQUIDATION TRACKER (25 Dec) – live for everyone (CDL_DEMO=true would hide it from all but AM) =====
-// Qty basis. List = Ajay's "CDIT Liquidation" Excel (24 Dec closing stock), kept in cdl.enc; cdl.key is its key locked with the portal key.
-// Stock now = list stock minus every sale uploaded from asOn. A store's article drops off the list when its stock reaches 0.
-var CDL_DEMO=false,CDL=null,CDL_L=null,CDL_VER='2',CDP={tab:'st',st:'',mc:'',so:'now'};
-var CDL_IC='<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>';
-function cdlOk(){return !!S.user&&!isStoreId()&&(!CDL_DEMO||cuIsAM());}   // not for the shared store sign-in (4 tiles only)
-function cdlLoad(){if(CDL||CDL_L||!cdlOk()||!(S.data&&S.data.key))return;
-  var dec=function(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});},
-   get=function(f){return encFetch(f+'?v='+CDL_VER).then(function(r){if(!r.ok)throw new Error(f+' missing');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});};
-  CDL_L=Promise.all([get('cdl.key').then(function(w){return dec(b64bytes(S.data.key),w);}),get('cdl.enc')]).then(function(v){return dec(new Uint8Array(v[0]),v[1]);})
-   .then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){CDL=JSON.parse(t);})
-   .catch(function(e){CDL={err:e.message||String(e)};}).then(function(){CDL_L=null;if(S.view==='cdl')render();});}
-// Last 3 days sold (25 Dec): the 3 full days before today. CDIT sale is kept only from sale files uploaded after CDL_FROM (tracker start);
-// 24 Dec also comes from the list Excel (hist). A day with neither shows "–" until its sale file is uploaded.
-var CDL_FROM='2026-12-25 10:28';
-function cdlDay(d){var x=(S.data&&S.data.zs&&S.data.zs.sales&&S.data.zs.sales[d])||{},up=Object.keys(x).some(function(s){return String(x[s].at||'')>=CDL_FROM;}),h=(CDL.hist||{})[d];
-  return up?function(s,a){return (x[s]&&x[s].arts&&+x[s].arts[a])||0;}:h?function(s,a){return (h[s]&&+h[s][a])||0;}:null;}
-function cdlAdd3(R){var o=[null,null,null];R.forEach(function(r){r.d3.forEach(function(q,i){if(q!=null)o[i]=(o[i]||0)+q;});});return o;}
-// one line per store + article: list stock, sold since the list, sold today, stock now
-function cdlRows(){var Z=(S.data&&S.data.zs&&S.data.zs.sales)||{},t=todayStr(),ds=Object.keys(Z).filter(function(d){return d>=CDL.asOn&&d<=t;}),F=last3().map(cdlDay);
-  return CDL.rows.map(function(r){var a=CDL.arts[r[1]],o={s:r[0],name:CDL.stores[r[0]],art:r[1],desc:a[0],mc:a[1],mrp:a[2],off:a[3],stk:r[2],sold:0,td:0,d3:F.map(function(f){return f?f(r[0],r[1]):null;})};
-    ds.forEach(function(d){var x=Z[d][r[0]],q=(x&&x.arts&&+x.arts[r[1]])||0;o.sold+=q;if(d===t)o.td+=q;});
-    o.now=Math.max(0,o.stk-o.sold);o.clr=o.stk-o.now;return o;});}
-function cdlLast(){var Z=(S.data&&S.data.zs&&S.data.zs.sales)||{},m='';Object.keys(Z).forEach(function(d){if(d>=CDL.asOn)Object.keys(Z[d]).forEach(function(s){var a=String(Z[d][s].at||'');if(a>m)m=a;});});return m;}
-function cdlSum(R){var T={arts:0,left:0,stk:0,sold:0,td:0,now:0,clr:0};R.forEach(function(r){if(r.stk>0)T.arts++;if(r.now>0)T.left++;T.stk+=r.stk;T.sold+=r.sold;T.td+=r.td;T.now+=r.now;T.clr+=r.clr;});T.p=T.stk?T.clr/T.stk*100:100;T.d3=cdlAdd3(R);return T;}
-function cdlChip(p){var c=p>=100?['#57CA08','#102a00']:p>=75?['#6AF50B','#102a00']:p>=40?['#FFD966','#3a2a00']:['#F4705E','#3b0a03'];return '<span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+pc(p)+'</span>';}
-function openCdl(){if(!cdlOk())return;cdlLoad();CDP.tab='st';CDP.st='';CDP.mc='';S.view='cdl';render();window.scrollTo(0,0);}
-function cdlStore(s){CDP.tab='art';CDP.st=s;CDP.mc='';render();window.scrollTo(0,0);}
-function cdlBar(id,label){var l=cdlLast();return '<div class="toolbar">'+(CDL_DEMO?'<span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span>':'')+
-  '<span class="sub">'+fD(prevDay(CDL.asOn))+' closing stock · '+(l?'sale updated '+fD(l.slice(0,10))+', '+fT(l):'no sale file uploaded since')+'</span><span class="snapbtns" style="margin-left:auto"><button class="btn sm" onclick="snapshot(\''+id+'\',\''+label+'\')">📷 Snapshot</button> <button class="btn ghost sm" onclick="cdlXl()">⬇ Excel</button></span></div>';}
-function cdlKpis(T){return '<div class="kpis"><div class="kpi glass"><span>AVAILABLE STOCK QTY</span><b>'+n0(T.stk)+'</b><span>'+fD(prevDay(CDL.asOn))+' closing</span></div><div class="kpi glass"><span>SOLD TODAY</span><b>'+n0(T.td)+'</b><span>'+fDay(todayStr())+'</span></div><div class="kpi glass"><span>SOLD QTY</span><b>'+n0(T.sold)+'</b><span>From '+fD(CDL.asOn)+'</span></div><div class="kpi glass pk"><span>STOCK LEFT</span><b>'+n0(T.now)+'</b><span>Qty still to clear</span></div><div class="kpi glass"><span>ART LEFT</span><b>'+n0(T.left)+'</b><span>of '+n0(T.arts)+' store-wise lines</span></div><div class="kpi glass"><span>SOLD QTY %</span><b>'+pc(T.p)+'</b><span>Sold ÷ available stock</span></div></div>';}
-function cdlSoldSort(){CDP.so=CDP.so==='sold'?'sold0':'sold';render();}
-function vCdlStores(){var A=cdlRows(),M={},R;A.forEach(function(r){(M[r.s]=M[r.s]||[]).push(r);});R=Object.keys(M).map(function(s){var o=cdlSum(M[s]);o.s=s;o.name=CDL.stores[s];return o;});
-  var so=CDP.so;R.sort(function(a,b){return (so==='site'?0:so==='sold'?b.sold-a.sold||b.now-a.now:so==='sold0'?a.sold-b.sold||b.now-a.now:so==='clr'?a.p-b.p||b.now-a.now:b.now-a.now)||a.s.localeCompare(b.s);});var T=cdlSum(A);
-  var cells=function(r){return '<td>'+n0(r.stk)+'</td><td><b>'+n0(r.sold)+'</b></td><td>'+cdlChip(r.p)+'</td><td><b>'+n0(r.now)+'</b></td><td>'+n0(r.left)+' / '+n0(r.arts)+'</td>';},
-   sa=so==='sold'?' ▼':so==='sold0'?' ▲':'';   // Sold Qty: tap once for high to low, again for low to high
-  return cdlBar('cdlSnap','CDIT-Liquidation-Stores')+'<div class="fltbar"><span class="sub">Sort:</span>'+[['now','Highest stock left'],['clr','Lowest sold %'],['site','By site']].map(function(o){return '<button class="chipbtn'+(so===o[0]?' on':'')+'" onclick="CDP.so=\''+o[0]+'\';render()">'+o[1]+'</button>';}).join('')+'<button class="chipbtn'+(sa?' on':'')+'" onclick="cdlSoldSort()">Sold Qty '+(sa?(so==='sold'?'High → Low':'Low → High')+sa:'▼▲')+'</button>'+win3(T.d3)+'</div>'+
-   '<div id="cdlSnap">'+cdlKpis(T)+'<div class="glass pad"><div class="snaphead"><b>CDIT LIQUIDATION · STORE-WISE (QTY)</b><span>'+fDay(todayStr())+'</span></div><div class="tw"><table><thead><tr><th>Site</th><th style="text-align:left">Store</th><th>Available Stock Qty</th><th style="cursor:pointer" onclick="cdlSoldSort()" title="Tap to sort">Sold Qty'+sa+'</th><th>Sold Qty %</th><th>Stock Left</th><th>Art Left</th></tr></thead><tbody>'+
-   R.map(function(r){return '<tr style="cursor:pointer" onclick="cdlStore(\''+esc(r.s)+'\')" title="Open article list"><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>'+cells(r)+'</tr>';}).join('')+
-   '</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td>'+cells(T)+'</tr></tfoot></table></div><div class="sub nosnap" style="margin-top:8px">Tap a store to see its articles. Stock reduces with every sale file upload.'+(upOk()&&T.d3.some(function(q){return q==null;})?' A day with – has no CDIT sale on the portal yet: upload that day\'s Sale file once to fill it.':'')+'</div></div></div>';}
-function cdlFilt(R){return R.filter(function(r){return r.now>0&&(!CDP.st||r.s===CDP.st)&&(!CDP.mc||r.mc===CDP.mc);});}
-function vCdlArts(){var A=cdlRows(),R=cdlFilt(A).sort(function(a,b){return a.s.localeCompare(b.s)||b.now-a.now||a.desc.localeCompare(b.desc);});
-  var opt=function(v,t,c){return '<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(t)+'</option>';},mcs={};A.forEach(function(r){mcs[r.mc]=1;});
-  var na=CDL.na.filter(function(x){return (!CDP.st||x[0]===CDP.st)&&(!CDP.mc||CDL.arts[x[1]][1]===CDP.mc);}),T={stk:0,td:0,sold:0,now:0};R.forEach(function(r){T.stk+=r.stk;T.td+=r.td;T.sold+=r.sold;T.now+=r.now;});
-  return cdlBar('cdlArtSnap','CDIT-Liquidation-Articles'+(CDP.st?'-'+CDP.st:''))+'<div class="fltbar"><select aria-label="Store" style="width:auto;max-width:100%" onchange="CDP.st=this.value;render()">'+opt('','All stores',CDP.st)+Object.keys(CDL.stores).sort().map(function(s){return opt(s,s+' '+CDL.stores[s],CDP.st);}).join('')+'</select> <select aria-label="MC" style="width:auto;max-width:100%" onchange="CDP.mc=this.value;render()">'+opt('','All MCs',CDP.mc)+Object.keys(mcs).sort().map(function(m){return opt(m,m,CDP.mc);}).join('')+'</select></div>'+
-   '<div id="cdlArtSnap"><div class="glass pad"><div class="snaphead"><b>CDIT LIQUIDATION · '+(CDP.st?esc(CDP.st+' '+CDL.stores[CDP.st]):'ALL STORES')+(CDP.mc?' · '+esc(CDP.mc):'')+'</b><span>'+n0(R.length)+' articles · '+n0(T.now)+' qty to clear</span></div>'+
-   (R.length?'<div class="tw"><table><thead><tr>'+(CDP.st?'':'<th>Site</th>')+'<th style="text-align:left">MC</th><th>Article</th><th style="text-align:left">Description</th><th>MRP</th><th>Offer</th><th>List Stock</th><th>Last 3 Days</th><th>Sold Today</th><th>Total Sold</th><th>Stock Left</th></tr></thead><tbody>'+
-   R.map(function(r){return '<tr>'+(CDP.st?'':'<td title="'+esc(r.name)+'"><b>'+esc(r.s)+'</b></td>')+'<td style="text-align:left">'+esc(r.mc)+'</td><td>'+esc(r.art)+'</td><td style="text-align:left">'+esc(r.desc)+'</td><td>₹'+n0(r.mrp)+'</td><td><b>₹'+n0(r.off)+'</b></td><td>'+n0(r.stk)+'</td><td>'+q3(tot3(r.d3))+'</td><td>'+n0(r.td)+'</td><td>'+n0(r.sold)+'</td><td><b>'+n0(r.now)+'</b></td></tr>';}).join('')+
-   '</tbody><tfoot><tr><td colspan="'+(CDP.st?5:6)+'" style="text-align:left"><b>Total</b></td><td><b>'+n0(T.stk)+'</b></td><td><b>'+q3(tot3(cdlAdd3(R)))+'</b></td><td><b>'+n0(T.td)+'</b></td><td><b>'+n0(T.sold)+'</b></td><td><b>'+n0(T.now)+'</b></td></tr></tfoot></table></div>':'<div style="padding:18px;text-align:center"><b>'+(na.length?'No article with stock here.':'All cleared. No CDIT liquidation stock left here.')+'</b></div>')+
-   '<div class="sub" style="margin-top:8px">An article is removed from this list when its stock reaches 0.</div>'+
-   (na.length&&upOk()?'<div class="sub nosnap" style="margin-top:6px;color:#b45309">Stock was #N/A in the file, so not in this list: '+na.map(function(x){return esc(x[0]+' '+x[1]+' ('+CDL.arts[x[1]][0]+')');}).join(', ')+'</div>':'')+'</div></div>';}
-function cdlXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');xlLoad().then(cdlXl).catch(function(e){toast(e.message||'Excel tools could not load');});return;}
-  var L=[['Plant','Plant Name','MC Name','Material','Material Desc','MRP','Liquidation Offer','List Stock'].concat(last3().map(function(d){return fD(d)+' Sold';}),['Sold Today','Sold Since List','Stock Left'])],R=CDP.tab==='art'?cdlFilt(cdlRows()):cdlRows().filter(function(r){return r.now>0;});
-  R.sort(function(a,b){return a.s.localeCompare(b.s)||b.now-a.now;}).forEach(function(r){L.push([r.s,r.name,r.mc,+r.art,r.desc,r.mrp,r.off,r.stk].concat(r.d3.map(function(q){return q==null?'':q;}),[r.td,r.sold,r.now]));});
-  var ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[7,26,20,12,42,8,16,10,12,12,12,10,14,10].map(function(w){return {wch:w};});ws['!autofilter']={ref:'A1:N'+L.length};
-  var wb=XLSX.utils.book_new(),t=todayStr();XLSX.utils.book_append_sheet(wb,ws,'CDIT Liquidation');try{XLSX.writeFile(wb,'CDIT_Liquidation_'+t.slice(8,10)+'_'+MON[+t.slice(5,7)-1]+'.xlsx');}catch(e){toast('Download not available here');}}
-(function(){var bc=snapCaption;snapCaption=function(){return S.view==='cdl'?'CDIT Liquidation'+(CDP.tab==='art'&&CDP.st?' · '+CDP.st+' '+CDL.stores[CDP.st]:'')+' · '+fD(todayStr()):bc.apply(this,arguments);};
- var bk=window.vKpi;window.vKpi=function(){var h=bk();if(!cdlOk())return h;
-  var tl='<button class="tile glass" onclick="openCdl()"><div class="ic" style="background:#C2410C"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CDL_IC+'</svg></div><h3>CDIT Liquidation'+(CDL_DEMO?' <span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO</span>':'')+'</h3><p>Store-wise CDIT liquidation articles, qty basis. Stock reduces with every sale and cleared articles drop off.</p></button>';
-  var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
- var b0=render0;render0=function(){if(S.view==='cdl'&&!cdlOk())S.view='home';if(S.view!=='cdl'||!S.data)return b0.apply(this,arguments);
-  ZC={};cdlLoad();$('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('trkName').textContent='CDIT Liquidation';$('tabs').classList.remove('hidden');
-  $('tabs').innerHTML=[['st','Store-wise'],['art','Article list']].map(function(x){return '<button class="tab'+(CDP.tab===x[0]?' on':'')+'" onclick="CDP.tab=\''+x[0]+'\';render()">'+x[1]+'</button>';}).join('');
-  $('view').innerHTML=!CDL?'<div class="glass pad">Opening CDIT Liquidation…</div>':CDL.err?'<div class="glass pad">CDIT Liquidation list could not open: '+esc(CDL.err)+'</div>':CDP.tab==='art'?vCdlArts():vCdlStores();};
- // blue header band: measured again once the back button and page zoom have settled, so tab labels stay on the blue
- var br=render;render=function(){var r=br.apply(this,arguments);if(S.view!=='home'&&S.view!=='kpi')setBand();return r;};})();
+// blue header band: measured again once the page zoom has settled, so tab labels stay on the blue
+(function(){var br=render;render=function(){var r=br.apply(this,arguments);if(S.view!=='home')setBand();return r;};})();
 </script>
 <style>
 /* Portal theme (25 Dec), all pages and all users: blue-to-pink header, same look as the sign-in page.
@@ -4061,7 +3522,7 @@ html.hm .glass{border-color:#E4E7F4;box-shadow:0 4px 16px rgba(27,47,107,.07)}
 .hm #appView .top .btn:hover,.hm .top #ctBtn:hover{background:rgba(20,16,90,.5)}.hm .top button:focus-visible{outline:2px solid #fff;outline-offset:2px}.hm .top #ctBtn{order:-1}
 .hm #appView .top #upBtn{font-size:14px!important;padding:8px 15px!important;min-height:36px!important}
 .hm .top .navcol:not(:has(button:not(.hidden))){display:none}
-.hm #appView .top #homeBtn,.hm #appView .top #kpiBack,.hm #appView .top #upBtn{background:#fff;border-color:#fff;color:#4A35A8}
+.hm #appView .top #homeBtn,.hm #appView .top #upBtn{background:#fff;border-color:#fff;color:#4A35A8}
 .hm #appView .tabs .tab{background:rgba(20,16,90,.3);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:600}.hm #appView .tabs .tab.on{background:#fff;border-color:#fff;color:#4A35A8;font-weight:700}
 .hm .tiles{gap:16px}.hm #view .tile{border-radius:20px;padding:20px;border:0;box-shadow:0 8px 24px rgba(27,47,107,.13)}
 .hm .tile .ic{width:50px;height:50px;border-radius:15px;margin-bottom:14px;background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)!important}.hm .tile .ic svg{width:25px;height:25px}
@@ -4084,7 +3545,7 @@ html.hm .glass{border-color:#E4E7F4;box-shadow:0 4px 16px rgba(27,47,107,.07)}
 function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$('hmMenu').setAttribute('aria-expanded',on);setBand();}
 (function(){document.querySelector('#appView .top').insertAdjacentHTML('beforeend','<button id="hmMenu" onclick="hmMenu()" aria-expanded="false">Menu</button>');
  var br=render;render=function(){document.documentElement.classList.remove('hm-open');$('hmMenu').setAttribute('aria-expanded','false');var r=br.apply(this,arguments);setBand();return r;};
- var bs=showApp;showApp=function(){var r=bs.apply(this,arguments);document.documentElement.classList.toggle('homev',S.view==='home'||S.view==='kpi');setBand();return r;};   // first paint, before the data arrives
+ var bs=showApp;showApp=function(){var r=bs.apply(this,arguments);document.documentElement.classList.toggle('homev',S.view==='home');setBand();return r;};   // first paint, before the data arrives
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setBand);})();
 </script>
 
@@ -4317,236 +3778,6 @@ function trnHyg(){TRNP.sub.hyg=null;trnMain('hyg');window.scrollTo(0,0);}
   return v;};})();
 </script>
 <style>
-/* Store League (25 Dec), everyone except the shared store sign-in */
-.slg{color:#14213a}
-.slg .card{background:#fff;border:1px solid #E4E7F4;border-radius:16px;box-shadow:0 4px 16px rgba(27,47,107,.07);padding:16px;margin-bottom:14px}
-.slg-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.slg-pod button{text-align:left;background:#fff;border:1px solid #E4E7F4;border-radius:16px;box-shadow:0 4px 16px rgba(27,47,107,.07);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;color:inherit;min-width:0}
-.slg-md{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 21px Outfit,'Segoe UI',sans-serif;color:#14213a}
-.slg-pod .n{min-width:0;flex:1}.slg-pod .n b{display:block;font-size:16px;line-height:1.25}.slg-pod .n span{font-size:12.5px;color:#55617a}
-.slg-pod .p{font:700 28px Outfit,'Segoe UI',sans-serif;color:#2F4FC4}
-.slg-row{display:grid;grid-template-columns:38px minmax(150px,1.1fr) minmax(120px,1.6fr) 62px minmax(180px,1.2fr) 18px;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid #E9ECF5;background:none;text-align:left;padding:10px 4px;cursor:pointer;color:inherit;font-size:14px}
-.slg-row:hover{background:#F6F8FD}.slg button:focus-visible{outline:2px solid #2F4FC4;outline-offset:-2px}
-.slg-row.hd{cursor:default;border-top:0;font-size:12px;font-weight:700;color:#55617a;padding:2px 4px 8px}.slg-row.hd:hover{background:none}
-.slg-row .rk{font-weight:700;text-align:center}.slg-row .pt{font-weight:700;font-size:16px;text-align:right}.slg-row .gap{font-size:13px;color:#55617a}
-.slg-bar{display:block;height:10px;border-radius:5px;background:#E9ECF5;overflow:hidden}.slg-bar i{display:block;height:100%;border-radius:5px}
-.slg-nw{display:inline-block;font-size:11px;font-weight:600;background:#EEF0FC;color:#2F4FC4;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
-.slg-det{background:#F6F8FD;border-radius:12px;padding:6px 14px 12px;margin:0 0 10px}
-.slg-det>div{display:grid;grid-template-columns:minmax(150px,1fr) minmax(170px,1.5fr) minmax(80px,1fr) 84px;gap:12px;align-items:center;font-size:13.5px;padding:7px 0;border-bottom:1px solid #E4E7F4}
-.slg-det>div:last-of-type{border-bottom:0}.slg-det .v{color:#55617a}.slg-det .q{text-align:right;font-weight:700}.slg-det p{margin:8px 0 0;font-size:13.5px}
-.slg table{width:100%;border-collapse:collapse;font-size:13.5px}.slg th{background:#EEF0FC;color:#2F4FC4;font-size:12.5px;padding:8px 6px;text-align:center;vertical-align:bottom}
-.slg td{padding:7px 6px;border-bottom:1px solid #E9ECF5;text-align:center;white-space:nowrap}.slg td.l,.slg th.l{text-align:left}.slg td.w{white-space:normal}.slg th.s{cursor:pointer}
-.slg .mo{display:none}.slg .cl{display:inline-block;min-width:52px;border-radius:6px;padding:3px 6px;font-weight:700}
-.slg-mx th.s{white-space:normal;min-width:62px;line-height:1.25}.slg-mx th.s,.slg-mx td:not(.l){padding-left:5px;padding-right:5px}
-.slg-nt{font-size:13px;color:#55617a;margin:10px 0 0;line-height:1.5}.slg-warn{background:#fff4e5;color:#7a4100;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
-@media(max-width:700px){
- .slg .mo{display:inline}.slg-how th:nth-child(n+4),.slg-how td:nth-child(n+4){display:none}.slg .slg-nw{margin-left:0}
- .slg .card{padding:12px}.slg-pod{grid-template-columns:1fr;gap:8px}.slg-pod button{padding:10px 14px}.slg-md{width:38px;height:38px;font-size:18px}.slg-pod .p{font-size:24px}
- .slg-row{grid-template-columns:28px minmax(0,1fr) 52px 14px;gap:4px 8px;padding:10px 0}.slg-row.hd{display:none}
- .slg-row .rk{grid-area:1/1}.slg-row .nm{grid-area:1/2}.slg-row .pt{grid-area:1/3}.slg-row .ar{grid-area:1/4}.slg-row .slg-bar{grid-area:2/2/3/5}.slg-row .gap{grid-area:3/2/4/5}
- .slg-det{padding:4px 12px 10px}.slg-det>div{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.slg-det .slg-bar{grid-area:3/1/4/3}.slg-det .v{grid-area:2/1/3/3}.slg-det .q{grid-area:1/2}
- .slg-mx td.l,.slg-mx th.l{position:sticky;left:0;background:#fff;white-space:normal;min-width:112px}.slg-mx th.l{background:#EEF0FC}}
-</style>
-<script>
-// ===== STORE LEAGUE (25 Dec 2026) – AM, SM, ASM, DM and HC. Ranks all 20 stores out of 100 points, month to date, from data already in the portal (no back-end change) =====
-// The server sends store logins only their own store's sale, communications and Brilliant Basics, so they cannot work out the league.
-// The AM's portal works it out and saves the result (ranks, points and % only, never a sale value) in ECOM_Uploads with tag __SLG__; store logins read that copy.
-// t 'rank': stores are ranked on the figure; best = full points, each place below loses an equal step. t 'pct': points = share of the work done.
-// A parameter that does not apply to a store (e.g. LY growth for a new store) is left out and its score is worked out of the points that do apply.
-// To change the points, edit w (total 100).
-var SLG_P=[
- {id:'sale',n:'Sales growth',w:30,t:'rank',d:'Sale of Apps, GM and FMCG against the same dates last year. Not counted for new stores.'},
- {id:'cu',n:'Communication',w:10,t:'pct',d:'Communications due this month. On time or marked not applicable = full, late = half, not sent or redo = 0.'},
- {id:'bb',n:'Brilliant Basics',w:10,t:'pct',d:'Areas due this month. Sent on time = full, late = half, not sent or disapproved = 0.'},
- {id:'zs',n:'Zero sale',w:10,t:'rank',d:'Articles cleared this month, as % of the articles at zero at the start. Apps, GM and FMCG lists together.'},
- {id:'ctu',n:'CTU',w:10,t:'rank',d:'Cashtill adherence, amber counters (>12) and red counters (>15), average of the days of the month. Stores are ranked on each of the three, and the average of the three decides the place.'},
- {id:'ecom',n:'ECOM',w:5,t:'rank',d:'Packing above 45 min, cancelled, delta and delayed %. Stores are ranked on each of the four, and the average of the four decides the place.'},
- {id:'nps',n:'NPS',w:5,t:'rank',d:'Very likely (9-10) minus unlikely (1-6), as % of all responses of the month.'},
- {id:'grv',n:'Google Review',w:5,t:'rank',d:'Good reviews (4★ and 5★) minus bad reviews (1★ and 2★). No review, or not more good than bad = 0 points.'},
- {id:'eoss',n:'Winter EOSS',w:5,t:'rank',d:'Apps Winter EOSS qty sold this month, as % of the opening stock.'},
- {id:'cdl',n:'CDIT liquidation',w:5,t:'rank',d:'CDIT liquidation qty sold this month, as % of the opening stock.'},
- {id:'ttg',n:'Tata Tea Gold',w:5,t:'rank',d:'Tata Tea Gold 500g sale against the daily target for the same days.'}];   // Visit checklist taken out 26 Dec, its 5 points went to Sales growth
-var SLG={tab:'lg',open:'',sort:'tot',load:0,ok:0,err:{},c:null,cd:null};
-var SLG_TAG='__SLG__',SLR_TAG='__SLR__';
-function slgOk(){return !!S.user&&!isStoreId();}
-function slgMine(){return liveOk()?'':String((S.user||{}).store||'').toUpperCase();}
-function openSlg(){if(!slgOk())return;S.view='slg';SLG.open=slgMine();SLG.ok=0;if(!liveOk())refresh();render();window.scrollTo(0,0);}
-function slgLoad(){if(SLG.load||!S.token||!liveOk())return;SLG.load=1;SLG.err={};
-  var g=function(k,p){return p.catch(function(e){SLG.err[k]=e.message||String(e);if(/sign in again|expired/i.test(SLG.err[k]))handleErr(e);});};
-  ttgLoadBuilt();cdlLoad();
-  Promise.all([g('sale',api('liveSsrMtd',{}).then(function(r){SSRC.MTD=r||{none:1};})),
-   g('cu',cuApi('cuLoad',{}).then(function(d){CU_SRV=d;cuLoad();})),
-   g('bb',cuApi('bbLoad',{}).then(function(d){BB_SRV=d;})),
-   TTG_BL,CDL_L]).then(function(){
-    if(TTG_BUILT&&TTG_BUILT.err&&!ttgBase())SLG.err.ttg=TTG_BUILT.err;if(CDL&&CDL.err)SLG.err.cdl=CDL.err;
-    SLG.load=0;SLG.ok=1;SLG.c=null;try{slgPublish();}catch(e){}if(S.view==='slg'){var y=window.scrollY;render();window.scrollTo(0,y);}});}
-function slgRefresh(){if(!liveOk()){toast('Refreshing…');refresh();return;}SLG.ok=0;render();}
-// AM only: save the league for the store logins; skipped when any part could not load or nothing has changed
-function slgPublish(){if(!liveOk()||!S.data||Object.keys(SLG.err).length)return;var c=slgCalc();if(!c.m||!c.on.length)return;
-  var on=c.on.filter(function(p){return !SLR[p.id];}),per={};on.forEach(function(p){per[p.id]=c.per[p.id];});if(!on.length)return;
-  var o={mon:c.mon,per:per,on:on.map(function(p){return p.id;}),L:c.L.map(function(x){var q={};on.forEach(function(p){var y=x.p[p.id];if(y)q[p.id]=p.id==='sale'?[y.f,y.rk,y.of,'','Rank '+y.rk]:[Math.round(y.f*1e9)/1e9,y.rk,y.of,y.x,y.k];});return {s:x.s,nw:x.nw?1:0,p:q};})},
-   j=JSON.stringify(o),u=(S.data.slgUp||[]).slice(-1)[0];if(j===SLG.pub||(!SLG.pub&&u&&JSON.stringify(u.st.slg)===j))return;
-  api('ecomUpload',{snap:{date:'2099-12-30',time:'00:03',file:'Store League',zname:SLG_TAG,st:{slg:o}},at:nowStr()}).then(function(){SLG.pub=j;}).catch(function(e){if(S.view==='slg')toast('Store logins could not be updated: '+(e.message||e));});}
-// store logins: the league as last saved by the AM's portal
-function slgSaved(){var u=((S.data&&S.data.slgUp)||[]).filter(function(x){return x.st&&x.st.slg;}).slice(-1)[0];if(!u)return null;var o=u.st.slg,N={};CTU_ST.forEach(function(x){N[x[0]]=x[1];});
-  var W=slrRaw(o.mon),per=Object.assign({},o.per,W.per),L=o.L.map(function(x){var q={},z={s:x.s,n:N[x.s]||x.s,nw:!!x.nw,p:q,got:0,max:0};
-   SLG_P.forEach(function(p){var y=o.on.indexOf(p.id)>=0&&x.p[p.id];if(y){q[p.id]={f:y[0],pt:y[0]*p.w,rk:y[1],of:y[2],x:y[3],k:y[4]};z.got+=y[0]*p.w;z.max+=p.w;}});return z;}),
-   on=SLG_P.filter(function(p){if(!SLR[p.id])return o.on.indexOf(p.id)>=0;if(!slgHas(W.R[p.id]))return false;slgPts(p,W.R[p.id],L);return true;});slgTot(L);
-  return slgRank({mon:o.mon,per:per,at:u.at,on:on,off:SLG_P.filter(function(p){return on.indexOf(p)<0;}),L:L});}
-function slgRank(c){c.L.forEach(function(o){o.gap=c.on.filter(function(p){return o.p[p.id]&&p.w-o.p[p.id].pt>0.05;}).sort(function(a,b){return (b.w-o.p[b.id].pt)-(a.w-o.p[a.id].pt);});});
-  c.L.sort(function(a,b){return b.tot-a.tot||a.s.localeCompare(b.s);});c.L.forEach(function(o){o.rk=1+c.L.filter(function(z){return z.tot>o.tot;}).length;});return c;}
-// raw figures: R[param][store] = {v: figure (null = does not apply), x: text}
-function slgRaw(){
-  var R={},M=SSRC.MTD,m=!SLG.err.sale&&M&&M.rows&&M.rows.length?M:null,mon=m?m.month:todayStr().slice(0,7),t=todayStr(),m1=mon+'-01',me=mon+'-'+pad(new Date(+mon.slice(0,4),+mon.slice(5),0).getDate()),mx=nextDay(me),end=t<me?t:me,P={},sp=function(a,b){return fD(a)+' to '+fD(b);},since=function(a){return a>m1?' since '+fD(a):'';};   // m1 to me: the league month
-  SLG_P.forEach(function(p){R[p.id]={};});
-  P.cu=P.bb=sp(m1,end);if(m)P.sale=sp(m.from,m.through);
-  if(m){var A={};m.rows.forEach(function(r){var s=m.stores[r[0]][0],a=A[s]=A[s]||[0,0];a[0]+=r[3];a[1]+=r[5];});
-    Object.keys(A).forEach(function(s){var a=A[s];if(a[1]>0)R.sale[s]={v:a[0]/a[1]-1,x:gp(a[0]/a[1]-1)+' · '+rsL(a[0])+' vs '+rsL(a[1])+' LY',k:gp(a[0]/a[1]-1)};});}
-  var pct=function(v){return Math.round(v*100)+'%';};
-  if(!SLG.err.cu&&CU_SRV){var L=cuLoad().list.filter(function(c){return String(c.due).slice(0,7)===mon;});
-    CTU_ST.forEach(function(x){var s=x[0],n=0,p=0,k={ok:0,late:0,miss:0};L.forEach(function(c){var q=cuSt(c,s);if(q==='na'||q==='pend')return;n++;if(q==='ok'||q==='napp'){p++;k.ok++;}else if(q==='late'){p+=.5;k.late++;}else k.miss++;});
-      if(n)R.cu[s]={v:p/n,x:k.ok+' of '+n+' on time'+(k.late?', '+k.late+' late':'')+(k.miss?', '+k.miss+' not done':''),k:pct(p/n)};});}
-  if(!SLG.err.bb&&BB_SRV){CTU_ST.forEach(function(x){var s=x[0],n=0,p=0,k={ok:0,late:0,redo:0,miss:0};BB_AREAS.forEach(function(a){var d=bbAD(a);if(d.slice(0,7)!==mon)return;var r=bbRec(d,a.id,s);
-      if(!r){if(d<t){n++;k.miss++;}return;}n++;if(r.st==='redo')k.redo++;else if(r.late){p+=.5;k.late++;}else{p++;k.ok++;}});
-      if(n)R.bb[s]={v:p/n,x:k.ok+' of '+n+' on time'+(k.late?', '+k.late+' late':'')+(k.redo?', '+k.redo+' disapproved':'')+(k.miss?', '+k.miss+' not sent':''),k:pct(p/n)};});}
-  var keep=MODE;try{var Zs={},ZF=[];['az','gz','zs'].forEach(function(md){if(!BUILT[md])return;useMode(md);var d0=ST.asOn>m1?ST.asOn:m1,lab={az:'Apps',gz:'GM',zs:'FMCG'}[md];if(d0>me)return;ZF.push([lab,d0]);
-      STORE_LIST.forEach(function(s){var o=openOn(s,d0),q=o-openOn(s,mx);if(!o)return;var z=Zs[s]=Zs[s]||{o:0,t:0,l:[]};z.o+=q;z.t+=o;z.l.push(lab+' '+pc(q/o*100));});});
-    if(ZF.length)P.zs=ZF.every(function(x){return x[1]===ZF[0][1];})?sp(ZF[0][1],end):ZF.map(function(x){return x[0]+' from '+fD(x[1]);}).join(', ')+', to '+fD(end);
-    Object.keys(Zs).forEach(function(s){var z=Zs[s];R.zs[s]={v:z.o/z.t,x:n0(z.o)+' of '+n0(z.t)+' cleared · '+z.l.join(', '),k:pc(z.o/z.t*100)};});
-    if(BUILT.eoss){useMode('eoss');var e0=ST.asOn>m1?ST.asOn:m1;if(e0<=me){P.eoss=sp(e0,end);STORE_LIST.forEach(function(s){var o=openOn(s,e0),q=o-openOn(s,mx);if(o>0)R.eoss[s]={v:q/o,x:n0(q)+' of '+n0(o)+' qty sold'+since(e0),k:pc(q/o*100)};});}}
-  }finally{useMode(keep);ZC={};}
-  if(CDL&&CDL.rows){var C={},Q=(S.data.zs&&S.data.zs.sales)||{},c0=CDL.asOn>m1?CDL.asOn:m1,sum=function(r,a,b){return Object.keys(Q).reduce(function(n,d){var x=d>=a&&d<b&&Q[d][r[0]];return n+((x&&x.arts&&+x.arts[r[1]])||0);},0);};
-    if(c0<=me){P.cdl=sp(c0,end);CDL.rows.forEach(function(r){var o=Math.max(0,r[2]-sum(r,CDL.asOn,c0)),z=C[r[0]]=C[r[0]]||{o:0,q:0};z.o+=o;z.q+=Math.max(0,Math.min(o,sum(r,c0,mx)));});
-     Object.keys(C).forEach(function(s){var z=C[s];if(z.o>0)R.cdl[s]={v:z.q/z.o,x:n0(z.q)+' of '+n0(z.o)+' qty sold'+since(c0),k:pc(z.q/z.o*100)};});}}
-  var B=ttgBase();if(B){var td=ttgDates(B).filter(function(d){return d<t&&d.slice(0,7)===mon&&ttgSaleDay(d);}).pop();
-    if(td){P.ttg=sp(m1,td);B.rows.forEach(function(r){var o=ttgRow(B,r,td),n=+td.slice(8),nb=B.tg0&&r[0] in B.tg0&&B.asOn.slice(0,7)===mon?Math.min(n,+B.asOn.slice(8)-1):0,g=(nb?B.tg0[r[0]]:0)*nb+(+r[3]||0)*(n-nb);if(g>0)R.ttg[o.s]={v:o.mtd/g,x:n0(o.mtd)+' sold vs '+n0(g)+' target till '+fD(td),k:pc(o.mtd/g*100)};});}}
-  var W=slrRaw(mon);Object.assign(R,W.R);Object.assign(P,W.per);
-  return {R:R,mon:mon,m:m,per:P};}
-// points
-function slgHas(Q){return CTU_ST.some(function(x){var r=Q[x[0]];return r&&r.v!==0;});}
-function slgPts(p,Q,L){var V=L.map(function(o){var r=Q[o.s];return r?r.v:null;}).filter(function(v){return v!=null;}),n=V.length;
-  L.forEach(function(o){var r=Q[o.s];if(!r)return;var f,rk=0;if(p.t==='rank'){rk=1+V.filter(function(v){return v-r.v>1e-9;}).length;f=r.z?0:(n-rk+1)/n;}else f=Math.max(0,Math.min(1,r.v));
-    o.p[p.id]={f:f,pt:f*p.w,rk:rk,of:n,x:r.x,k:r.k};o.got+=f*p.w;o.max+=p.w;});}
-function slgTot(L){L.forEach(function(o){o.tot=o.max?Math.round(o.got/o.max*1000+1e-4)/10:0;});}
-function slgCalc(){if(!liveOk())return slgSaved();if(SLG.c&&SLG.cd===S.data)return SLG.c;
-  var W=slgRaw(),R=W.R,on=SLG_P.filter(function(p){return slgHas(R[p.id]);}),L=CTU_ST.map(function(x){return {s:x[0],n:x[1],p:{},got:0,max:0,nw:!!R.sale[CTU_ST[0][0]]&&!R.sale[x[0]]};});
-  on.forEach(function(p){slgPts(p,R[p.id],L);});slgTot(L);
-  SLG.cd=S.data;return SLG.c=slgRank({L:L,on:on,per:W.per,off:SLG_P.filter(function(p){return on.indexOf(p)<0;}),mon:W.mon,m:W.m});}
-function slgCol(f){return f>=.8?['#57CA08','#102a00']:f>=.65?['#6AF50B','#102a00']:f>=.5?['#FFD966','#3a2a00']:f>=.35?['#F4705E','#3b0a03']:['#F04028','#fff'];}
-function slgBar(f){return '<span class="slg-bar"><i style="width:'+(f*100).toFixed(1)+'%;background:'+slgCol(f)[0]+'"></i></span>';}
-function slgN(x){return (Math.round(x*10)/10).toFixed(1);}
-// ----- CTU, ECOM, NPS and Google Review (26 Dec 2026): MTD reports the AM uploads here, kept in ECOM_Uploads with tag __SLR__, one record per report (a new upload replaces the old one) -----
-// Every login gets these records, so store logins work these four parameters out themselves. A report counts only in its own month.
-// record: {k, mon, from, to, day, S:{store:[figures]}}. from/to are blank when the report itself has no dates. day = the day it was uploaded.
-// cols: heading, value, format, d: 1 = higher is better, -1 = lower is better, 0 = information only. rk: the columns the store is ranked on.
-var slrP=function(v){return (v*100).toFixed(1)+'%';},slrQ=function(a,b){return b?a/b:0;},slrAvg=function(a){var n=a.reduce(function(x,y){return x+y;},0);return n?a.reduce(function(x,y,i){return x+y*(i+1);},0)/n:null;};
-var SLR={
- ctu:{n:'CTU',tm:'00:10',rk:[0,1,2],cols:[['Cashtill adherence',function(a){return a[0];},slrP,1],['Amber counters (>12)',function(a){return a[1];},slrP,-1],['Red counters (>15)',function(a){return a[2];},slrP,-1]],
-  x:function(a){return 'Adherence '+slrP(a[0])+' · amber '+slrP(a[1])+' · red '+slrP(a[2]);},k:function(a){return slrP(a[2])+' red';},
-  sum:function(L){return [0,1,2].map(function(i){return L.reduce(function(n,a){return n+a[i];},0)/L.length;});}},
- ecom:{n:'ECOM',tm:'00:11',rk:[2,4,6,9],cols:[['Orders',function(a){return a[0];},n0,0],['Packing >45 min',function(a){return a[1];},n0,0],['Packing >45 min %',function(a){return slrQ(a[1],a[0]);},slrP,-1],['Cancelled',function(a){return a[2];},n0,0],['Cancelled %',function(a){return slrQ(a[2],a[0]);},slrP,-1],
-   ['Delta qty',function(a){return a[3];},n0,0],['Delta %',function(a){return a[4];},slrP,-1],['Delivered',function(a){return a[5];},n0,0],['Delayed',function(a){return a[6];},n0,0],['Delayed %',function(a){return slrQ(a[6],a[5]);},slrP,-1]],
-  x:function(a){return 'Packing >45 min '+slrP(slrQ(a[1],a[0]))+' · cancelled '+slrP(slrQ(a[2],a[0]))+' · delta '+slrP(a[4])+' · delayed '+slrP(slrQ(a[6],a[5]));},k:function(a){return slrP(slrQ(a[2],a[0]))+' cancel';},
-  sum:function(L,tot){return tot;}},
- nps:{n:'NPS',tm:'00:12',rk:[4],cols:[['Responses',function(a){return a[0];},n0,0],['Very likely (9-10)',function(a){return a[1];},n0,0],['Likely (7-8)',function(a){return a[2];},n0,0],['Unlikely (1-6)',function(a){return a[3];},n0,0],['NPS',function(a){return slrQ(a[1]-a[3],a[0]);},slrP,1]],
-  x:function(a){return 'NPS '+slrP(slrQ(a[1]-a[3],a[0]))+' from '+n0(a[0])+' responses';},k:function(a){return slrP(slrQ(a[1]-a[3],a[0]));}},
- grv:{n:'Google Review',tm:'00:13',rk:[7],cols:[1,2,3,4,5].map(function(i){return [i+'★',function(a){return a[i-1];},n0,0];}).concat([['Total',function(a){return a[0]+a[1]+a[2]+a[3]+a[4];},n0,0],['Average',function(a){return slrAvg(a);},function(v){return v==null?'–':v.toFixed(1);},0],['Good minus bad',function(a){return a[3]+a[4]-a[0]-a[1];},n0,1]]),
-  x:function(a){var g=slrAvg(a),n=a[0]+a[1]+a[2]+a[3]+a[4];return n?n+' review'+(n>1?'s':'')+', average '+g.toFixed(1)+' · '+(a[3]+a[4])+' good, '+(a[0]+a[1])+' bad':'No review';},k:function(a){var g=slrAvg(a);return g==null?'None':g.toFixed(1)+'★ ('+(a[0]+a[1]+a[2]+a[3]+a[4])+')';},
-  none:[0,0,0,0,0]}};
-function slrRec(k,mon){return ((S.data&&S.data.slrUp)||[]).map(function(x){return x.st.slr;}).filter(function(o){return o.k===k&&o.mon===mon;}).slice(-1)[0];}
-function slrPer(o){return o.to?fD(o.from)+' to '+fD(o.to):'MTD report of '+fD(o.day);}
-// place of a store on one column, as a share: best = 1, last of 20 = 0.05. Compared as shown (one decimal of a %), so equal figures get an equal place
-function slrR(v){return Math.round(v*1000)/1000;}
-function slrShare(k,o,ci){var c=SLR[k].cols[ci],V={},A=[];CTU_ST.forEach(function(x){var a=o.S[x[0]]||SLR[k].none;if(a){V[x[0]]=slrR(c[1](a))*c[3];A.push(V[x[0]]);}});
-  var F={};Object.keys(V).forEach(function(s){F[s]=(A.length-A.filter(function(v){return v-V[s]>1e-9;}).length)/A.length;});return F;}
-function slrRaw(mon){var R={},P={};Object.keys(SLR).forEach(function(k){R[k]={};var o=slrRec(k,mon),D=SLR[k];if(!o)return;P[k]=slrPer(o);var F=D.rk.map(function(ci){return slrShare(k,o,ci);});
-   CTU_ST.forEach(function(x){var s=x[0],a=o.S[s]||D.none;if(!a)return;var v=D.rk.length>1?F.reduce(function(n,f){return n+f[s];},0)/F.length:slrR(D.cols[D.rk[0]][1](a)),z=k==='grv'&&v<=0;
-    R[k][s]={v:z?0:v,z:z,x:D.x(a),k:D.k(a)};});});return {R:R,per:P};}
-function slrSort(i){var q=S.slrSo||[-1,1];S.slrSo=[i,q[0]===i?-q[1]:1];var b=document.querySelector('.slg-mx'),x=b?b.scrollLeft:0;render();b=document.querySelector('.slg-mx');if(b)b.scrollLeft=x;}
-// detail table of one report: first tap on a heading = best (or highest) on top, second tap = worst on top
-function slrView(c,k){var D=SLR[k],o=slrRec(k,c.mon),p=SLG_P.filter(function(y){return y.id===k;})[0];if(!o){S.slgAct=0;return vSlgMx(c);}
-  var q=S.slrSo||[-1,1],F={},L=c.L.filter(function(x){return x.p[k];}),val=function(x,i){return D.cols[i][1](o.S[x.s]||D.none);};D.cols.forEach(function(y,i){if(y[3])F[i]=slrShare(k,o,i);});
-  L.sort(function(a,b){if(q[0]<0)return q[1]*(a.p[k].rk-b.p[k].rk)||a.s.localeCompare(b.s);var d=D.cols[q[0]][3]||1;return q[1]*d*((val(b,q[0])||0)-(val(a,q[0])||0))||a.p[k].rk-b.p[k].rk;});
-  var A=L.map(function(x){return o.S[x.s]||D.none;}),T=D.sum?D.sum(A,o.tot):A[0].map(function(_,i){return A.reduce(function(n,a){return n+a[i];},0);}),ar=function(i){return q[0]===i?(q[1]>0?' ▼':' ▲'):'';},
-   th=function(i,n,w){return '<th class="s" aria-sort="'+(q[0]===i?(q[1]>0?'descending':'ascending'):'none')+'" onclick="slrSort('+i+')">'+n+ar(i)+(w?'<br><span style="font-weight:400">'+w+'</span>':'')+'</th>';};
-  return slgChips(c)+'<div id="slgSnap">'+slgHead(c,D.n.toUpperCase())+'<div class="card"><p class="slg-nt" style="margin-top:0"><b>'+D.n+', '+slrPer(o)+'.</b> '+p.d+'</p><div class="tw slg-mx"><table><thead><tr><th class="l">Store</th>'+th(-1,'Points','of '+p.w)+D.cols.map(function(y,i){return th(i,y[0]);}).join('')+'</tr></thead><tbody>'+
-   L.map(function(x){var y=x.p[k],b=slgCol(y.f);return '<tr><td class="l"><b>'+y.rk+'. '+esc(x.n)+'</b> <span class="sub">'+x.s+'</span></td><td><span class="cl" style="background:'+b[0]+';color:'+b[1]+'">'+slgN(y.pt)+'</span></td>'+D.cols.map(function(z,i){var v=z[2](val(x,i));if(!z[3])return '<td>'+v+'</td>';var g=slgCol(D.rk.length>1?F[i][x.s]:y.f);return '<td><span class="cl" style="background:'+g[0]+';color:'+g[1]+'">'+v+'</span></td>';}).join('')+'</tr>';}).join('')+
-   (T?'<tr><td class="l"><b>All stores</b></td><td></td>'+D.cols.map(function(z){return '<td><b>'+z[2](z[1](T))+'</b></td>';}).join('')+'</tr>':'')+'</tbody></table></div></div></div>';}
-// ----- reading the four files (AM) -----
-var SLRU=null;
-function slrDay(v){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v)||null;if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);m=/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/.exec(v);return m?m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]):'';}
-function slrBack(d){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);}
-function slrGuess(){var t=todayStr();return (+t.slice(8)===1?slrBack(t):t).slice(0,7);}   // reports without dates: this month, on the 1st the month just closed
-function slrParse(wb,name){var g=function(sh){return XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:null});},num=function(v){return parseFloat(String(v==null?'':v).replace(/[,%]/g,''))||0;},st=function(v){v=String(v||'').trim().toUpperCase();return CTU_ST.some(function(x){return x[0]===v;})?v:'';},
-   o={S:{},from:'',to:'',day:todayStr(),mon:slrGuess()};
-  if(wb.Sheets['Store Date-wise']){var G=g(wb.Sheets['Store Date-wise']),h=G[1],n=Math.floor((h.length-4)/3),ds=h.slice(4,4+n).map(function(d){return ctuYmd(d);});o.k='ctu';o.to=ds[n-1];o.mon=o.to.slice(0,7);var ix=[];ds.forEach(function(d,i){if(d.slice(0,7)===o.mon)ix.push(i);});o.from=ds[ix[0]];
-    G.slice(2).forEach(function(r){var s=st(r[2]);if(!s)return;var a=[0,1,2].map(function(b){var V=ix.map(function(i){return r[4+b*n+i];}).filter(function(v){return v!=null&&v!==''&&!isNaN(+v);});return V.length?Math.round(V.reduce(function(x,y){return x+ +y;},0)/V.length*1e5)/1e5:null;});if(a.indexOf(null)<0)o.S[s]=a;});}
-  else{var Q=g(wb.Sheets[wb.SheetNames[0]]),hi=-1,H=[];Q.slice(0,10).some(function(r,i){var z=r.map(function(x){return String(x==null?'':x).toLowerCase().replace(/\s+/g,' ').trim();});if(z.some(function(x){return x==='store'||x==='site code';})){hi=i;H=z;return true;}});
-    var col=function(re){for(var i=0;i<H.length;i++)if(re.test(H[i]))return i;return -1;},C,need=function(a){if(a.indexOf(-1)>=0)throw new Error('some columns are missing');return a;},R=Q.slice(hi+1);
-    if(hi>=0&&col(/^orders received/)>=0){o.k='ecom';C=need([col(/^orders received/),col(/^packing >/),col(/^orders cancelled/),col(/^delta qty/),col(/^% delta/),col(/^orders delivered/),col(/^delayed$/)]);var c0=col(/^site code/),row=function(r){return C.map(function(i,j){var v=num(r[i]);return j===4?Math.round((/%/.test(String(r[i]))?v/100:v)*1e5)/1e5:v;});};
-      R.forEach(function(r){var s=st(r[c0]);if(s)o.S[s]=row(r);else if(/^grand total/i.test(String(r[0]||'')))o.tot=row(r);});}
-    else if(hi>=0&&col(/^very likely/)>=0){o.k='nps';C=need([col(/^total responses/),col(/^very likely/),col(/^likely/),col(/^unlikely/)]);var cs=col(/^store$/),cd=need([col(/^date/)])[0],L=R.filter(function(r){return st(r[cs]);}).map(function(r){return [st(r[cs]),slrDay(String(r[cd])),r];}),D=L.map(function(x){return x[1];}).filter(Boolean).sort();
-      if(!D.length)throw new Error('the dates could not be read');o.to=D[D.length-1];o.mon=o.to.slice(0,7);o.from=D.filter(function(d){return d.slice(0,7)===o.mon;})[0];
-      L.forEach(function(x){if(x[1].slice(0,7)!==o.mon)return;var a=o.S[x[0]]=o.S[x[0]]||[0,0,0,0];C.forEach(function(i,j){a[j]+=num(x[2][i]);});});Object.keys(o.S).forEach(function(s){if(!o.S[s][0])delete o.S[s];});}
-    else if(hi>=0&&col(/^1 ?(★|star)/)>=0){o.k='grv';C=need([1,2,3,4,5].map(function(i){return col(new RegExp('^'+i+' ?(★|star)'));}));var cg=col(/^store$/);R.forEach(function(r){var s=st(r[cg]);if(s)o.S[s]=C.map(function(i){return num(r[i]);});});}
-    else throw new Error('this is not a CTU, ECOM, NPS or Google Review report');}
-  if(!Object.keys(o.S).length)throw new Error('no store rows (HJxx) found');o.file=name;return o;}
-function slrPick(fs){fs=[].slice.call(fs||[]);if(!fs.length)return;SLRU={busy:1,L:[],err:[]};render();
-  xlLoad().then(function(){return Promise.all(fs.map(function(f){return f.arrayBuffer().then(function(b){var o=slrParse(/\.csv$/i.test(f.name)?XLSX.read(new TextDecoder().decode(b).replace(/^\uFEFF/,''),{type:'string',raw:true}):XLSX.read(b,{type:'array'}),f.name),i=-1;
-     SLRU.L.forEach(function(x,j){if(x.k===o.k)i=j;});if(i<0)SLRU.L.push(o);else if(o.to>=SLRU.L[i].to)SLRU.L[i]=o;   // several weekly CTU files: the latest one has all days
-    }).catch(function(e){SLRU.err.push(f.name+': '+((e&&e.message)||e));});}));}).catch(function(e){SLRU.err.push((e&&e.message)||String(e));}).then(function(){SLRU.busy=0;render();});}
-function slrPrev(){var U=SLRU;if(!U)return '';if(U.busy)return '<div class="card">'+(U.busy===2?'Uploading…':'Reading the reports…')+'</div>';
-  var m0=todayStr().slice(0,7),m1=slrBack(m0+'-01').slice(0,7);
-  return '<div class="card" style="margin-bottom:12px">'+(U.err.length?'<div class="slg-warn" role="alert">'+U.err.map(function(e){return esc(e);}).join('<br>')+'</div>':'')+
-   U.L.map(function(o,i){return '<p style="margin:6px 0"><b>'+SLR[o.k].n+'</b> · '+Object.keys(o.S).length+' stores · '+(o.to?slrPer(o):'<label style="display:inline;margin:0;font-size:inherit">MTD of <select style="width:auto;display:inline-block;padding:4px 8px" onchange="SLRU.L['+i+'].mon=this.value">'+[m0,m1].map(function(m){return '<option value="'+m+'"'+(m===o.mon?' selected':'')+'>'+slgMon(m)+'</option>';}).join('')+'</select></label>')+' <span class="sub">'+esc(o.file)+'</span></p>';}).join('')+
-   '<div style="display:flex;gap:8px;margin-top:10px">'+(U.L.length?'<button class="btn sm" onclick="slrSend()">Upload for all stores</button>':'')+'<button class="btn ghost sm" onclick="SLRU=null;render()">'+(U.L.length?'Cancel':'Close')+'</button></div></div>';}
-function slrSnap(o){return {date:'2099-12-30',time:SLR[o.k].tm,file:o.file,zname:SLR_TAG,st:{slr:{k:o.k,mon:o.mon,from:o.from,to:o.to,day:o.day,S:o.S,tot:o.tot}}};}
-function slrSend(){var U=SLRU;if(!U||U.busy)return;U.busy=2;U.err=[];render();var left=[];
-  U.L.reduce(function(p,o){return p.then(function(){var s=slrSnap(o);return api('ecomUpload',{snap:s,at:nowStr()}).then(function(){S.data.slrUp=(S.data.slrUp||[]).filter(function(x){return x.st.slr.k!==o.k;}).concat([s]);}).catch(function(e){left.push(o);U.err.push(SLR[o.k].n+' could not be uploaded: '+(e.message||e));});});},Promise.resolve())
-  .then(function(){SLG.c=null;if(left.length){U.L=left;U.busy=0;}else{SLRU=null;toast('Reports uploaded. The ranking is updated for all stores.');}render();});}
-function slgMon(m){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5,7)-1]+' '+m.slice(0,4);}
-function slgTap(s){SLG.open=SLG.open===s?'':s;var y=window.scrollY;render();window.scrollTo(0,y);}
-function slgPod(s){SLG.open=s;render();var e=$('slg_'+s);if(e)e.scrollIntoView({block:'center'});}
-function slgSort(k){SLG.sort=k;var b=document.querySelector('.slg-mx'),x=b?b.scrollLeft:0;render();b=document.querySelector('.slg-mx');if(b)b.scrollLeft=x;}
-function slgHead(c,t){return '<div class="snaponly snaphead" style="margin-bottom:10px"><b>STORE LEAGUE · '+t+' · '+slgMon(c.mon).toUpperCase()+' MTD</b><span>'+fDay(todayStr())+'</span></div>';}
-function slgDet(c,o){return '<div class="slg-det">'+c.on.map(function(p){var q=o.p[p.id];
-    return q?'<div><b>'+p.n+'</b><span class="v">'+esc(q.x)+(q.rk?(q.x?' · rank ':'Rank ')+q.rk+' of '+q.of:'')+'</span>'+slgBar(q.f)+'<span class="q">'+slgN(q.pt)+' / '+p.w+'</span></div>':'<div><b>'+p.n+'</b><span class="v">Does not apply, not counted</span><span></span><span class="q">–</span></div>';}).join('')+
-   (o.gap.length?'<p><b>Work on first:</b> '+o.gap.slice(0,3).map(function(p){return p.n+' ('+slgN(p.w-o.p[p.id].pt)+' points lost)';}).join(', ')+'.</p>':'')+'</div>';}
-function vSlgLg(c){var md=['#F5C542','#C9D1DC','#E0A070'];
-  return '<div id="slgSnap">'+slgHead(c,'ALL STORES')+'<div class="slg-pod">'+c.L.slice(0,3).map(function(o,i){return '<button onclick="slgPod(\''+o.s+'\')"><span class="slg-md" style="background:'+md[Math.min(o.rk,3)-1]+'">'+o.rk+'</span><span class="n"><b>'+esc(o.n)+'</b><span>'+o.s+(o.nw?' · new store':'')+'</span></span><span class="p">'+slgN(o.tot)+'</span></button>';}).join('')+'</div>'+
-   '<div class="card"><div class="slg-row hd"><span class="rk">Rank</span><span>Store</span><span>Score out of 100</span><span class="pt" style="font-size:12px">Points</span><span>Most points lost in</span><span></span></div>'+
-   c.L.map(function(o){var on=SLG.open===o.s,g=o.gap[0];return '<button class="slg-row" id="slg_'+o.s+'" aria-expanded="'+on+'" onclick="slgTap(\''+o.s+'\')"><span class="rk">'+o.rk+'</span><span class="nm"><b>'+esc(o.n)+'</b> <span class="sub">'+o.s+'</span>'+(o.nw?'<span class="slg-nw">New store</span>':'')+(o.s===slgMine()?'<span class="slg-nw">Your store</span>':'')+'</span>'+slgBar(o.tot/100)+'<span class="pt">'+slgN(o.tot)+'</span><span class="gap">'+(g?'<span class="mo">Most lost: </span>'+g.n+' (−'+slgN(g.w-o.p[g.id].pt)+')':'')+'</span><span class="ar nosnap">'+(on?'▾':'▸')+'</span></button>'+(on?slgDet(c,o):'');}).join('')+'</div></div>';}
-function vSlgMx(c){if(SLR[S.slgAct])return slrView(c,S.slgAct);var k=SLG.sort,act=S.slgAct,p0=c.on.some(function(p){return p.id===k;})?k:'tot',L=c.L.slice();if(p0!=='tot')L.sort(function(a,b){var x=a.p[p0],y=b.p[p0];return (y?y.f:-1)-(x?x.f:-1)||a.rk-b.rk;});
-  var th=function(id,n,w){return '<th class="s" aria-sort="'+(p0===id?'descending':'none')+'" onclick="slgSort(\''+id+'\')">'+n+'<br><span style="font-weight:400">'+w+(p0===id?' ▼':'')+'</span></th>';};
-  return slgChips(c)+
-   '<div id="slgSnap">'+slgHead(c,'PARAMETER-WISE')+'<div class="card"><div class="tw slg-mx"><table><thead><tr><th class="l">Store</th>'+th('tot','Total','of 100')+c.on.map(function(p){return th(p.id,p.n,'of '+p.w);}).join('')+'</tr></thead><tbody>'+
-   L.map(function(o){return '<tr><td class="l"><b>'+o.rk+'. '+esc(o.n)+'</b> <span class="sub">'+o.s+'</span></td><td><b>'+slgN(o.tot)+'</b></td>'+c.on.map(function(p){var q=o.p[p.id];if(!q)return '<td class="sub">–</td>';var b=slgCol(q.f);return '<td><span class="cl" style="background:'+b[0]+';color:'+b[1]+'">'+(act?q.k:slgN(q.pt))+'</span></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></div></div>';}
-function slgChips(c){var a=S.slgAct||0;return '<div class="fltbar"><span class="sub">Show:</span>'+[[0,'Points'],[1,'Actual figures']].concat(c.on.filter(function(p){return SLR[p.id];}).map(function(p){return [p.id,p.n];})).map(function(x){return '<button class="chipbtn'+(a===x[0]?' on':'')+'" onclick="S.slgAct='+(typeof x[0]==='number'?x[0]:"\'"+x[0]+"\'")+';S.slrSo=null;render()">'+x[1]+'</button>';}).join('')+'<span class="sub">Tap a heading to sort</span></div>';}
-function vSlgHow(c){return '<div id="slgSnap">'+slgHead(c,'HOW POINTS WORK')+'<div class="card"><div class="tw slg-how"><table><thead><tr><th class="l">Parameter</th><th>Points</th><th class="l">What is counted</th><th class="l">Dates counted</th><th class="l">How points are given</th></tr></thead><tbody>'+
-   SLG_P.map(function(p){return '<tr><td class="l"><b>'+p.n+'</b></td><td><b>'+p.w+'</b></td><td class="l w">'+p.d+'<span class="mo"> <b>'+(p.t==='rank'?'By store rank.':'By % done.')+'</b><br>'+(c.per[p.id]||'')+'</span></td><td class="l w">'+(c.per[p.id]||'–')+'</td><td class="l w">'+(p.t==='rank'?'By store rank':'By % done')+(c.off.indexOf(p)>=0?' <span class="slg-nw">No data, not counted now</span>':'')+'</td></tr>';}).join('')+
-   '<tr><td class="l"><b>Total</b></td><td><b>'+SLG_P.reduce(function(a,p){return a+p.w;},0)+'</b></td><td></td><td></td><td></td></tr></tbody></table></div>'+
-   '<p class="slg-nt"><b>By store rank:</b> the best store gets full points and every place below loses an equal step. <b>By % done:</b> 80% done gives 80% of the points.</p>'+
-   '<p class="slg-nt"><b>New stores:</b> they have no last year sale, so sales growth is left out and their score is worked out of the other points, then shown out of 100.</p>'+
-   '<p class="slg-nt"><b>Month to date:</b> every parameter counts from the 1st of the month and starts again next month. Where a stock or article list came in after the 1st, that parameter counts from the date of its list. The new month opens once the sale of the 1st is added to MTD; till then the final table of last month stays.</p></div></div>';}
-function renderSlg(){$('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Store League';$('tabs').classList.remove('hidden');
-  $('tabs').innerHTML=[['lg','League'],['mx','Parameter-wise'],['how','How points work']].map(function(x){return '<button class="tab'+(SLG.tab===x[0]?' on':'')+'" onclick="SLG.tab=\''+x[0]+'\';render();window.scrollTo(0,0)">'+x[1]+'</button>';}).join('');
-  var am=liveOk();if(am&&!SLG.ok){slgLoad();$('view').innerHTML='<div class="glass pad">Loading Store League…</div>';return;}
-  var c=slgCalc();if(!c){$('view').innerHTML='<div class="glass pad">Store League is not ready yet. Please check again later.</div>';return;}
-  var er=!am?[]:SLG_P.filter(function(p){return SLG.err[p.id];});
-  $('view').innerHTML='<div class="slg"><div class="toolbar"><b>'+slgMon(c.mon)+' MTD</b>'+(c.at?'<span class="sub">Updated '+fD(c.at.slice(0,10))+', '+fT(c.at)+'</span>':'')+'<span class="snapbtns" style="margin-left:auto">'+(am?'<button class="btn ghost sm" onclick="$(\'slrFile\').click()">⬆ Upload reports</button><input type="file" id="slrFile" multiple accept=".xlsx,.xls,.csv" class="hidden" onchange="slrPick(this.files)"> ':'')+'<button class="btn ghost sm" onclick="slgRefresh()">↻ Refresh</button> <button class="btn sm" onclick="snapshot(\'slgSnap\',\'Store-League\')">📷 Snapshot</button></span></div>'+
-   (am?slrPrev():'')+(er.length?'<div class="slg-warn" role="alert"><b>Could not load '+er.map(function(p){return p.n;}).join(', ')+'.</b> The ranking below is without it. Tap Refresh to try again.</div>':'')+
-   (!c.on.length?'<div class="card">No data yet for this month.</div>':SLG.tab==='mx'?vSlgMx(c):SLG.tab==='how'?vSlgHow(c):vSlgLg(c))+'</div>';}
-(function(){var bs=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.slgUp=e.filter(function(x){return x.zname===SLG_TAG;});d.slrUp=e.filter(function(x){return x.zname===SLR_TAG&&x.st&&x.st.slr;});d.ecom=e.filter(function(x){return x.zname!==SLG_TAG&&x.zname!==SLR_TAG;});return bs(d);};
- // AM: work the league out in the background when the portal opens and after a sale file upload, at most every 20 minutes otherwise, so store logins stay current
- var ba=applyData;applyData=function(d,cached){var r=ba.apply(this,arguments);if(!cached&&liveOk()){var k=(lastUpload()||{}).at||'',n=Date.now();if(SLG.bk!==k||n-(SLG.bt||0)>12e5){SLG.bk=k;SLG.bt=n;setTimeout(slgLoad,3000);}}return r;};
- var b0=render0;render0=function(){if(S.view==='slg'&&S.user&&!slgOk())S.view='home';if(S.view!=='slg'||!S.data)return b0.apply(this,arguments);ZC={};renderSlg();};
- var bh=vHome;vHome=function(){var h=bh();if(!slgOk())return h;
-  var tl='<button class="tile glass" onclick="openSlg()"><div class="ic" style="background:#0E8C7F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.5 21c0-2 1-3 2.5-3s2.5 1 2.5 3"/></svg></div><h3>Store League</h3><p>All 20 stores ranked on sales growth, communication, Brilliant Basics, zero sale and more.</p></button>';
-  var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
- var bc=snapCaption;snapCaption=function(){return S.view==='slg'?'Store League · '+({lg:'All stores',mx:'Parameter-wise'+(SLR[S.slgAct]?' · '+SLR[S.slgAct].n:''),how:'How points work'})[SLG.tab]+' · '+fD(todayStr()):bc.apply(this,arguments);};
- var br=render;render=function(){var r=br.apply(this,arguments);if(S.view==='slg')setBand();return r;};})();
-</script>
-<style>
 .cu .rm-box{padding:12px 14px;font-size:14px;line-height:1.5}.cu .rm-box ol{margin:6px 0 0;padding-left:20px}.cu .rm-box li{margin:3px 0}
 .cu .rm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cu .rm-btns .cu-cbtn{padding:10px 16px;font-size:14px}
 .cu .rm-msg{margin-top:8px;border:1px solid var(--cl);border-radius:10px;background:#fafafa;padding:10px 12px;font-size:13px;white-space:pre-line}.cu .rm-msg b{display:block;font-size:14px}
@@ -4611,38 +3842,14 @@ function rmGo(st){if(!/^[A-Z]{2}\d{2}$/.test(st||''))return;RM.open=st;if(S.user
 })();
 </script>
 <script>
-// ===== SURF EXCEL 7KG TRACKER (29 Dec) – Daily KPI's Trackers, same working as Tata Tea Gold =====
+// ===== SURF EXCEL 7KG in Today's Agenda (29 Dec), same working as Tata Tea Gold; its own tracker was removed on 31 Dec =====
 // Stock and daily target per store come from the "Surf Excel-7kg" sheet of Ajay's Excel (agRead), kept in ECOM_Uploads with tag __SRF__.
 // Day sale comes from the sale file uploads (article SRF_ART). Stock = opening stock of asOn, less every sale from asOn.
-var SRF_TAG='__SRF__',SFP={d:'',so:'asc'},SRF_IC='<path d="M6 8h12l1 13H5L6 8z"/><path d="M8 8V4h8v4"/><path d="M9 14c1 1 2 1 3 0s2-1 3 0"/>';
+var SRF_TAG='__SRF__';
 (function(){var b=ctuSplit;ctuSplit=function(d){var e=d.ecom||[];d.srfUp=e.filter(function(x){return x.zname===SRF_TAG;});d.ecom=e.filter(function(x){return x.zname!==SRF_TAG;});return b(d);};})();
 function srfBase(){var U=((S.data&&S.data.srfUp)||[]).filter(function(x){return x.st&&x.st.srf;}),u=U[U.length-1];return u?{asOn:u.st.srf.asOn,rows:u.st.srf.rows,at:u.at,by:u.by}:null;}
-function srfDates(B){var k=[],t=todayStr();for(var d=B.asOn;d<=t;d=nextDay(d))k.push(d);return k.length?k:[B.asOn];}
-function srfRow(B,r,d){var o={s:r[0],name:r[1],tgt:+r[3]||0,sold:0},q=agQty(d,r[0],SRF_ART);for(var x=B.asOn;x<d;x=nextDay(x))o.sold+=agQty(x,r[0],SRF_ART)||0;
-  o.has=q!=null;o.sale=q||0;o.open=Math.max(0,(+r[2]||0)-o.sold);o.bal=Math.max(0,o.open-o.sale);o.sold+=o.sale;o.ach=o.tgt?o.sale/o.tgt*100:0;o.days=o.tgt?o.bal/o.tgt:0;return o;}
-function openSrf(){SFP.d=todayStr();S.view='srf';render();window.scrollTo(0,0);}
-function srfPick(d){var t=todayStr();SFP.d=SFP.d===d?t:d;render();}
-function agUpBtn(t){return upOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ '+t+'<input type="file" accept=".xlsx,.xls" style="position:absolute;width:1px;height:1px;opacity:0" onchange="agRead(this.files[0])"></label>':'';}
-function srfDay(x){return x<3?['#F4705E','#3b0a03']:x<7?['#FFD966','#3a2a00']:['#57CA08','#102a00'];}
-function srfTot(R){var T={open:0,tgt:0,sale:0,bal:0,sold:0};R.forEach(function(r){Object.keys(T).forEach(function(k){T[k]+=r[k];});});T.ach=T.tgt?T.sale/T.tgt*100:0;T.days=T.tgt?T.bal/T.tgt:0;T.has=R.some(function(r){return r.has;});return T;}
-function vSrf(){var B=srfBase();
-  if(!B)return '<div class="glass pad"><b>The Surf Excel 7kg stock and target list is not uploaded yet.</b><div class="sub" style="margin:6px 0 10px">'+(upOk()?'Upload the Excel with the sheet Surf Excel-7kg (Store, Art Number, Stock Qty, TGT).':'It shows here once the list is uploaded.')+'</div>'+agUpBtn('Stock and target Excel')+'</div>';
-  var ds=srfDates(B);if(ds.indexOf(SFP.d)<0)SFP.d=ds[ds.length-1];var d=SFP.d,R=B.rows.map(function(r){return srfRow(B,r,d);}),T=srfTot(R),so=SFP.so,c=ttgCol(T.ach);
-  var met=R.filter(function(r){return r.tgt&&r.sale>=r.tgt;}).length,low=R.filter(function(r){return r.tgt&&r.days<3;}).length,chip=function(x){var k=srfDay(x);return '<span class="chip" style="background:'+k[0]+';color:'+k[1]+'">'+x.toFixed(1)+'</span>';};
-  R.sort(function(a,b){return so==='site'?a.s.localeCompare(b.s):(so==='desc'?b.ach-a.ach:a.ach-b.ach)||a.s.localeCompare(b.s);});
-  var q3s=last3().map(function(x){return agUp(x)?B.rows.reduce(function(t,r){return t+agQty(x,r[0],SRF_ART);},0):null;}),qs=function(o,q){return o.has?n0(q):'–';};
-  var cells=function(r,b){var w=function(x){return b?'<b>'+x+'</b>':x;};return '<td>'+w(n0(r.open))+'</td><td>'+w(n0(r.tgt))+'</td><td><b>'+qs(r,r.sale)+'</b></td><td>'+(r.has?ttgChip(r.ach):'–')+'</td><td>'+w(n0(r.bal))+'</td><td>'+w(n0(r.sold))+'</td><td>'+(r.tgt?chip(r.days):'–')+'</td>';};
-  var kp=function(l,v,n,x){return '<div class="kpi glass'+(x?' pk':'')+'"><span>'+l+'</span><b>'+v+'</b><span>'+n+'</span></div>';};
-  return '<div class="toolbar"><select aria-label="Date" onchange="SFP.d=this.value;render()">'+ds.slice(-8).reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+(agUp(x)?'':' – no sale upload yet')+'</option>';}).join('')+'</select><span class="sub" style="margin-left:auto">Opening stock of '+fD(B.asOn)+(B.by?' · list by '+esc(B.by):'')+'</span><span class="snapbtns">'+agUpBtn('New list')+' <button class="btn sm" onclick="snapshot(\'srfSnap\',\'Surf-Excel-7kg\')">📷 Snapshot</button> <button class="btn ghost sm" onclick="srfXl()">⬇ Excel</button></span></div>'+
-   '<div class="fltbar"><span class="sub">Sort Ach %:</span>'+[['asc','Low → High'],['desc','High → Low'],['site','By site']].map(function(o){return '<button class="chipbtn'+(so===o[0]?' on':'')+'" onclick="SFP.so=\''+o[0]+'\';render()">'+o[1]+'</button>';}).join('')+win3(q3s,{sel:d,can:function(x){return ds.indexOf(x)>=0;},fn:'srfPick'})+'</div>'+
-   '<div id="srfSnap"><div class="kpis">'+kp('OPENING STOCK',n0(T.open),'Previous sale deducted')+kp('DAY TARGET',n0(T.tgt),'Per store, from the list')+kp('DAY SALE QTY',qs(T,T.sale),T.has?met+' of '+R.length+' stores met target':'No sale upload yet')+kp('ACH %','<span style="font-size:inherit;color:'+c[0]+'">'+(T.has?pc(T.ach):'–')+'</span>','Sale ÷ target')+kp('BALANCE STOCK',n0(T.bal),low+' stores under 3 days',1)+kp('TOTAL SOLD',n0(T.sold),'From '+fD(B.asOn))+'</div>'+
-   '<div class="glass pad"><div class="snaphead"><b>SURF EXCEL 7KG · STORE-WISE</b><span>'+fDay(d)+'</span></div><div class="tw"><table><thead><tr><th>Site</th><th style="text-align:left">Store</th><th>Opening Stock</th><th>Day Target</th><th>Day Sale</th><th style="cursor:pointer" onclick="SFP.so=SFP.so===\'asc\'?\'desc\':\'asc\';render()" title="Tap to sort">Ach % '+(so==='desc'?'▼':so==='asc'?'▲':'⇅')+'</th><th>Balance Stock</th><th>Sold since '+fD(B.asOn)+'</th><th>Days of stock</th></tr></thead><tbody>'+
-   R.map(function(r){return '<tr><td><b>'+esc(r.s)+'</b></td><td style="text-align:left">'+esc(r.name)+'</td>'+cells(r)+'</tr>';}).join('')+'</tbody><tfoot><tr><td colspan="2" style="text-align:left"><b>Total</b></td>'+cells(T,1)+'</tr></tfoot></table></div>'+
-   '<div class="sub" style="margin-top:8px">Day sale comes from the sale file uploads (article '+SRF_ART+'). Days of stock = balance stock ÷ daily target.</div></div></div>';}
-function srfXl(){if(typeof XLSX==='undefined'){toast('Loading Excel tools…');xlLoad().then(srfXl).catch(function(e){toast(e.message||'Excel tools could not load');});return;}var B=srfBase();if(!B)return;var d=SFP.d;
-  var L=[['Store','Store Name','Art Number','Art Name','Opening Stock','Day TGT','Day Sale','ACH %','Balance Stock','Total Sold']].concat(B.rows.map(function(r){var o=srfRow(B,r,d);return [o.s,o.name,SRF_ART,'SURF EXCEL-DT_PWDR-EASY WASH-7KG',o.open,o.tgt,o.has?o.sale:'',o.has&&o.tgt?Math.round(o.ach*10)/1000:'',o.bal,o.sold];}));
-  var ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[7,28,12,36,13,9,9,8,13,10].map(function(w){return {wch:w};});for(var i=2;i<=L.length;i++){var c=ws['H'+i];if(c)c.z='0.0%';}
-  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Surf Excel 7kg');try{XLSX.writeFile(wb,'Surf_Excel_7kg_'+d.slice(8,10)+'_'+MON[+d.slice(5,7)-1]+'.xlsx');}catch(e){toast('Download not available here');}}
+// one store of a list on day d: target and sale of article a (has: a sale file is in for that day)
+function agRow(r,d,a){var q=agQty(d,r[0],a);return {tgt:+r[3]||0,sale:q||0,has:q!=null};}
 // AM: an Excel with store lists (Store, Art Number, Stock Qty, TGT) for Tata Tea Gold 500g and / or Surf Excel 7kg, any sheet names
 function agLists(wb,file){var L={};wb.SheetNames.forEach(function(n){var g=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),hi=-1,c;
    g.slice(0,10).some(function(r,i){var h=r.map(function(x){return String(x).trim().toLowerCase();}),ix=function(re){return h.findIndex(function(x){return re.test(x);});};c=[ix(/^(store|site|plant)( code)?$/),ix(/^(store wise|store name|site name|plant name)$/),ix(/^(art|article|material)( number| no\.?| code)?$/),ix(/^(stock( qty)?|stock_q|cl stk.*)$/),ix(/^(tgt|target|day tgt|yd tgt)$/)];if(c[0]>=0&&c[2]>=0&&c[3]>=0&&c[4]>=0){hi=i;return true;}});
@@ -4654,11 +3861,6 @@ function agLists(wb,file){var L={};wb.SheetNames.forEach(function(n){var g=XLSX.
   L.asOn=d&&d>=prevDay(prevDay(prevDay(t)))?d:t;return L;}
 function agSave(L,file){var at=nowStr(),put=function(k,tm,tag,st){return function(){return L[k]?api('ecomUpload',{snap:{date:'2099-12-30',time:tm,file:String(file).slice(0,100),zname:tag,st:st},at:at}):null;};};
   return Promise.resolve().then(put('ttg','00:02',TTG_TAG,{ttg:{asOn:L.asOn,rows:L.ttg}})).then(put('srf','00:05',SRF_TAG,{srf:{asOn:L.asOn,rows:L.srf}})).then(function(){toast([L.ttg?'Tata Tea Gold: '+L.ttg.length+' stores':'',L.srf?'Surf Excel: '+L.srf.length+' stores':''].filter(Boolean).join(' · ')+' saved, opening stock of '+fD(L.asOn)+'.');return refresh();});}
-function agRead(f){if(!f)return;xlLoad().then(function(){return f.arrayBuffer();}).then(function(buf){var L=agLists(XLSX.read(new Uint8Array(buf),{type:'array'}),f.name);if(!L)throw new Error('No Tata Tea Gold or Surf Excel store list found in this file.');return agSave(L,f.name);}).catch(function(e){toast(e.message||String(e));});}
-(function(){var bc=snapCaption;snapCaption=function(){return S.view==='srf'?'Surf Excel 7kg · '+fD(SFP.d||todayStr())+(agAt(SFP.d)?' · Sale file of '+fT(agAt(SFP.d)):''):bc.apply(this,arguments);};
- var bk=window.vKpi;window.vKpi=function(){var h=bk(),i=h.lastIndexOf('</div>'),
-  tl='<button class="tile glass" onclick="openSrf()"><div class="ic" style="background:#1565C0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SRF_IC+'</svg></div><h3>Surf Excel 7kg Tracker</h3><p>Store-wise Surf Excel 7kg sale against the daily target. Stock reduces with every sale file upload.</p></button>';return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};
- var b0=render0;render0=function(){if(S.view!=='srf'||!S.data)return b0.apply(this,arguments);ZC={};$('homeBtn').classList.remove('hidden');$('upBtn').classList.remove('hidden');$('tabs').classList.add('hidden');$('trkName').textContent='Surf Excel 7kg Tracker';$('view').innerHTML=vSrf();};})();
 </script>
 <style>
 /* Today's Agenda (was Weekend Agenda): plain data tables */
@@ -4727,13 +3929,10 @@ function wkgPc(q){var p=wkgAch(q);return p===null?(q.s>0?wkaPc([q.s,0]):'–'):t
 function wkgN(v){return v===null?'–':n0(v);}
 function wkgTd(q,w){return (w.g?'<td class="b">'+wkgN(q.l)+'</td>':'')+'<td'+(w.g?'':' class="b"')+'>'+wkgN(q.t)+'</td><td><b>'+wkgN(q.s)+'</b></td><td>'+wkaDf([q.s,q.t])+'</td><td>'+wkgPc(q)+'</td>'+(w.g?'<td>'+wkaPc([q.s,q.l])+'</td>':'');}
 function wkgTgt(w){return w.g?w.g+'% growth over LY':w.t+(w.t===1?' pc':' pcs')+' per store';}
-function wkaGo(k){if(isStoreId())return;if(k==='eoss')openTracker('eoss');else if(k==='ttg')openTtg();else openSrf();}
-function wkaLink(k,t){return isStoreId()?'':'<button class="btn sm ghost nosnap" onclick="wkaGo(\''+k+'\')">'+t+' ›</button>';}
-function wkaLinks(){return wkgOn()&&!isStoreId()?'<div class="glass pad card nosnap"><b>Open tracker:</b> <span style="display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:4px">'+wkaLink('eoss','Apps Winter EOSS')+wkaLink('ttg','Tata Tea Gold 500g')+wkaLink('srf','Surf Excel 7kg')+'</span></div>':'';}
-// Tata Tea Gold and Surf Excel lines of the FMCG part: figures of their own trackers (AM: all stores of the list, others: own store)
-function wkaTrk(k,n){var am=liveOk(),me=String((S.user||{}).store||'').toUpperCase(),d=wkaDay(),B=k==='ttg'?ttgBase():srfBase(),R=B?B.rows.filter(function(r){return am||r[0]===me;}).map(function(r){return k==='ttg'?ttgRow(B,r,d):srfRow(B,r,d);}):[],
-  T=srfTot(R),q={t:T.tgt,s:R.length&&T.has?T.sale:null};
-  return '<tr'+(isStoreId()?'':' class="r" onclick="wkaGo(\''+k+'\')"')+'><td class="l"><b>'+n+'</b>'+(isStoreId()?'':' <span class="wkl nosnap">Open tracker ›</span>')+'<div class="sub">'+(R.length?(am?R.length+' stores, target store-wise':'store target'):'Stock and target list not loaded yet')+'</div></td>'+(R.length?wkgTd(q,{}):'<td class="b">–</td><td>–</td><td>–</td><td>–</td>')+'</tr>';}
+// Tata Tea Gold and Surf Excel lines of the FMCG part: sale against the store-wise target of their list
+function wkaTrk(k,n){var am=liveOk(),me=String((S.user||{}).store||'').toUpperCase(),d=wkaDay(),B=k==='ttg'?ttgBase():srfBase(),R=B?B.rows.filter(function(r){return am||r[0]===me;}).map(function(r){return agRow(r,d,k==='ttg'?TTG_ART:SRF_ART);}):[],q={t:0,s:null};
+  R.forEach(function(r){q.t+=r.tgt;if(r.has)q.s=(q.s||0)+r.sale;});
+  return '<tr><td class="l"><b>'+n+'</b><div class="sub">'+(R.length?(am?R.length+' stores, target store-wise':'store target'):'Stock and target list not loaded yet')+'</div></td>'+(R.length?wkgTd(q,{}):'<td class="b">–</td><td>–</td><td>–</td><td>–</td>')+'</tr>';}
 function wkgCard(c,p,no){var L=wkgOf(p);return '<div class="glass pad card"><h2>PART '+no+' · <em>'+p+'</em></h2><div class="sub" style="margin-bottom:10px">'+(p==='GM'?'CDIT and home furnishing · ':'')+(liveOk()?c.R.length+' stores with '+Object.keys(WKN).join(' and ')+' · ':'')+'sale against target<span class="nosnap"> · tap an item for its articles</span></div><div class="scr"><table class="pt"><thead><tr><th class="l">Item</th><th>Target</th><th>TY Sale</th><th>Diff</th><th>Ach %</th></tr></thead><tbody>'+
   L.map(function(i){var w=WKG[i],q=c.T.q[i],k=WKX+i,op=WKS.op[k],m=w.a||w.m;return '<tr class="r" onclick="WKS.op['+k+']=!WKS.op['+k+'];render()"><td class="l"><b>'+esc(w.n)+'</b> <span class="sub nosnap">'+(op?'▾':'▸')+'</span><div class="sub">'+wkgTgt(w)+(w.g?' · in ₹ · LY '+wkgN(q.l):'')+'</div></td>'+wkgTd(q,{})+'</tr>'+
    (op?Object.keys(m).map(function(a){return '<tr class="mc"><td class="l" colspan="2">'+esc(m[a])+' <span class="sub">'+a+'</span></td><td>'+(q.s===null?'–':n0(q.c[a]||0))+'</td><td></td><td></td></tr>';}).join(''):'');}).join('')+
@@ -4796,7 +3995,7 @@ function wkaTh(i){var A=i===WKB,m=A&&wkaTgs();return (A?[['z','TD ABV Base']]:[]
 function wkaItems(c){var g=wkgOn();return '<div class="glass pad card"'+(g?'':' id="wkaIt"')+'><h2>'+(g?'ABV AND PART 1 · <em>APPAREL</em>'+(liveOk()?'':' · '+esc(c.R[0].s+' '+srTitle(c.R[0].n))):liveOk()?'ITEM-WISE <em>TOTAL</em>':'YOUR STORE <em>'+esc(c.R[0].s+' '+srTitle(c.R[0].n)).toUpperCase()+'</em>')+'</h2><div class="sub" style="margin-bottom:10px">'+(liveOk()?c.R.filter(function(x){return !x.nw;}).length+(g?' LFL stores together · ':' stores together · '):'')+'sale value in ₹<span class="nosnap"> · tap an item for its MCs</span></div><div class="scr"><table><thead><tr><th class="l">Item</th><th>TY</th><th>LY</th><th>Diff</th><th>%</th></tr></thead><tbody>'+
   wkaO().map(function(i){var v=c.T.v[i],mc=i<WKB,op=mc&&WKS.op[i];return '<tr'+(mc?' class="r" onclick="WKS.op['+i+']=!WKS.op['+i+'];render()"':'')+'><td class="l"><b>'+wkaName(i)+'</b>'+(mc?' <span class="sub nosnap">'+(op?'▾':'▸')+'</span>':'')+'</td>'+wkaTd(v)+'</tr>'+(!mc&&c.T.bs?'<tr><td class="l tgl" colspan="5">TD ABV Base <b>'+n0(c.T.bs)+'</b> <span class="sub">full day'+(c.R.length>1?', average of stores':'')+'</span>'+(v[0]?' · TY vs base '+wkaDf([v[0],c.T.bs]):'')+'</td></tr>':'')+(!mc&&c.T.tg?'<tr><td class="l tgl" colspan="5">Min Req ABV <b>'+n0(c.T.tg)+'</b>'+(c.R.length>1?' <span class="sub">average of stores</span>':'')+' · TY vs minimum '+(v[0]?wkaDf([v[0],c.T.tg])+' '+wkaPc([v[0],c.T.tg]):'–')+'</td></tr>':'')+
    (op?wkaMcs(c.T,i).map(function(m){return '<tr class="mc"><td class="l">'+esc(m[0])+' <span class="sub">'+m[1]+'</span></td>'+wkaTd(m[2])+'</tr>';}).join(''):'');}).join('')+
-  (g&&!isStoreId()?'<tr class="r nosnap" onclick="wkaGo(\'eoss\')"><td class="l" colspan="5"><b>Apps Winter EOSS</b> <span class="wkl">Open tracker ›</span></td></tr>':'')+'</tbody></table></div></div>';}
+  '</tbody></table></div></div>';}
 function wkaStores(c){if(!wkgOn()&&(WKS.it>=WKX||WKS.it<-1)){WKS.it=-1;WKS.sk='';}if(WKS.it>=0&&WKS.it<WKB&&wkaO().indexOf(WKS.it)<0){WKS.it=-1;WKS.sk='';}
  var it=WKS.it,gx=it>=WKX||it<-1,L=it<0?wkaO():[it],multi=it>=0&&it<WKB&&Object.keys(WKA[it][1]).length>1;
  var R=wkaSorted(c);
@@ -4816,8 +4015,8 @@ function wkaDay(){return wkaDates().indexOf(WKS.d)>=0?WKS.d:todayStr();}
 function vWka(){var ds=wkaDates(),d=wkaDay(),sn=d&&wkaSn(d);
  var bar='<div class="toolbar">'+(sn?(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE · '+lTill(sn)+'</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+lTill(sn)+'</span>'):'')+
   (ds.length>1?'<select aria-label="Date" onchange="WKS.d=this.value;render()">'+ds.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===d?' selected':'')+'>'+fDay(x)+'</option>';}).join('')+'</select>':'<b>'+fDay(d)+'</b>')+
-  '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(liveOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ Upload Excel<input type="file" title="ABV base / target, or the store lists of Tata Tea Gold and Surf Excel" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0" onchange="wkaTgRead(this.files[0])"></label>':'')+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
- var msg=function(m){return '<div class="wka">'+bar+wkaLinks()+'<div class="glass pad">'+m+'</div></div>';};
+  '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm blue" onclick="lRefresh()">Refresh</button>'+(liveOk()?'<label class="btn sm ghost" style="cursor:pointer;margin:0">⬆ Upload Excel<input type="file" title="ABV base / target, or the store lists of Tata Tea Gold and Surf Excel" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0" onchange="wkaTgRead(this.files[0])"></label><button class="btn sm ghost" title="Backup of the automatic article-wise sale from BW" onclick="go(\'upload\')">⬆ Sale file</button>':'')+(sn?'<button class="btn sm" onclick="snapshot(\'wkaIt\',\'Item-wise\')">📷 Item-wise</button>':'')+'</span></div>';
+ var msg=function(m){return '<div class="wka">'+bar+'<div class="glass pad">'+m+'</div></div>';};
  if(!sn)return msg('No live sale for '+fDay(d)+' yet. It appears with the next live sale update.');
  var o=wkaSsr(sn);if(!o)return msg('Loading MC sale…');
  if(o.err)return msg('Could not load the MC sale: '+esc(o.err)+' <button class="btn ghost sm" onclick="delete SSRC[\''+sn.date+'|'+sn.time+'\'];render()">Try again</button>');
@@ -4968,7 +4167,7 @@ const lo=logout;logout=function(){LST.data=LST.load=LST.marks=null;LST.err=LST.m
 (function(){
 var OK=/^http:\/\/biwprd\.vrpl\.com:50300$/,busy=false;
 function state(){if(!S.token||LN.pv)return 'login';if(!S.data||!S.user)return 'loading';if(!upOk())return 'notam';
-  return ['eoss','zs'].concat(ZX).every(function(m){return !!BUILT[m];})?'ready':'loading';}
+  return 'ready';}
 // parseGrid writes its preview into #upPrev and its result into PENDING: give it a box of its own and put everything back
 function read(rows){var keep=PENDING,b=document.createElement('div'),p=null;b.id='upPrev';b.style.display='none';document.body.insertBefore(b,document.body.firstChild);
   PENDING=null;try{parseGrid(rows.map(function(r){return r.map(String);}),'BW auto update');p=PENDING;if(!p)throw new Error(b.textContent||'No sale lines found.');}finally{PENDING=keep;b.remove();}return p;}
@@ -4981,11 +4180,11 @@ window.addEventListener('message',function(e){
   if(m.t!=='sale'||!Array.isArray(m.rows))return;
   if(busy||state()!=='ready'){say({t:'done',id:m.id,ok:false,err:busy?'still saving the last update':'not ready'});return;}
   busy=true;
-  // one day at a time: parseGrid gives stores without a listed article their 0 record only for the dates it found a sale on
+  // one day at a time
   var by={};m.rows.forEach(function(r){(by[r[0]]=by[r[0]]||[]).push(r);});
   Object.keys(by).sort(function(a,b){return toISO(a)<toISO(b)?-1:1;}).reduce(function(p,d){return p.then(function(){return save(by[d]);});},Promise.resolve()).then(function(){say({t:'done',id:m.id,ok:true});toast('Article-wise sale updated from BW');
       // show the new figures, but never redraw a page someone may be typing on
-      if(S.view==='home'||S.view==='kpi'||S.view==='ttg'||S.view==='srf'||S.view==='cdl'||S.view==='wka'||['stores','divs','stock','dash','hourly'].indexOf(S.view)>=0)refresh();},
+      if(S.view==='home'||S.view==='wka')refresh();},
     function(er){say({t:'done',id:m.id,ok:false,err:er&&er.message||String(er)});if(/sign in again|expired/i.test(er&&er.message||''))handleErr(er);})
    .then(function(){busy=false;});
 });

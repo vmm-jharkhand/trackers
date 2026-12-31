@@ -1,7 +1,7 @@
 {
   "name": "VMM Jharkhand Trackers",
   "short_name": "VMM Trackers",
-  "description": "FMCG Zero Sale and Apps Winter EOSS trackers – Jharkhand stores",
+  "description": "Store-wise daily tracking – Jharkhand stores",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
