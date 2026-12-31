@@ -4902,7 +4902,9 @@ window.addEventListener('message',function(e){
   if(m.t!=='sale'||!Array.isArray(m.rows))return;
   if(busy||state()!=='ready'){say({t:'done',id:m.id,ok:false,err:busy?'still saving the last update':'not ready'});return;}
   busy=true;
-  Promise.resolve().then(function(){return save(m.rows);}).then(function(){say({t:'done',id:m.id,ok:true});toast('Article-wise sale updated from BW');
+  // one day at a time: parseGrid gives stores without a listed article their 0 record only for the dates it found a sale on
+  var by={};m.rows.forEach(function(r){(by[r[0]]=by[r[0]]||[]).push(r);});
+  Object.keys(by).sort(function(a,b){return toISO(a)<toISO(b)?-1:1;}).reduce(function(p,d){return p.then(function(){return save(by[d]);});},Promise.resolve()).then(function(){say({t:'done',id:m.id,ok:true});toast('Article-wise sale updated from BW');
       // show the new figures, but never redraw a page someone may be typing on
       if(S.view==='home'||S.view==='kpi'||S.view==='ttg'||S.view==='srf'||S.view==='cdl'||S.view==='wka'||['stores','divs','stock','dash','hourly'].indexOf(S.view)>=0)refresh();},
     function(er){say({t:'done',id:m.id,ok:false,err:er&&er.message||String(er)});if(/sign in again|expired/i.test(er&&er.message||''))handleErr(er);})
