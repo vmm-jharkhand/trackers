@@ -27,15 +27,32 @@
   $('stCode').oninput = () => { $('stErr').textContent = ''; };
   $('stOut').onclick = () => { save(''); location.reload(); };   // reload: the next store starts with an empty form
 
-  // Install as an app: Chrome / Edge offer a button; iPhone has no such offer, so show the steps
-  let ask = null; const btns = [...document.querySelectorAll('.inst')];
-  const inst = on => btns.forEach(b => { b.hidden = !on; });
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; inst(true); });
-  window.addEventListener('appinstalled', () => { ask = null; inst(false); });
-  btns.forEach(b => b.onclick = () => { if (!ask) return; ask.prompt(); ask = null; inst(false); });
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios && !navigator.standalone) $('iosTip').hidden = false;
+  /* ---------- which page to show: PC / laptop only, and the app is installed before the User Name is asked ---------- */
+  const app = matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
+  const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const SKIP = 'vmm_sg_browser';   // "use in the browser" lasts until the browser is closed, so the next visit asks to install again
+  let skip = false; try { skip = sessionStorage.getItem(SKIP) === '1'; } catch (e) {}
+  let ask = null, timer = 0;
+  const view = n => ['pPhone', 'pInst', 'pDone', 'stForm'].forEach(id => { $(id).hidden = id !== n; });
+  function route() {
+    if (phone) { show(''); view('pPhone'); }
+    else if (app.matches || skip) { view('stForm'); show(read()); }
+    else { show(''); view('pInst'); wait(); }
+  }
+  // Chrome and Edge say when the app can be installed. If they do not (already installed, blocked, other browser), show the other ways.
+  function wait() { clearTimeout(timer); $('insGo').disabled = !ask; $('insGo').textContent = ask ? 'Install App' : 'Please wait…'; if (ask) $('insHelp').hidden = true; else timer = setTimeout(help, 4000); }
+  function help() {
+    if (ask) return;
+    const ok = /Chrome\//.test(navigator.userAgent);
+    $('insGo').hidden = true; $('insHelp').hidden = false; $('insBad').hidden = ok; $('insMenu').hidden = !ok;
+    $('insMenu').textContent = /Edg\//.test(navigator.userAgent) ? 'Not installed yet? Open the Edge menu (…), then Apps, then Install this site as an app.' : 'Not installed yet? Open the Chrome menu (⋮), then Cast, save and share, then Install page as app.';
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('insGo').hidden = false; if (!$('pInst').hidden) wait(); });
+  window.addEventListener('appinstalled', () => { ask = null; clearTimeout(timer); if (!app.matches && !phone) { show(''); view('pDone'); } });
+  app.addEventListener('change', route);   // Chrome moves this same page into the new app window
+  $('insGo').onclick = async () => { const a = ask; if (!a) return; ask = null; $('insGo').disabled = true; a.prompt(); const r = await a.userChoice; if (r.outcome !== 'accepted' && !$('pInst').hidden) wait(); };
+  $('insSkip').onclick = () => { skip = true; try { sessionStorage.setItem(SKIP, '1'); } catch (e) {} route(); $('stCode').focus(); };
 
   if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  show(read());
+  route();
 })();
