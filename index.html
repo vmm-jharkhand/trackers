@@ -24,7 +24,7 @@ button,input,select{font:inherit}
 .glass{background:var(--card);border:1px solid rgba(255,255,255,.7);border-radius:14px;box-shadow:0 6px 24px rgba(60,70,140,.12)}
 .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--pink);color:#fff}
 .btn.blue{background:var(--blue)}.btn.ghost{background:#fff;color:var(--blue);border:1px solid #c9d6e6}
-.btn.sm{padding:6px 12px;font-size:13px}.btn:disabled{opacity:.5}
+.btn.sm{padding:6px 12px;font-size:13px}.btn.sb3{flex:0 0 75px;box-sizing:border-box;height:42px;padding:0;font-size:13.5px;text-align:center;white-space:nowrap}.btn:disabled{opacity:.5}
 label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px}
 input,select{width:100%;padding:10px;border:1px solid #c9d1dc;border-radius:6px;background:#fff}
 .hero{width:100%;max-height:400px;object-fit:cover;border-radius:14px;display:block;box-shadow:0 8px 28px rgba(60,70,140,.18)}
@@ -1802,8 +1802,8 @@ function showSnap(){
   var canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([SNAP.blob],SNAP.name,{type:'image/png'})]}));}catch(e){}
   var m=document.createElement('div');m.className='modal';m.id='snapModal';
   m.innerHTML='<div class="glass" style="max-width:720px;width:100%;padding:16px;max-height:92vh;overflow:auto"><div style="font-weight:900;color:var(--blue);margin-bottom:8px">Snapshot ready</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#EEF0FC;border-radius:8px;padding:8px 10px;margin-bottom:10px"><span style="font-size:12px;color:#6C757D">Message:</span><b id="snapCapTxt" style="flex:1;min-width:160px">'+esc(SNAP.cap)+'</b><button class="btn ghost sm" onclick="copyCap()">Copy message</button></div><img src="'+SNAP.url+'" alt="Sell-thru snapshot" style="width:100%;border:1px solid #e3e7ee;border-radius:8px"><div style="display:flex;gap:8px;margin-top:12px">'+
-   (canShare?'<button class="btn" style="flex:0 1 158px;height:42px;padding:0 10px" onclick="snapShare()">Whatsapp</button>':'')+
-   '<button class="btn blue" style="flex:0 1 158px;height:42px;padding:0 10px" onclick="snapCopy()">Copy</button><button class="btn ghost" style="height:42px" onclick="closeSnap()">Close</button></div>'+
+   (canShare?'<button class="btn sb3" onclick="snapShare()">Whatsapp</button>':'')+
+   '<button class="btn blue sb3" onclick="snapCopy()">Copy</button><button class="btn ghost sb3" onclick="closeSnap()">Close</button></div>'+
    '<div class="sub" style="margin-top:8px">'+(canShare?'Whatsapp opens the share menu – pick WhatsApp and the store group.':'Copy, then paste (Ctrl+V) in WhatsApp Web / Desktop.')+'</div></div>';
   document.body.appendChild(m);
 }
