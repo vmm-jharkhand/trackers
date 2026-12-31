@@ -3550,7 +3550,7 @@ function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$(
 </script>
 
 <style>
-/* New Joining Training Module (25 Dec) – AM and the selected store managers only */
+/* New Joining Training Module (25 Dec) – AM and, since 31 Dec, every SM, ASM and DM */
 .nj{--c1:#2F4FC4;--c2:#5B43C0;--c3:#8A3FB8;--c4:#B0339F;--c5:#C2006F;color:#14213a}
 .nj .card{background:#fff;border:1px solid #E4E7F4;border-radius:18px;box-shadow:0 4px 16px rgba(27,47,107,.07);padding:20px;margin-bottom:16px}
 .nj h2{margin:0;font-size:24px;line-height:1.2}.nj h3{margin:0 0 12px;font-size:18px}.nj p{margin:6px 0 0;color:#55617a;font-size:14.5px;line-height:1.5}
@@ -3589,39 +3589,36 @@ function hmMenu(){var on=document.documentElement.classList.toggle('hm-open');$(
 @media(max-width:600px){.nj .card{padding:15px;border-radius:16px}.nj h2{font-size:20px}.nj-hero{align-items:flex-start;gap:14px}.nj-ring{width:74px;height:74px}.nj-ring b{font-size:18px}.nj-days,.nj-days.three{grid-template-columns:repeat(2,minmax(0,1fr))}.nj-o{flex-direction:column}.nj-sb .r{margin-left:0}}
 </style>
 <script>
-// ===== New Joining Training Module (25 Dec) – AM and the selected store managers only =====
+// ===== New Joining Training Module (25 Dec) – AM and, since 31 Dec, every SM, ASM and DM =====
 // All text, quiz questions and PDFs are inside training/nj*.enc, locked with their own key; nj.key is that key locked with the portal key.
 // This page holds only the player, because index.html is public. Progress is kept on this device.
 var NJ_VER='1',NJ_TXT='6',NJ_MTXT='3',NJ_FTXT='1',NJ={role:'dmapps',day:0,data:null,load:null,err:'',mat:0,pg:0,ans:{},shown:false,docs:{},tk:0,full:false};
-// Who can open it: AM, and the E-Codes in training/nj-who.enc (locked with the module key, because E-Codes must not be readable here).
-var NJ_WHO='1';
+// Who can open it: AM and every SM, ASM and DM (31 Dec); not HC or the store IDs
 function njAM(){return !!(S.user&&S.user.role==='AM');}
-function njOk(){if(njAM())return !S.sv;njWhoLoad();return !!(S.user&&S.user.emp&&NJ.who&&NJ.who.indexOf(String(S.user.emp).trim().toUpperCase())>=0);}
-function njWhoLoad(){if(NJ.who||NJ.wl||!S.user||!(S.data&&S.data.key))return;
-  NJ.wl=Promise.all([njKey(),njGet('nj-who.enc')]).then(function(v){return njDec(v[0],v[1]);}).then(function(b){NJ.who=JSON.parse(new TextDecoder().decode(b));NJ.wl=null;if(/^trn[hv]?$/.test(S.view)&&njOk())render();},function(){NJ.wl=null;});}   // not loaded = no access; tried again on the next opening
-// SM and ASM (27 Dec): 15 days each, in their own file nj-mgr.enc (text version NJ_MTXT), open to AM and the selected store managers like DM Apparel. The Final Review papers open only for AM (njExOpen).
+function njOk(){return njAM()?!S.sv:!!(S.user&&/^(SM|ASM|DM)$/.test(String(S.user.role||'').toUpperCase()));}
+// SM and ASM (27 Dec): 15 days each, in their own file nj-mgr.enc (text version NJ_MTXT), same access as DM Apparel. The Final Review papers open only for AM (njExOpen).
 // pages: trnr = the four roles, trnm = all days of a role, trnd = one day, trnx = the Final Review. 
 var NJ_ROLES=[['sm','Store Manager','#2F4FC4','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.'],['asm','Assistant Store Manager','#2E7D32','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.'],['dmapps','Department Manager - Apparel','#C2006F','15 days: strategy, brands, display, store operations, reports, billing and e-com.'],['dmfmcg','Department Manager - FMCG','#6A1B9A','15 days: strategy, food safety, display, DSD receiving, shrink, reports, billing and e-com.']];   // no 4th field = material not shared yet
 var NJ_IC='<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>';
 function njOn(){return /^trn[rmdx]$/.test(S.view);}
-function njRoles(){NJ.full=false;S.view='trnr';render();window.scrollTo(0,0);}
+function njRoles(){NJ.full=false;NJ.err='';S.view='trnr';render();window.scrollTo(0,0);}
 function njCan(x){return !!x[3];}
 function njRow(){return NJ_ROLES.filter(function(x){return x[0]===NJ.role;})[0];}
 function njMgr(){return NJ.role==='sm'||NJ.role==='asm';}
 // DM FMCG (28 Dec): 15 days in its own file nj-dmf.enc (text version NJ_FTXT). Same access as the other three programs.
 function njFile0(){return njMgr()?'nj-mgr.enc':NJ.role==='dmfmcg'?'nj-dmf.enc':'nj.enc';}
 function njTx(){return njMgr()?NJ_MTXT:NJ.role==='dmfmcg'?NJ_FTXT:NJ_TXT;}
-function njRole(k){var x=NJ_ROLES.filter(function(y){return y[0]===k;})[0];if(!njCan(x)){toast(x[1]+': training material will be added once it is shared.');return;}NJ.role=k;njHome();}
+function njRole(k){var x=NJ_ROLES.filter(function(y){return y[0]===k;})[0];if(!njCan(x)){toast(x[1]+': training material will be added once it is shared.');return;}NJ.role=k;NJ.err='';njHome();}
 function njRolesHtml(){return '<div class="tiles">'+NJ_ROLES.map(function(x){return trnTile("njRole('"+x[0]+"')",x[2],NJ_IC,x[1],njCan(x)?esc(x[3]):'Training material will be added here once shared.',njCan(x)?'Open training':'Coming soon');}).join('')+'</div>';}
 (function(){
  var r=renderTrn;renderTrn=function(){if(njOn()&&!njOk())S.view='trnh';return njOn()?renderNj():r();};
  var r0=render0;render0=function(){var v=r0.apply(this,arguments);if(njOn())$('trkName').textContent='New Joining Training Module';return v;};
  var lo=logout;logout=function(){NJ.data=NJ.load=null;NJ.docs={};Object.keys(NJ.vid||{}).forEach(function(k){URL.revokeObjectURL(NJ.vid[k]);});NJ.vid={};NJ.day=0;NJ.full=false;return lo.apply(this,arguments);};})();
 function njDec(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});}
-function njGet(f){return encFetch('training/'+f+'?v='+(f==='nj.enc'?NJ_TXT:f==='nj-mgr.enc'?NJ_MTXT:f==='nj-dmf.enc'?NJ_FTXT:f==='nj-who.enc'?NJ_WHO:NJ_VER)).then(function(r){if(!r.ok)throw new Error('This file is not added yet.');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});}
+function njGet(f){return encFetch('training/'+f+'?v='+(f==='nj.enc'?NJ_TXT:f==='nj-mgr.enc'?NJ_MTXT:f==='nj-dmf.enc'?NJ_FTXT:NJ_VER)).then(function(r){if(!r.ok)throw new Error('This file is not added yet.');return r.arrayBuffer();}).then(function(x){return new Uint8Array(x);});}
 function njKey(){return njGet('nj.key').then(function(w){return njDec(b64bytes(S.data.key),w);}).then(function(k){return new Uint8Array(k);});}
 function njHas(){return !!(NJ.data&&NJ.data.roles[NJ.role]);}
-function njLoad(){if(njHas()||NJ.load||!(S.data&&S.data.key))return;NJ.err='';
+function njLoad(){if(njHas()||NJ.load||NJ.err||!(S.data&&S.data.key))return;NJ.err='';
   NJ.load=Promise.all([njKey(),njGet(njFile0())]).then(function(v){return njDec(v[0],v[1]);}).then(function(pt){return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();})
    .then(function(t){NJ.data=NJ.data||{roles:{}};Object.assign(NJ.data.roles,JSON.parse(t).roles);},function(e){NJ.err=e.message||'Could not open the training module.';}).then(function(){NJ.load=null;if(njOn())render();});}
 function njWho(){return njRow()[1];}
@@ -3653,7 +3650,7 @@ function njHome(){NJ.full=false;S.view='trnm';render();window.scrollTo(0,0);}
 function renderNj(){
   $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Training';$('tabs').classList.remove('hidden');
   if(S.view!=='trnr'&&!njCan(njRow()))S.view='trnr';
-  var demo=njAM()?'<div class="nj-demo">'+'Only the AM login and the selected store managers can see this module. The Final Review test papers open only on the AM login.'+'</div>':'';
+  var demo=njAM()?'<div class="nj-demo">'+'Every SM, ASM and DM can see this module. The Final Review test papers open only on the AM login.'+'</div>':'';
   if(S.view==='trnr'){njLoad();$('view').innerHTML='<div class="nj">'+demo+njRolesHtml()+'</div>';return;}
   if(!njHas()){njLoad();$('view').innerHTML='<div class="glass pad">'+esc(NJ.err||'Opening the training module…')+(NJ.err?' <button class="btn sm" onclick="NJ.err=\'\';render()">Try again</button>':'')+'</div>';return;}
   if(S.view==='trnx'&&!njExOpen())S.view='trnm';
