@@ -1553,7 +1553,7 @@ function ctsRead(f){UPD.cts={busy:1,file:f.name};upRender();
   .catch(function(e){UPD.cts={err:(e&&e.message)||String(e),file:f.name};upRender();});}
 function ctsPrevH(){var P=UPD.cts.p.people,ph=P.filter(function(p){return p[3];}).length;return '<div class="sub" style="margin:6px 0">'+P.length+' people · '+ph+' with a mobile number. Uploading replaces the whole contact list.</div>';}
 function decCard(){return '<button class="tile glass" onclick="openDec()"><div class="ic" style="background:#D9730D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M14 13h3M14 17h3"/></svg></div><h3>Dec\'25 Reports</h3><p>Last year\'s December Apps, GM and FMCG sale, FMCG bulk (retail &amp; SAP) and E-Com sale: division, MC, article and MRP wise.</p></button>';}
-function openDec(v){S.view=v||'dapps';DP.open={};decPer();render();window.scrollTo(0,0);}
+function openDec(v){S.view=v||'japps';DP.open={};decPer();render();window.scrollTo(0,0);}
 // the filters start fresh when the other month's folder opens; the day opens on today's date last year
 function decPer(){var p=dPer(S.view);if(DP.per===p)return;DP.per=p;DP.st='';DP.bday='';DP.est='';DP.eday='';DP.open={};var t=todayStr();DP.day=t.slice(5,7)===DPER[p].mm?String(+t.slice(8,10)):'1';}
 function decQ(D,x){return (D.qs||1)>1?x.toLocaleString('en-IN',{maximumFractionDigits:3}):n0(x);}
@@ -1595,7 +1595,7 @@ function decAll(){DP.open={};render();}
 function decLv(j,x){var v=S.view,lv=decLvOf(v).split(',');lv[j]=x;lv=lv.filter(function(y,i){return y&&lv.indexOf(y)===i;});if(!lv.length)lv=['dv'];DP.lv[v]=lv.join(',');DP.open={};render();}
 function decSet(k,x){if(k==='lv')DP.lv[S.view]=x;else if(k==='day'&&DECSET[S.view].bulk)DP.bday=x;else DP[k]=x;DP.open={};render();}
 function renderDec(){
-  var v=S.view;decPer();if(dPer(v)==='jan'&&!janOk()){S.view='home';render();return;}
+  var v=S.view;decPer();if(dPer(v)!=='jan'||!janOk()){S.view='home';render();return;}
   $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent=dPr().t+' Reports';$('tabs').classList.remove('hidden');
   $('tabs').innerHTML=dKeys(dPer(v)).map(function(k){return '<button class="tab'+(k===v?' on':'')+'" onclick="openDec(\''+k+'\')">'+DECSET[k].tab+'</button>';}).join('');
   if(!DEC[v]){loadDec(v);if(!DEC[v]){$('view').innerHTML='<div class="glass pad">'+(DECERR[v]?esc(DECERR[v]):'Opening '+DECSET[v].tab+'…')+'</div>';return;}}
@@ -2191,7 +2191,7 @@ function warmUp(){var L=S.data&&S.data.live,sig=(L?L.date+'|'+L.time:'')+'|'+(S.
   if(L&&L.date){q.push(function(){var k=L.date+'|'+L.time;if(k in SSRC)return;SSRC[k]=null;return api('liveSsr',{date:L.date}).then(function(r){SSRC[k]=r||{none:1};if(/^l(s|g|f|m|gm|fm)sr$/.test(S.view))render();},function(){delete SSRC[k];if(/^l(s|g|f|m|gm|fm)sr$/.test(S.view))render();});});
     q.push(function(){if('MTD' in SSRC)return;SSRC.MTD=null;return api('liveSsrMtd',{date:L.date}).then(function(r){SSRC.MTD=r||{none:1};if(/^l(s|g|f|m|gm|fm)sr$/.test(S.view))render();},function(){delete SSRC.MTD;if(/^l(s|g|f|m|gm|fm)sr$/.test(S.view))render();});});}
   if(!hc){q.push(function(){if(ctOk())loadContacts();return CTLOAD;});
-    Object.keys(DECSET).filter(function(v){return dPer(v)!=='jan'||janOk();}).forEach(function(v){q.push(function(){loadDec(v);return DECLOAD[v];});});}
+    Object.keys(DECSET).filter(function(v){return (v==='dec'||dPer(v)==='jan')&&janOk();}).forEach(function(v){q.push(function(){loadDec(v);return DECLOAD[v];});});}
   var idle=window.requestIdleCallback||function(f){return setTimeout(f,200);};
   var next=function(){if(!q.length)return;idle(function(){var p;try{p=q.shift()();}catch(e){}Promise.resolve(p).catch(function(){}).then(next);});};
   setTimeout(next,800);}
@@ -2269,7 +2269,7 @@ function lSegTg(){var on=S.view==='lseg';return '<span class="segtg" style="marg
  var bl=renderLive;renderLive=function(){var r=bl.apply(this,arguments),tb=$('tabs');
    [].forEach.call(tb.querySelectorAll('button'),function(b){var oc=b.getAttribute('onclick')||'';if(/go\('lseg'\)/.test(oc))b.remove();if(S.view==='lseg'&&/go\('lstores'\)/.test(oc))b.classList.add('on');});
    if(lxOk()){var lb=tb.querySelector('button[onclick="go(\'ldash\')"]'),xh='<button class="tab'+(S.view==='lxdash'?' on':'')+'" onclick="go(\'lxdash\')">LFL <span style="font-size:75%">(W/O E-Com)</span></button><button class="tab'+(S.view==='labv'?' on':'')+'" onclick="go(\'labv\')">ABV</button>';if(lb)lb.insertAdjacentHTML('afterend',xh);else tb.insertAdjacentHTML('beforeend',xh);}
-   if(decOkL()&&liveOk())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec()">Dec\'25 Reports</button>');
+   // 31 Dec: Dec'25 Reports tab removed (Ajay). dec25ec.enc is still used by LFL (W/O E-Com) for December days.
    if(janOk())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec(\'japps\')">Jan\'26 Reports</button>');
    // 19 Dec: Tar vs Ach tab and the Segment & Division sub-tab removed from Live Sale.
    return r;};
