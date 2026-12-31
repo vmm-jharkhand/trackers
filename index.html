@@ -1801,10 +1801,10 @@ function snapshot(id,label){
 function showSnap(){
   var canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([SNAP.blob],SNAP.name,{type:'image/png'})]}));}catch(e){}
   var m=document.createElement('div');m.className='modal';m.id='snapModal';
-  m.innerHTML='<div class="glass" style="max-width:720px;width:100%;padding:16px;max-height:92vh;overflow:auto"><div style="font-weight:900;color:var(--blue);margin-bottom:8px">Snapshot ready</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#EEF0FC;border-radius:8px;padding:8px 10px;margin-bottom:10px"><span style="font-size:12px;color:#6C757D">Message:</span><b id="snapCapTxt" style="flex:1;min-width:160px">'+esc(SNAP.cap)+'</b><button class="btn ghost sm" onclick="copyCap()">Copy message</button></div><img src="'+SNAP.url+'" alt="Sell-thru snapshot" style="width:100%;border:1px solid #e3e7ee;border-radius:8px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
-   (canShare?'<button class="btn" onclick="snapShare()">Share to WhatsApp</button>':'')+
-   '<button class="btn blue" onclick="snapCopy()">Copy image</button><button class="btn ghost" onclick="snapDownload()">Download image</button><button class="btn ghost" onclick="closeSnap()">Close</button></div>'+
-   '<div class="sub" style="margin-top:8px">'+(canShare?'Share opens your phone\'s share menu – pick WhatsApp and the store group.':'Copy, then paste (Ctrl+V) in WhatsApp Web / Desktop, or download and attach.')+'</div></div>';
+  m.innerHTML='<div class="glass" style="max-width:720px;width:100%;padding:16px;max-height:92vh;overflow:auto"><div style="font-weight:900;color:var(--blue);margin-bottom:8px">Snapshot ready</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#EEF0FC;border-radius:8px;padding:8px 10px;margin-bottom:10px"><span style="font-size:12px;color:#6C757D">Message:</span><b id="snapCapTxt" style="flex:1;min-width:160px">'+esc(SNAP.cap)+'</b><button class="btn ghost sm" onclick="copyCap()">Copy message</button></div><img src="'+SNAP.url+'" alt="Sell-thru snapshot" style="width:100%;border:1px solid #e3e7ee;border-radius:8px"><div style="display:flex;gap:8px;margin-top:12px">'+
+   (canShare?'<button class="btn" style="flex:0 1 158px;height:42px;padding:0 10px" onclick="snapShare()">Whatsapp</button>':'')+
+   '<button class="btn blue" style="flex:0 1 158px;height:42px;padding:0 10px" onclick="snapCopy()">Copy</button><button class="btn ghost" style="height:42px" onclick="closeSnap()">Close</button></div>'+
+   '<div class="sub" style="margin-top:8px">'+(canShare?'Whatsapp opens the share menu – pick WhatsApp and the store group.':'Copy, then paste (Ctrl+V) in WhatsApp Web / Desktop.')+'</div></div>';
   document.body.appendChild(m);
 }
 function closeSnap(){var m=$('snapModal');if(m)m.remove();}
@@ -1813,8 +1813,7 @@ function isIOS(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/i.test(u
 function copyCap(){var c=SNAP&&SNAP.cap||snapCaption();try{navigator.clipboard.writeText(c).then(function(){toast('Message copied – paste it in WhatsApp');},function(){toast(c);});}catch(e){toast(c);}}
 function snapShare(){var f=new File([SNAP.blob],SNAP.name,{type:'image/png'}),cap=SNAP.cap||snapCaption();try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(function(){});}catch(e){}
   var data=isIOS()?{files:[f]}:{files:[f],title:cap,text:cap};navigator.share(data).catch(function(){});}
-function snapCopy(){try{navigator.clipboard.write([new ClipboardItem({'image/png':SNAP.blob})]).then(function(){toast('Image copied – paste it in WhatsApp');},function(){toast('Copy not allowed here – use Download');});}catch(e){toast('Copy not supported on this device – use Share or Download');}}
-function snapDownload(){var a=document.createElement('a');a.href=SNAP.url;a.download=SNAP.name;document.body.appendChild(a);a.click();a.remove();}
+function snapCopy(){try{navigator.clipboard.write([new ClipboardItem({'image/png':SNAP.blob})]).then(function(){toast('Image copied – paste it in WhatsApp');},function(){toast('Copy not allowed here – right-click or long-press the picture to copy it');});}catch(e){toast('Copy not supported here – right-click or long-press the picture to copy it');}}
 
 /* ---------- upload (AM / upload team) ---------- */
 var PENDING=null;
