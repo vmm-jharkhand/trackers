@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A4FB5">
+<meta name="theme-color" content="#D81B84">
 <title>VMM Signage Printing</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VMM Signage">
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="store.css?v=20261231b">
+<link rel="manifest" href="manifest.json?v=2"><link rel="icon" href="icon-sq-192.png">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="store.css?v=20261231c">
 <style>html.embed header{display:none}html.embed body{background:transparent}
 #pvWrap{min-height:255px}.empty{padding:51px 10px}
 </style>
@@ -18,25 +17,44 @@
 <header>
   <div class="logo">VMM</div>
   <div><h1>Signage Printing</h1><div class="sub" id="stName"></div><span id="region" hidden></span></div>
-  <div class="act"><button type="button" class="inst" hidden>Install app</button><button type="button" id="stOut">Change store</button></div>
+  <div class="act"><button type="button" id="stOut">Change store</button></div>
 </header>
 
-<div id="stLogin"><div class="st-w">
+<div id="stLogin">
   <div class="st-l">
+    <svg viewBox="0 0 120 104" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M32 36V6h56v30"/><rect x="6" y="36" width="108" height="42" rx="10"/><path d="M30 60h60v38H30z"/><circle cx="96" cy="50" r="2.5"/></svg>
     <h2>Signage Printing</h2>
-    <p>Make price signages with the approved templates and print them.</p>
+    <p>VMM – Jharkhand</p>
   </div>
-  <div class="st-b"><form class="st-c" id="stForm" novalidate>
-    <h1>VMM – Jharkhand</h1>
-    <label for="stCode">User Name</label>
-    <input id="stCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="e.g. HJ04">
-    <div id="stErr" role="alert"></div>
-    <button class="st-go">Open signage</button>
-    <p class="st-f">No E-Code or PIN needed.</p>
-    <button type="button" class="inst" hidden>Install app</button>
-    <p class="st-f" id="iosTip" style="border:0;padding-top:8px" hidden>To keep it on your iPhone: tap Share, then Add to Home Screen.</p>
-  </form></div>
-</div></div>
+  <div class="st-b">
+    <form id="stForm" novalidate hidden>
+      <label for="stCode">User Name</label>
+      <input id="stCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="e.g. HJ04">
+      <div id="stErr" role="alert"></div>
+      <button class="st-go">Open signage</button>
+      <p class="st-f">No E-Code or PIN needed.</p>
+    </form>
+    <div id="pInst" hidden>
+      <h3>Install the app first</h3>
+      <p>Install it once on this PC. Then open the app and enter your User Name.</p>
+      <button type="button" class="st-go" id="insGo" disabled>Please wait…</button>
+      <div id="insHelp" hidden>
+        <p><b>Already installed?</b> Open VMM Signage from the desktop or the Start menu.</p>
+        <p id="insMenu"></p>
+        <p id="insBad" hidden>This browser cannot install the app. Open this link in Google Chrome or Microsoft Edge.</p>
+        <button type="button" class="st-sk" id="insSkip">Cannot install? Use it in the browser</button>
+      </div>
+    </div>
+    <div id="pDone" hidden>
+      <h3>App installed</h3>
+      <p>Open VMM Signage from the desktop or the Start menu and enter your User Name. You can close this page.</p>
+    </div>
+    <div id="pPhone" hidden>
+      <h3>Use a PC or laptop</h3>
+      <p>Signage Printing works only on a store PC or laptop. Open this same link there.</p>
+    </div>
+  </div>
+</div>
 
 <main>
   <section>
@@ -123,6 +141,6 @@
 
 <script src="engine.js?v=20261231a"></script>
 <script src="app.js?v=20261231a"></script>
-<script src="store.js?v=20261231b"></script>
+<script src="store.js?v=20261231c"></script>
 </body>
 </html>
