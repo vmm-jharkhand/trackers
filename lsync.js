@@ -3,6 +3,8 @@
    On a laptop (27 Dec 2026) one click also starts the auto update: it repeats every 30 minutes, 9 AM to 11 PM, for as long as
    this page stays open and signed in. On a phone each tap is one update, because phones stop pages that are not on screen. */
 (function(){
+// 31 Dec 2026: on the BW tab the same bookmark updates the article-wise sale instead (asale.js)
+if(/^biwprd\.vrpl\.com/.test(location.host)){fetch('https://vmm-jharkhand.github.io/trackers/asale.js?'+Date.now()).then(function(r){return r.text();}).then(function(t){(0,eval)(t);}).catch(function(e){alert('Could not load: '+e);});return;}
 if(!/sales\.vishalmegamart\.com/.test(location.host)){alert('This tab is not the sales portal. Opening it now: when its Home page shows, tap the Update Live Sale bookmark again from that same tab.');location.href='https://sales.vishalmegamart.com:8027/Home';return;}
 if(window.__lsBusy){return;}
 var PHONE=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -118,7 +120,7 @@ return pullAll(auto,ctl.signal).then(function(res){
 }).then(function(){clearInterval(tick);window.__lsBusy=0;
   var now=Date.now();A.bad=bad;A.out=out;if(!bad)A.last=now;A.next=slot(bad?now+RETRY:Math.max(now+60000,busyAt+EVERY));
   if(A.on&&(auto||bad)){small=true;pill();return;}
-  if(A.on){pill();small=false;say(msg+'<br>Auto update is ON: '+nextTxt()+', then every 30 minutes till 11 PM. Keep this tab open and use another tab to see the portal.','#1b7f3b','Tap here to make this small');return;}
+  if(A.on){pill();small=false;say(msg+'<br>Auto update is ON: '+nextTxt()+', then every 30 minutes till 11 PM. Keep this tab open and use another tab to see the portal.<br>Article-wise sale: <a href="http://biwprd.vrpl.com:50300/irj/servlet/prt/portal/prtroot/pcd!3aportal_content!2fcom.sap.pct!2fplatform_add_ons!2fcom.sap.ip.bi!2fiViews!2fcom.sap.ip.bi.bex?QUERY=POS_SALE_COUNTER_VAL_Q001&amp;VARIABLE_SCREEN=X&amp;DUMMY=2" target="_blank" style="color:#fff">open the BW report</a> and click this same bookmark there.','#1b7f3b','Tap here to make this small');return;}
   document.title=A.title;
   if(bad)say(bad,'#d93025');else say(msg+(A.other?'<br>Auto update is already ON in another tab.':''),'#1b7f3b');
 });}
