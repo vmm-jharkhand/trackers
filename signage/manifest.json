@@ -28,5 +28,18 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://vmm-jharkhand.github.io/trackers/signage/manifest.json",
+      "id": "https://vmm-jharkhand.github.io/"
+    }
   ]
 }
