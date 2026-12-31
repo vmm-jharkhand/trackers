@@ -3403,6 +3403,9 @@ function lxDash(sn){
 .labv td.l,.labv th.l button{text-align:left}
 .labv td.neg{background:#FFC7CE;color:#9C0006}
 .labv tr.tot td{font-weight:800}.labv tr.tot td:not(.neg):not(.w){background:#B8CCE4}
+@media(max-width:600px){body:not(.snapping) .labv{font-size:12.5px}body:not(.snapping) .labv td{padding:6px 5px}body:not(.snapping) .labv th button{padding:6px 4px;white-space:normal;font-size:11px;line-height:1.2}
+body:not(.snapping) .labv td:nth-child(2){white-space:normal;font-size:10.5px;line-height:1.2;min-width:84px}
+body:not(.snapping) .labv td:first-child,body:not(.snapping) .labv th:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 #6b7280}body:not(.snapping) .labv tr:not(.tot) td:first-child{background:#fff}}
 body.snapping #laSnap{width:1120px;padding:14px;background:#fff}body.snapping #laSnap .tw{overflow:visible}
 </style>
 <script>
