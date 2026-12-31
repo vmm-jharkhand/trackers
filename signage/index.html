@@ -6,18 +6,19 @@
 <meta name="theme-color" content="#D81B84">
 <title>VMM Signage Printing</title>
 <link rel="manifest" href="manifest.json?v=2"><link rel="icon" href="icon-sq-192.png">
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="store.css?v=20261231c">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="store.css?v=20261231d">
 <style>html.embed header{display:none}html.embed body{background:transparent}
 #pvWrap{min-height:255px}.empty{padding:51px 10px}
 </style>
-<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed');else document.documentElement.classList.add('out');</script>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed');else{document.documentElement.classList.add('out');try{var t=localStorage.getItem('vmm_sg_theme')}catch(e){}document.documentElement.dataset.theme=/^(green|print|white)$/.test(t)?t:'magenta';}</script>
 </head>
 <body>
 <div id="offline">You are offline – templates already saved on this device will still work.</div>
 <header>
   <div class="logo">VMM</div>
   <div><h1>Signage Printing</h1><div class="sub" id="stName"></div><span id="region" hidden></span></div>
-  <div class="act"><button type="button" id="stOut">Change store</button></div>
+  <div class="act"><button type="button" id="thBtn" aria-expanded="false" aria-controls="thBox">Theme</button><button type="button" id="stOut">Change store</button>
+    <div id="thBox" hidden><button type="button" data-th="magenta"><i style="background:#D81B84"></i>Vishal Magenta</button><button type="button" data-th="green"><i style="background:#0B6B4F"></i>Fresh Green</button><button type="button" data-th="print"><i style="background:linear-gradient(135deg,#24425C 50%,#CF461D 50%)"></i>Print Machine</button><button type="button" data-th="white"><i style="background:#fff"></i>Clean White</button></div></div>
 </header>
 
 <div id="stLogin">
@@ -141,6 +142,6 @@
 
 <script src="engine.js?v=20261231a"></script>
 <script src="app.js?v=20261231a"></script>
-<script src="store.js?v=20261231c"></script>
+<script src="store.js?v=20261231d"></script>
 </body>
 </html>
