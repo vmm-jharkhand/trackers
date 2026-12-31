@@ -3,6 +3,8 @@
    On a laptop (27 Dec 2026) one click also starts the auto update: it repeats every 30 minutes, 9 AM to 11 PM, for as long as
    this page stays open and signed in. On a phone each tap is one update, because phones stop pages that are not on screen. */
 (function(){
+// 31 Dec 2026: on the BW tab the same bookmark updates the article-wise sale instead (asale.js)
+if(/^biwprd\.vrpl\.com/.test(location.host)){fetch('https://vmm-jharkhand.github.io/trackers/asale.js?'+Date.now()).then(function(r){return r.text();}).then(function(t){(0,eval)(t);}).catch(function(e){alert('Could not load: '+e);});return;}
 if(!/sales\.vishalmegamart\.com/.test(location.host)){alert('This tab is not the sales portal. Opening it now: when its Home page shows, tap the Update Live Sale bookmark again from that same tab.');location.href='https://sales.vishalmegamart.com:8027/Home';return;}
 if(window.__lsBusy){return;}
 var PHONE=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);

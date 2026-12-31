@@ -4883,3 +4883,30 @@ const rt=renderTrn;renderTrn=function(){if(S.view!=='trnl')return rt.apply(this,
 const lo=logout;logout=function(){LST.data=LST.load=LST.marks=null;LST.err=LST.me='';LST.busy={};D=null;return lo.apply(this,arguments);};
 })();
 </script>
+<script>
+// ===== ASALE (31 Dec): article-wise sale straight from the BW report. asale.js, started by the "Update Live Sale" bookmark on the BW tab,
+// opens this portal and hands it the report rows; they go through the same reader and upload as the Sale file. AM sign-in needed, BW tab only. =====
+(function(){
+var OK=/^http:\/\/biwprd\.vrpl\.com:50300$/,busy=false;
+function state(){if(!S.token||LN.pv)return 'login';if(!S.data||!S.user)return 'loading';if(!upOk())return 'notam';
+  return ['eoss','zs'].concat(ZX).every(function(m){return !!BUILT[m];})?'ready':'loading';}
+// parseGrid writes its preview into #upPrev and its result into PENDING: give it a box of its own and put everything back
+function read(rows){var keep=PENDING,b=document.createElement('div'),p=null;b.id='upPrev';b.style.display='none';document.body.insertBefore(b,document.body.firstChild);
+  PENDING=null;try{parseGrid(rows.map(function(r){return r.map(String);}),'BW auto update');p=PENDING;if(!p)throw new Error(b.textContent||'No sale lines found.');}finally{PENDING=keep;b.remove();}return p;}
+function save(rows){var P=read(rows),n=0,go=function(){return api('eossUpload',{agg:P.agg,meta:P.meta,zsAgg:P.zsAgg,zsVals:P.zsVals,at:nowStr()}).catch(function(e){if(n++<1&&/lock|fetch|timed? ?out/i.test(e.message||'')){return new Promise(function(r){setTimeout(r,4000);}).then(go);}throw e;});};
+  return go();}
+window.addEventListener('message',function(e){
+  var m=e.data;if(!OK.test(e.origin)||!m||!m.vmmAsale||!e.source)return;
+  var say=function(o){o.vmmAsale=1;e.source.postMessage(o,e.origin);};
+  if(m.t==='ping'){say({t:'state',s:state()});return;}
+  if(m.t!=='sale'||!Array.isArray(m.rows))return;
+  if(busy||state()!=='ready'){say({t:'done',id:m.id,ok:false,err:busy?'still saving the last update':'not ready'});return;}
+  busy=true;
+  Promise.resolve().then(function(){return save(m.rows);}).then(function(){say({t:'done',id:m.id,ok:true});toast('Article-wise sale updated from BW');
+      // show the new figures, but never redraw a page someone may be typing on
+      if(S.view==='home'||S.view==='kpi'||S.view==='ttg'||S.view==='srf'||S.view==='cdl'||S.view==='wka'||['stores','divs','stock','dash','hourly'].indexOf(S.view)>=0)refresh();},
+    function(er){say({t:'done',id:m.id,ok:false,err:er&&er.message||String(er)});if(/sign in again|expired/i.test(er&&er.message||''))handleErr(er);})
+   .then(function(){busy=false;});
+});
+})();
+</script>
