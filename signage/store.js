@@ -4,12 +4,12 @@
   'use strict';
   const root = document.documentElement;
   if (root.classList.contains('embed')) return;
-  const STORES = { HJ04: 'Ranchi-2 Harmu Rd', HJ05: 'Ramgarh', HJ09: 'Jamshedpur', HJ10: 'Dhanbad-3 Ozone Plaza', HJ11: 'Deoghar', HJ13: 'Ranchi-3 Bariatu Colony', HJ16: 'Ghatsila', HJ17: 'Dhanbad-5', HJ18: 'Giridih', HJ19: 'Daltongunj', HJ20: 'Jugsalai', HJ21: 'Jamshedpur Jawaharnagar', HJ22: 'Ranchi-5 Main Road', HJ23: 'Hazaribagh Nura', HJ25: 'Dumka', HJ26: 'Dhanbad Kolakushma', HJ27: 'Phusro', HJ28: 'Chas Bokaro', HJ29: 'Adityapur', HJ30: 'Ranchi Shelter Mall' };
+  const STORES = { HJ04: 'RANCHI-2-HARMU RD', HJ05: 'RAMGARH', HJ09: 'JAMSHEDPUR', HJ10: 'DHANBAD-3 OZONE PLAZA', HJ11: 'DEOGHAR-JHARKHAND', HJ13: 'RANCHI-3- BARIATU COLONY', HJ16: 'GHATSILA', HJ17: 'DHANBAD-5', HJ18: 'GIRIDIH', HJ19: 'DALTONGUNJ', HJ20: 'JUGSALAI', HJ21: 'JAMSHEDPUR JAWAHARNAGAR', HJ22: 'RANCHI-5 MAIN ROAD', HJ23: 'HAZARIBAGH NURA', HJ25: 'DUMKA', HJ26: 'DHANBAD KOLAKUSHMA', HJ27: 'PHUSRO', HJ28: 'CHAS BOKARO', HJ29: 'ADITYAPUR', HJ30: 'RANCHI SHELTER MALL' };
   const KEY = 'vmm_sg_store', $ = id => document.getElementById(id);
   const read = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
   const save = v => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} };
-  // "hj17", "HJ 17", "HJ-17" and "17" all mean HJ17
-  const code = t => { const m = /^(?:HJ)?(\d{1,2})$/.exec(t.toUpperCase().replace(/[^A-Z0-9]/g, '')); return m ? 'HJ' + m[1].padStart(2, '0') : ''; };
+  // the user name is the full store code, HJ and two digits (small letters are fine)
+  const code = t => t.trim().toUpperCase();
 
   function show(st) {
     const on = Object.prototype.hasOwnProperty.call(STORES, st);
@@ -20,7 +20,7 @@
   $('stForm').onsubmit = e => {
     e.preventDefault();
     const st = code($('stCode').value);
-    if (!STORES[st]) { $('stErr').textContent = $('stCode').value.trim() ? 'This store code is not in the Jharkhand list. Please check it.' : 'Enter your store code.'; $('stCode').focus(); return; }
+    if (!Object.prototype.hasOwnProperty.call(STORES, st)) { $('stErr').textContent = $('stCode').value.trim() ? 'Wrong User Name. Enter your store code starting with HJ, e.g. HJ04.' : 'Enter your User Name.'; $('stCode').focus(); return; }
     save(st); show(st); $('stCode').blur(); window.scrollTo(0, 0);
     window.dispatchEvent(new Event('resize'));   // a preview made before signing out is sized again
   };
