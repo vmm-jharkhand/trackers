@@ -40,19 +40,22 @@
   /* ---------- which page to show: PC / laptop only, and the app is installed before the User Name is asked ---------- */
   const app = matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
   const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const SKIP = 'vmm_sg_browser';   // "Use in browser" lasts until that tab is closed
-  let skip = false; try { skip = sessionStorage.getItem(SKIP) === '1'; } catch (e) {}
+  const SEEN = 'vmm_sg_seen';   // the install / open choice is only for the first time on a PC; later the link goes straight in
+  let seen = false; try { seen = localStorage.getItem(SEEN) === '1'; } catch (e) {}
+  const done = () => { seen = true; try { localStorage.setItem(SEEN, '1'); } catch (e) {} };
   const back = /[?&]open=1/.test(location.search);   // "Open in app" was pressed; if the browser opened a tab instead of the app, show its own button
   if (back) history.replaceState(null, '', './');
   const chrome = /Chrome\//.test(navigator.userAgent), edge = /Edg\//.test(navigator.userAgent);
-  let ask = null, timer = 0, have = false;   // have = this PC already has the app
+  let ask = null, timer = 0, have = false, just = back;   // have = this PC already has the app; just = installed or Open in app pressed a moment ago
   const view = n => ['pPhone', 'pInst', 'stForm'].forEach(id => { $(id).hidden = id !== n; });
   const text = (id, t) => { $(id).textContent = t; $(id).hidden = !t; };
   function route() {
     if (phone) { show(''); view('pPhone'); }
-    else if (app.matches || skip) { view('stForm'); show(read()); }
+    else if (app.matches || (seen && !just)) { view('stForm'); show(read()); headBtn(); }
     else { show(''); view('pInst'); clearTimeout(timer); first(have ? 'open' : ask ? 'install' : 'wait'); }
   }
+  // In a browser tab the header keeps one button: Install app, or Open in app
+  function headBtn() { const on = !app.matches && !phone; $('hdInst').hidden = !(on && ask && !have); $('hdOpen').hidden = !(on && have); }
   // First page in a browser. Chrome and Edge say when the app can be installed (install) or is installed (open); if they say neither, offer both ways.
   function first(s) {
     const go = s === 'install' || s === 'wait', bad = s === 'unknown' && !chrome;
@@ -63,13 +66,15 @@
     text('insMenu', s !== 'unknown' || bad ? '' : edge ? 'Not installed yet? Open the Edge menu (…), then Apps, then Install this site as an app.' : 'Not installed yet? Open the Chrome menu (⋮), then Cast, save and share, then Install page as app.');
     if (s === 'wait') timer = setTimeout(() => { if (!ask && !have) first('unknown'); }, 3000);
   }
-  const again = () => { if (!$('pInst').hidden) route(); };
+  const again = () => { if ($('pInst').hidden) headBtn(); else route(); };
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; again(); });
-  window.addEventListener('appinstalled', () => { ask = null; have = true; again(); });
-  if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a => { if (a.length) { have = true; again(); } }).catch(() => {});
+  window.addEventListener('appinstalled', () => { ask = null; have = true; if (!seen) { just = true; done(); } again(); });
+  const related = !phone && navigator.getInstalledRelatedApps ? navigator.getInstalledRelatedApps().then(a => { if (a.length) { have = true; done(); again(); } }).catch(() => {}) : Promise.resolve();
   app.addEventListener('change', route);   // Chrome moves this same page into the new app window
-  $('insGo').onclick = async () => { const a = ask; if (!a) return; ask = null; $('insGo').disabled = true; a.prompt(); const r = await a.userChoice; if (r.outcome !== 'accepted') again(); };
-  $('insSkip').onclick = () => { skip = true; try { sessionStorage.setItem(SKIP, '1'); } catch (e) {} route(); if (root.classList.contains('out')) $('stCode').focus(); };
+  const install = async () => { const a = ask; if (!a) return; ask = null; $('insGo').disabled = true; a.prompt(); const r = await a.userChoice; if (r.outcome !== 'accepted') again(); };
+  $('insGo').onclick = install; $('hdInst').onclick = install;
+  $('insOpen').onclick = done;
+  $('insSkip').onclick = () => { just = false; done(); route(); if (root.classList.contains('out')) $('stCode').focus(); };
 
   // Phone page: help the store get the link onto the PC
   const LINK = 'https://vmm-jharkhand.github.io/trackers/signage/';
@@ -77,5 +82,6 @@
   $('phCopy').onclick = async () => { try { await navigator.clipboard.writeText(LINK); $('phCopy').textContent = 'Link copied'; } catch (e) { $('phCopy').textContent = 'Copy did not work. Type the link shown above.'; } };
 
   if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  route();
+  // a known PC opens at once; on a new one first ask the browser whether the app is installed
+  if (seen || phone || app.matches) route(); else Promise.race([related, new Promise(ok => setTimeout(ok, 800))]).then(route);
 })();

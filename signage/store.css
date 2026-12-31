@@ -17,7 +17,7 @@ header .logo{background:#fff;color:#D81B84;border-radius:8px;font-size:18px}
 header h1{font-size:19px;font-weight:700}
 header .sub{font-size:14px;opacity:1}
 header .act{margin-left:auto;display:flex;gap:8px;position:relative}
-header .act>button{font:600 14px Outfit,'Segoe UI',Arial,sans-serif;color:#fff;background:var(--blue);border:0;border-radius:20px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+header .act>:is(button,a){font:600 14px Outfit,'Segoe UI',Arial,sans-serif;color:#fff;background:var(--blue);border:0;border-radius:20px;padding:10px 16px;cursor:pointer;margin:0;opacity:1;text-decoration:none;white-space:nowrap}
 #stLogin{min-height:100vh;min-height:100dvh;grid-template-columns:1.15fr 1fr;background:#fff;color:#14213a;font-family:Outfit,'Segoe UI',Roboto,Arial,sans-serif}
 .st-l{background:var(--tm);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:40px clamp(28px,5.5vw,90px)}
 .st-l svg{width:120px}
@@ -38,7 +38,7 @@ header .act>button{font:600 14px Outfit,'Segoe UI',Arial,sans-serif;color:#fff;b
 .st-alt:hover{background:#14213a0d}
 .st-b .st-url{padding:12px 14px;border-radius:12px;background:#14213a0d;font-size:18px;font-weight:700}
 .st-chip{display:inline-block;padding:1px 11px;border-radius:14px;background:#d3e3fd;color:#0b2a5b;font-weight:600;white-space:nowrap}
-:is(.st-go,.st-alt,header button):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+:is(.st-go,.st-alt,header :is(button,a)):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* theme list */
 #thBox{position:absolute;right:0;top:calc(100% + 8px);width:230px;padding:8px;background:#fff;border-radius:14px;box-shadow:0 14px 34px #14213a40}
 #thBox button{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:0;border-radius:9px;background:none;color:#14213a;font:600 15px Outfit,'Segoe UI',Arial,sans-serif;text-align:left;cursor:pointer}
@@ -63,7 +63,7 @@ html.out[data-theme=print] #stLogin{display:flex;flex-direction:column;align-ite
 [data-theme=print] .st-l h2::after{content:'';width:16px;height:16px;margin-left:auto;border-radius:50%;background:#6AF50B}
 [data-theme=print] .st-b{position:relative;z-index:1;width:calc(100% - 60px);max-width:440px;margin-top:-18px;padding:46px 50px 34px;background:linear-gradient(#0003,#0000 16px) #fff;box-shadow:0 20px 30px #24425c44}
 [data-theme=print] .st-b::before{content:'VMM – Jharkhand';margin-bottom:20px;font-size:25px;font-weight:800}
-[data-theme=print] header .act>button{background:#CF461D}
+[data-theme=print] header .act>:is(button,a){background:#CF461D}
 /* Clean White */
 html.out[data-theme=white] #stLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px}
 [data-theme=white] .st-l{padding:0;align-items:center;color:#14213a}
@@ -73,7 +73,7 @@ html.out[data-theme=white] #stLogin{display:flex;flex-direction:column;align-ite
 [data-theme=white] .st-b{width:100%;padding:34px 0 0}
 [data-theme=white] header{color:#14213a;border-bottom:1px solid var(--line)}
 [data-theme=white] header .logo{background:#D81B84;color:#fff}
-[data-theme=white] header .act>button{background:#2F4FC4}
+[data-theme=white] header .act>:is(button,a){background:#2F4FC4}
 @media(max-width:760px){html.out:is([data-theme=magenta],:not([data-theme])) #stLogin{display:flex;flex-direction:column}html:is([data-theme=magenta],:not([data-theme])) .st-l{padding:44px 28px 36px}html:is([data-theme=magenta],:not([data-theme])) .st-l svg{width:80px}html:is([data-theme=magenta],:not([data-theme])) .st-l h2{font-size:44px;margin:18px 0 8px}html:is([data-theme=magenta],:not([data-theme])) .st-b{padding:34px 26px}
 [data-theme=green] .st-l h2{font-size:36px}[data-theme=print] .st-l{padding:0 20px;height:120px}[data-theme=print] .st-l h2{font-size:23px;gap:12px}[data-theme=print] .st-l h2::before{font-size:20px}[data-theme=print] .st-b{padding:36px 24px 26px}}
 @media print{#stLogin{display:none!important}}
