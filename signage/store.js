@@ -71,6 +71,11 @@
   $('insGo').onclick = async () => { const a = ask; if (!a) return; ask = null; $('insGo').disabled = true; a.prompt(); const r = await a.userChoice; if (r.outcome !== 'accepted') again(); };
   $('insSkip').onclick = () => { skip = true; try { sessionStorage.setItem(SKIP, '1'); } catch (e) {} route(); if (root.classList.contains('out')) $('stCode').focus(); };
 
+  // Phone page: help the store get the link onto the PC
+  const LINK = 'https://vmm-jharkhand.github.io/trackers/signage/';
+  if (navigator.share) { $('phShare').hidden = false; $('phShare').onclick = () => navigator.share({ title: 'VMM Signage Printing', url: LINK }).catch(() => {}); }
+  $('phCopy').onclick = async () => { try { await navigator.clipboard.writeText(LINK); $('phCopy').textContent = 'Link copied'; } catch (e) { $('phCopy').textContent = 'Copy did not work. Type the link shown above.'; } };
+
   if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   route();
 })();
