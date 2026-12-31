@@ -27,6 +27,16 @@
   $('stCode').oninput = () => { $('stErr').textContent = ''; };
   $('stOut').onclick = () => { save(''); location.reload(); };   // reload: the next store starts with an empty form
 
+  /* ---------- theme: chosen in the header, remembered on this PC (index.html sets it before the page is drawn) ---------- */
+  const BAR = { magenta: '#D81B84', green: '#0B6B4F', print: '#24425C', white: '#FFFFFF' }, ths = [...document.querySelectorAll('#thBox button')];
+  function theme(t) { root.dataset.theme = t; document.querySelector('meta[name=theme-color]').content = BAR[t]; ths.forEach(b => b.setAttribute('aria-pressed', b.dataset.th === t)); }
+  const box = on => { $('thBox').hidden = !on; $('thBtn').setAttribute('aria-expanded', on); };
+  $('thBtn').onclick = () => box($('thBox').hidden);
+  ths.forEach(b => b.onclick = () => { theme(b.dataset.th); try { localStorage.setItem('vmm_sg_theme', b.dataset.th); } catch (e) {} box(false); $('thBtn').focus(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.act')) box(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('thBox').hidden) { box(false); $('thBtn').focus(); } });
+  theme(root.dataset.theme);
+
   /* ---------- which page to show: PC / laptop only, and the app is installed before the User Name is asked ---------- */
   const app = matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
   const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
