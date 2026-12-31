@@ -1,6 +1,6 @@
 // Signage Printing app (signage/): makes it installable and lets it open without internet.
 // Files are fetched fresh when online, so a template change shows at once; the saved copy is used only offline.
-const CACHE = 'vmm-signage-v2';
+const CACHE = 'vmm-signage-v3';
 const SHELL = ['./', 'styles.css', 'store.css', 'store.js', 'engine.js', 'app.js', 'config.json', 'words.txt', 'fonts/hn-cn.woff', 'fonts/rupee.woff', '../fonts/outfit.woff2', 'manifest.json', 'icon-sq-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

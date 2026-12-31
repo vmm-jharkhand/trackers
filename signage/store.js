@@ -40,28 +40,36 @@
   /* ---------- which page to show: PC / laptop only, and the app is installed before the User Name is asked ---------- */
   const app = matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
   const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const SKIP = 'vmm_sg_browser';   // "use in the browser" lasts until the browser is closed, so the next visit asks to install again
+  const SKIP = 'vmm_sg_browser';   // "Use in browser" lasts until that tab is closed
   let skip = false; try { skip = sessionStorage.getItem(SKIP) === '1'; } catch (e) {}
-  let ask = null, timer = 0;
-  const view = n => ['pPhone', 'pInst', 'pDone', 'stForm'].forEach(id => { $(id).hidden = id !== n; });
+  const back = /[?&]open=1/.test(location.search);   // "Open in app" was pressed; if the browser opened a tab instead of the app, show its own button
+  if (back) history.replaceState(null, '', './');
+  const chrome = /Chrome\//.test(navigator.userAgent), edge = /Edg\//.test(navigator.userAgent);
+  let ask = null, timer = 0, have = false;   // have = this PC already has the app
+  const view = n => ['pPhone', 'pInst', 'stForm'].forEach(id => { $(id).hidden = id !== n; });
+  const text = (id, t) => { $(id).textContent = t; $(id).hidden = !t; };
   function route() {
     if (phone) { show(''); view('pPhone'); }
     else if (app.matches || skip) { view('stForm'); show(read()); }
-    else { show(''); view('pInst'); wait(); }
+    else { show(''); view('pInst'); clearTimeout(timer); first(have ? 'open' : ask ? 'install' : 'wait'); }
   }
-  // Chrome and Edge say when the app can be installed. If they do not (already installed, blocked, other browser), show the other ways.
-  function wait() { clearTimeout(timer); $('insGo').disabled = !ask; $('insGo').textContent = ask ? 'Install App' : 'Please wait…'; if (ask) $('insHelp').hidden = true; else timer = setTimeout(help, 4000); }
-  function help() {
-    if (ask) return;
-    const ok = /Chrome\//.test(navigator.userAgent);
-    $('insGo').hidden = true; $('insHelp').hidden = false; $('insBad').hidden = ok; $('insMenu').hidden = !ok;
-    $('insMenu').textContent = /Edg\//.test(navigator.userAgent) ? 'Not installed yet? Open the Edge menu (…), then Apps, then Install this site as an app.' : 'Not installed yet? Open the Chrome menu (⋮), then Cast, save and share, then Install page as app.';
+  // First page in a browser. Chrome and Edge say when the app can be installed (install) or is installed (open); if they say neither, offer both ways.
+  function first(s) {
+    const go = s === 'install' || s === 'wait', bad = s === 'unknown' && !chrome;
+    $('insGo').hidden = !go; $('insGo').disabled = s !== 'install'; $('insGo').textContent = s === 'wait' ? 'Please wait…' : 'Install App';
+    $('insOpen').hidden = go || bad; $('insTab').hidden = go || bad || !back;
+    text('insH', go ? 'Install the app first' : bad ? 'Use Chrome or Edge' : 'Open the app');
+    text('insP', go ? 'Install it once on this PC. Then open the app and enter your User Name.' : bad ? 'This browser cannot install the app. Open this link in Google Chrome or Microsoft Edge, or use it here.' : s === 'open' ? 'VMM Signage is installed on this PC.' : 'Open VMM Signage if it is already installed on this PC.');
+    text('insMenu', s !== 'unknown' || bad ? '' : edge ? 'Not installed yet? Open the Edge menu (…), then Apps, then Install this site as an app.' : 'Not installed yet? Open the Chrome menu (⋮), then Cast, save and share, then Install page as app.');
+    if (s === 'wait') timer = setTimeout(() => { if (!ask && !have) first('unknown'); }, 3000);
   }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('insGo').hidden = false; if (!$('pInst').hidden) wait(); });
-  window.addEventListener('appinstalled', () => { ask = null; clearTimeout(timer); if (!app.matches && !phone) { show(''); view('pDone'); } });
+  const again = () => { if (!$('pInst').hidden) route(); };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; again(); });
+  window.addEventListener('appinstalled', () => { ask = null; have = true; again(); });
+  if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a => { if (a.length) { have = true; again(); } }).catch(() => {});
   app.addEventListener('change', route);   // Chrome moves this same page into the new app window
-  $('insGo').onclick = async () => { const a = ask; if (!a) return; ask = null; $('insGo').disabled = true; a.prompt(); const r = await a.userChoice; if (r.outcome !== 'accepted' && !$('pInst').hidden) wait(); };
-  $('insSkip').onclick = () => { skip = true; try { sessionStorage.setItem(SKIP, '1'); } catch (e) {} route(); $('stCode').focus(); };
+  $('insGo').onclick = async () => { const a = ask; if (!a) return; ask = null; $('insGo').disabled = true; a.prompt(); const r = await a.userChoice; if (r.outcome !== 'accepted') again(); };
+  $('insSkip').onclick = () => { skip = true; try { sessionStorage.setItem(SKIP, '1'); } catch (e) {} route(); if (root.classList.contains('out')) $('stCode').focus(); };
 
   if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   route();
