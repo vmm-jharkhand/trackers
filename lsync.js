@@ -120,7 +120,7 @@ return pullAll(auto,ctl.signal).then(function(res){
 }).then(function(){clearInterval(tick);window.__lsBusy=0;
   var now=Date.now();A.bad=bad;A.out=out;if(!bad)A.last=now;A.next=slot(bad?now+RETRY:Math.max(now+60000,busyAt+EVERY));
   if(A.on&&(auto||bad)){small=true;pill();return;}
-  if(A.on){pill();small=false;say(msg+'<br>Auto update is ON: '+nextTxt()+', then every 30 minutes till 11 PM. Keep this tab open and use another tab to see the portal.','#1b7f3b','Tap here to make this small');return;}
+  if(A.on){pill();small=false;say(msg+'<br>Auto update is ON: '+nextTxt()+', then every 30 minutes till 11 PM. Keep this tab open and use another tab to see the portal.<br>Article-wise sale: <a href="http://biwprd.vrpl.com:50300/irj/servlet/prt/portal/prtroot/pcd!3aportal_content!2fcom.sap.pct!2fplatform_add_ons!2fcom.sap.ip.bi!2fiViews!2fcom.sap.ip.bi.bex?QUERY=POS_SALE_COUNTER_VAL_Q001&amp;VARIABLE_SCREEN=X&amp;DUMMY=2" target="_blank" style="color:#fff">open the BW report</a> and click this same bookmark there.','#1b7f3b','Tap here to make this small');return;}
   document.title=A.title;
   if(bad)say(bad,'#d93025');else say(msg+(A.other?'<br>Auto update is already ON in another tab.':''),'#1b7f3b');
 });}
