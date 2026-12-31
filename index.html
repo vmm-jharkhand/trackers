@@ -2373,7 +2373,8 @@ var TRN={
  hyg:{name:'Hygiene & Ops Excellence',subs:[['hyg','Hygiene & Displays',[]],['ops','Ops Excellence',[]]]}};
 var TRNP={main:'sdp',sub:{},doc:null};
 function trnOk(){return !!(S.user&&S.user.role==='AM');}
-function openTrn(){S.view='trn';TRNP.doc=null;render();window.scrollTo(0,0);}
+// opens on the big tiles (31 Dec); a login with only SDP goes straight to it
+function openTrn(){TRNP.doc=null;if(!trnMulti()){trnSdp();return;}S.view='trnh';render();window.scrollTo(0,0);}
 function trnMain(m){TRNP.main=m;TRNP.doc=null;S.view='trn';render();}
 function trnSub(s){TRNP.sub[TRNP.main]=s;TRNP.doc=null;render();}
 function trnDoc(id,name){TRNP.doc={id:id,name:name};S.view='trnv';render();window.scrollTo(0,0);}
@@ -2467,20 +2468,26 @@ renderTrn=function(){if(S.view!=='trnv'||!TRNP.doc||!trnOk())return _trnBase2();
   var i=h.lastIndexOf('</div>');return i<0?h+t:h.slice(0,i)+t+h.slice(i);};})();
 </script>
 <style>
-#tabs .trntab{color:#fff!important;border:2px solid transparent!important}
-#tabs .trntab.on{border-color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.18)}
+/* Training opens on two or three big tiles (31 Dec) */
+.trnbig{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))!important;max-width:1240px}
+.hm #view .trnbig .tile{min-height:250px;padding:28px}.hm .trnbig .tile .ic{width:72px;height:72px;border-radius:21px;margin-bottom:20px}.hm .trnbig .tile .ic svg{width:37px;height:37px}
+.hm .trnbig .tile h3{font-size:26px}.hm .trnbig .tile p{font-size:16px}.hm .trnbig .tile .drv{margin:auto -28px -28px;padding:14px 28px;font-size:16px}
+@media(max-width:700px){.trnbig{grid-template-columns:1fr!important}.hm #view .trnbig .tile{min-height:0;padding:18px}.hm .trnbig .tile .ic{width:56px;height:56px;border-radius:17px;margin-bottom:12px}.hm .trnbig .tile .ic svg{width:29px;height:29px}
+ .hm .trnbig .tile h3{font-size:21px}.hm .trnbig .tile p{font-size:14.5px}.hm .trnbig .tile .drv{margin:auto -18px -18px;padding:11px 18px;font-size:15px}}
 .trndl .bigdl{font-size:22px;padding:15px 37px;border-radius:12px}
 </style>
 <script>
 // Training (DEMO, AM only): Signage Policy moves from Home into Training (after MC Flow Chart); each Training tab has its own colour; Download button 85% size (11 Dec)
-var TRN_TABS=[['sdp','#EF6C00'],['mc','#2E7D32'],['sig','#6A1B9A'],['hyg','#00897B']];
 TRN.sig.name='Signage Policy';TRNI.sig='<path d="M12 3v18"/><path d="M5 6h12l3 3-3 3H5z"/><path d="M19 14H8l-3 3 3 3h11z"/>';
-function trnTabsHtml(){return TRN_TABS.map(function(t){return '<button class="tab trntab'+(TRNP.main===t[0]?' on':'')+'" style="background:'+t[1]+'" onclick="trnMain(\''+t[0]+'\')">'+esc(TRN[t[0]].name)+'</button>';}).join('');}
+// 31 Dec: no section tabs any more. Training opens on big tiles (trnHomeHtml); inside a section there is only the way back to them.
+function trnMulti(){return lstOk()||njOk();}
+function trnTabsHtml(){return S.view==='trnh'||!trnMulti()?'':'<button class="tab on" onclick="openTrn()">‹ Back to Training</button>';}
+function trnHomeHtml(){return '<div class="tiles trnbig">'+trnTile('trnSdp()','#EF6C00',TRNI.sdp,'SDP','Apps, GM and FMCG SDP, MC Flow Chart, Signage Policy, Hygiene &amp; Ops Excellence.','Open SDP')+
+  (lstOk()?trnTile('lstOpen()','#00796B','<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5M21 7.5V14"/>','Loyalty-Staff Training','Loyalty training completion, store-wise and associate-wise.','Open Loyalty-Staff Training'):'')+
+  (njOk()?trnTile('njRoles()','#2F4FC4',NJ_IC,'New Joining Training','Day-by-day training for new Store Managers, Assistant Store Managers and Department Managers.','Open New Joining Training'):'')+'</div>';}
 trnBack=function(){var M=TRN[TRNP.main],s=TRNP.sub[TRNP.main],c=M.subs.filter(function(x){return x[0]===s;})[0];TRNP.doc=null;if(!c||c[2].length===1)TRNP.sub[TRNP.main]=null;S.view='trn';render();window.scrollTo(0,0);};
-(function(){var b0=render0;render0=function(){var r=b0.apply(this,arguments);if(/^trn/.test(S.view)&&trnOk()){$('trkName').textContent='Training';$('tabs').classList.remove('hidden');$('tabs').innerHTML=trnTabsHtml();}return r;};
+(function(){var b0=render0;render0=function(){var r=b0.apply(this,arguments);if(/^trn/.test(S.view)&&trnOk()){$('trkName').textContent='Training';var tb=trnTabsHtml();$('tabs').classList.toggle('hidden',!tb);$('tabs').innerHTML=tb;if(S.view==='trnh')$('view').innerHTML=trnHomeHtml();}return r;};
  var bh=vHome;vHome=function(){return bh().replace(/<button class="tile glass" onclick="openSig\(\)">[\s\S]*?<\/button>/,'');};})();
-</script>
-<script>TRN_TABS[3][1]='#C2185B';   // Hygiene & Ops Excellence tab: pink, so it differs from MC Flow Chart (green) (11 Dec)
 </script>
 <script>
 // Saved-data bar: also show who made the last upload (11 Dec)
@@ -4088,9 +4095,9 @@ var NJ_WHO='1';
 function njAM(){return !!(S.user&&S.user.role==='AM');}
 function njOk(){if(njAM())return !S.sv;njWhoLoad();return !!(S.user&&S.user.emp&&NJ.who&&NJ.who.indexOf(String(S.user.emp).trim().toUpperCase())>=0);}
 function njWhoLoad(){if(NJ.who||NJ.wl||!S.user||!(S.data&&S.data.key))return;
-  NJ.wl=Promise.all([njKey(),njGet('nj-who.enc')]).then(function(v){return njDec(v[0],v[1]);}).then(function(b){NJ.who=JSON.parse(new TextDecoder().decode(b));NJ.wl=null;if(S.view==='trn'&&njOk())render();},function(){NJ.wl=null;});}   // not loaded = no access; tried again on the next opening
+  NJ.wl=Promise.all([njKey(),njGet('nj-who.enc')]).then(function(v){return njDec(v[0],v[1]);}).then(function(b){NJ.who=JSON.parse(new TextDecoder().decode(b));NJ.wl=null;if(/^trn[hv]?$/.test(S.view)&&njOk())render();},function(){NJ.wl=null;});}   // not loaded = no access; tried again on the next opening
 // SM and ASM (27 Dec): 15 days each, in their own file nj-mgr.enc (text version NJ_MTXT), open to AM and the selected store managers like DM Apparel. The Final Review papers open only for AM (njExOpen).
-// pages: trnr = the four roles, trnm = all days of a role, trnd = one day, trnx = the Final Review. The other Training tabs are hidden on these pages.
+// pages: trnr = the four roles, trnm = all days of a role, trnd = one day, trnx = the Final Review. 
 var NJ_ROLES=[['sm','Store Manager','#2F4FC4','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.'],['asm','Assistant Store Manager','#2E7D32','15 days: store operations, categories, reports, cash, billing, legal, facility and HR.'],['dmapps','Department Manager - Apparel','#C2006F','15 days: strategy, brands, display, store operations, reports, billing and e-com.'],['dmfmcg','Department Manager - FMCG','#6A1B9A','15 days: strategy, food safety, display, DSD receiving, shrink, reports, billing and e-com.']];   // no 4th field = material not shared yet
 var NJ_IC='<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>';
 function njOn(){return /^trn[rmdx]$/.test(S.view);}
@@ -4102,11 +4109,9 @@ function njMgr(){return NJ.role==='sm'||NJ.role==='asm';}
 function njFile0(){return njMgr()?'nj-mgr.enc':NJ.role==='dmfmcg'?'nj-dmf.enc':'nj.enc';}
 function njTx(){return njMgr()?NJ_MTXT:NJ.role==='dmfmcg'?NJ_FTXT:NJ_TXT;}
 function njRole(k){var x=NJ_ROLES.filter(function(y){return y[0]===k;})[0];if(!njCan(x)){toast(x[1]+': training material will be added once it is shared.');return;}NJ.role=k;njHome();}
-function njBack(){S.view='trn';TRNP.doc=null;render();window.scrollTo(0,0);}
 function njRolesHtml(){return '<div class="tiles">'+NJ_ROLES.map(function(x){return trnTile("njRole('"+x[0]+"')",x[2],NJ_IC,x[1],njCan(x)?esc(x[3]):'Training material will be added here once shared.',njCan(x)?'Open training':'Coming soon');}).join('')+'</div>';}
-(function(){var b=trnTabsHtml;trnTabsHtml=function(){if(njOn())return '<button class="tab on" onclick="njBack()">‹ Back to Training</button>';
-  return b()+(njOk()?'<button class="tab trntab" style="background:#2F4FC4" onclick="njRoles()">New Joining Training Module</button>':'');};
- var r=renderTrn;renderTrn=function(){if(njOn()&&!njOk())S.view='trn';return njOn()?renderNj():r();};
+(function(){
+ var r=renderTrn;renderTrn=function(){if(njOn()&&!njOk())S.view='trnh';return njOn()?renderNj():r();};
  var r0=render0;render0=function(){var v=r0.apply(this,arguments);if(njOn())$('trkName').textContent='New Joining Training Module';return v;};
  var lo=logout;logout=function(){NJ.data=NJ.load=null;NJ.docs={};Object.keys(NJ.vid||{}).forEach(function(k){URL.revokeObjectURL(NJ.vid[k]);});NJ.vid={};NJ.day=0;NJ.full=false;return lo.apply(this,arguments);};})();
 function njDec(kb,b){return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});}
@@ -4256,17 +4261,17 @@ function njCert(){var p=njP(),real=njNext(p)<0,R=njR();document.fonts.load('700 
   c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(real?'Training Certificate':'Sample Certificate')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},60000);});});}
 </script>
 <script>
-// Training: MC Flow Chart and Signage Policy are cards inside SDP, after FMCG SDP, not tabs of their own (25 Dec, for everyone)
-TRN_TABS=TRN_TABS.filter(function(t){return t[0]!=='mc'&&t[0]!=='sig';});
+// Training: MC Flow Chart, Signage Policy (25 Dec) and Hygiene & Ops Excellence (31 Dec) are cards inside SDP, after FMCG SDP, for everyone
 function trnSdp(){TRNP.sub.sdp=null;trnMain('sdp');window.scrollTo(0,0);}
 function trnMc(){TRNP.sub.mc=null;trnMain('mc');window.scrollTo(0,0);}
-(function(){var b=trnTabsHtml;trnTabsHtml=function(){var m=TRNP.main;if(m==='mc'||m==='sig')TRNP.main='sdp';try{return b();}finally{TRNP.main=m;}};   // SDP stays the selected tab on both
+function trnHyg(){TRNP.sub.hyg=null;trnMain('hyg');window.scrollTo(0,0);}
+(function(){
  var bk=trnBack;trnBack=function(){if(TRNP.main==='sig'){TRNP.doc=null;trnSdp();return;}return bk.apply(this,arguments);};
  var r=renderTrn;renderTrn=function(){if(S.view==='trn'&&TRNP.main==='sig'){TRNP.main='sdp';TRNP.sub.sdp=null;}
   var v=r.apply(this,arguments);if(S.view!=='trn')return v;var t=$('view').querySelector('.tiles');if(!t)return v;
   if(TRNP.main==='sdp'&&!TRNP.sub.sdp){var n=TRN.mc.subs.length;
-   t.insertAdjacentHTML('beforeend',trnTile('trnMc()','#EF6C00',TRNI.mc,TRN.mc.name,n+' charts: Apps, GM, FMCG','Open '+n+' PDFs')+trnTile('openSig()',TRNC.sig,TRNI.sig,TRN.sig.name,'Signage SOP','Open PDF'));}
-  else if(TRNP.main==='mc'&&!TRNP.sub.mc)t.insertAdjacentHTML('beforebegin','<div class="trnback"><button class="btn ghost sm" onclick="trnSdp()">‹ All SDP</button></div>');
+   t.insertAdjacentHTML('beforeend',trnTile('trnMc()','#EF6C00',TRNI.mc,TRN.mc.name,n+' charts: Apps, GM, FMCG','Open '+n+' PDFs')+trnTile('openSig()',TRNC.sig,TRNI.sig,TRN.sig.name,'Signage SOP','Open PDF')+trnTile('trnHyg()','#00796B',TRNI.hyg,TRN.hyg.name,TRN.hyg.subs.length+' guides: '+TRN.hyg.subs.map(function(x){return esc(x[1]);}).join(', '),'Open '+TRN.hyg.subs.length+' PDFs'));}
+  else if(/^(mc|hyg)$/.test(TRNP.main)&&!TRNP.sub[TRNP.main])t.insertAdjacentHTML('beforebegin','<div class="trnback"><button class="btn ghost sm" onclick="trnSdp()">‹ All SDP</button></div>');
   return v;};})();
 </script>
 <style>
@@ -4910,9 +4915,7 @@ const lab=()=>T.store===''?'All stores':D.s[T.store][0]+' '+D.s[T.store][1]+(T.f
 const sc=snapCaption;snapCaption=function(){if(S.view!=='trnl'||!D)return sc.apply(this,arguments);const n=new Date(),m=n.getMinutes();
  return 'Loyalty-Staff Training · '+lab()+' · '+n.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][n.getMonth()]+', '+(n.getHours()%12||12)+':'+(m<10?'0':'')+m+(n.getHours()<12?' AM':' PM');};
 const ss=showSnap;showSnap=function(){if(S.view==='trnl'&&D&&SNAP)SNAP.name='Loyalty-Staff-Training-'+lab().replace(/[^A-Za-z0-9]+/g,'-')+'-'+todayStr()+'.png';return ss.apply(this,arguments);};
-const tb=trnTabsHtml;trnTabsHtml=function(){if(njOn())return tb();const m=TRNP.main,l=S.view==='trnl';if(l)TRNP.main='';let h;try{h=tb();}finally{TRNP.main=m;}
- return h+(lstOk()?'<button class="tab trntab'+(l?' on':'')+'" style="background:#00796B" onclick="lstOpen()">Loyalty-Staff Training</button>':'');};
-const rt=renderTrn;renderTrn=function(){if(S.view!=='trnl')return rt.apply(this,arguments);if(!lstOk()){S.view='trn';return rt.apply(this,arguments);}
+const rt=renderTrn;renderTrn=function(){if(S.view!=='trnl')return rt.apply(this,arguments);if(!lstOk()){S.view='trnh';return rt.apply(this,arguments);}
  $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');draw();};
 const lo=logout;logout=function(){LST.data=LST.load=LST.marks=null;LST.err=LST.me='';LST.busy={};D=null;return lo.apply(this,arguments);};
 })();
