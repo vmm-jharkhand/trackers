@@ -918,7 +918,7 @@ function lBar(sn,extra){
   var vs=S.lvsel||'',demo=(typeof API_URL!=='undefined'&&!API_URL)?'<select aria-label="Demo view as" onchange="lViewAs(this.value)" style="font-size:12.5px">'+[['','Demo · view as: me'],['am','AM (all stores)'],['sm','SM HJ04 (own store)'],['asm','ASM HJ04 (own store)'],['dm','DM HJ13 (own store)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===vs?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>':'';
   var sc=sn.scoped?'<span class="chip" style="background:#fff4e5;color:#8a4b00">Your store only: '+esc(sn.scoped)+(sn.names[sn.scoped]?' '+esc(sn.names[sn.scoped]):'')+'</span>':'';
   if(sn.scoped&&!/^l(s|g|f|m|gm|fm)sr$/.test(S.view)&&!sn.st[sn.scoped]&&!(S.view==='ltgt'&&sn.tga&&sn.tga[sn.scoped]))return '<div class="toolbar">'+demo+'</div>';
-  return '<div class="toolbar">'+demo+sc+''+(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+(lFull(sn)?'FULL DAY':'PREVIOUS DAY')+'</span>')+(function(){var ds=lDates();return ds.length>1?'<select aria-label="Date" onchange="S.ldate=this.value;S.ldst=\'\';S.lexp={};render()">'+ds.slice().reverse().map(function(d){return '<option value="'+d+'"'+(d===sn.date?' selected':'')+'>'+fDay(d)+'</option>';}).join('')+'</select>':'<b>'+fDay(sn.date)+'</b>';})()+'<span class="sub" style="margin-left:auto">'+(S.view==='ltgt'&&sn.tga?'All stores · day target':(sn.scoped?'vs LY same day':S.view==='labv'?'LFL stores · vs ABV base of the day':'LFL stores · vs LY same day'))+' · '+(lFull(sn)?'full day':'last updated '+fT('0000-00-00 '+sn.time))+' from sales portal</span>'+'<span class="snapbtns"><button class="lref'+(LREF?' spin':'')+'" onclick="lRefresh()" aria-label="Refresh" title="Refresh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></i><b>Refresh</b></button>'+(extra||'')+'</span></div>';
+  return '<div class="toolbar">'+demo+sc+''+(lIsLatest(sn)&&!lFull(sn)?'<span class="chip" style="background:#E9ECFE;color:#2F4FC4">● LIVE</span>':'<span class="chip" style="background:#eef0f3;color:#444">'+(lFull(sn)?'FULL DAY':'PREVIOUS DAY')+'</span>')+(function(){var ds=lDates();return ds.length>1?'<select aria-label="Date" onchange="S.ldate=this.value;S.ldst=\'\';S.lexp={};render()">'+ds.slice().reverse().map(function(d){return '<option value="'+d+'"'+(d===sn.date?' selected':'')+'>'+fDay(d)+'</option>';}).join('')+'</select>':'<b>'+fDay(sn.date)+'</b>';})()+'<span class="sub" style="margin-left:auto">'+(S.view==='ltgt'&&sn.tga?'All stores · day target':(sn.scoped?'vs LY same day':S.view==='labv'?'LFL stores · vs LY same day ABV':'LFL stores · vs LY same day'))+' · '+(lFull(sn)?'full day':'last updated '+fT('0000-00-00 '+sn.time))+' from sales portal</span>'+'<span class="snapbtns"><button class="lref'+(LREF?' spin':'')+'" onclick="lRefresh()" aria-label="Refresh" title="Refresh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></i><b>Refresh</b></button>'+(extra||'')+'</span></div>';
 }
 function lKpis(sn){
   var t=lAgg(sn),r=lRow(t);
@@ -2648,16 +2648,25 @@ body:not(.snapping) .labv td:first-child{white-space:normal;min-width:92px;max-w
 body:not(.snapping) .labv td:first-child,body:not(.snapping) .labv th:first-child{position:sticky;left:0;z-index:1}body:not(.snapping) .labv tr:not(.tot) td:first-child{background:#fff}}
 </style>
 <script>
-// ABV (31 Dec): AM only, 18 LFL stores. Gross / Net ABV base = the day's base Ajay shares (ECOM_Uploads tag __WKA__, st.days[date].g / .n; not in this public file). TY ABV = live sale / bills.
+// ABV (31 Dec): AM only, 18 LFL stores. TY ABV = live sale / bills.
+// 1 Jan 2027: Gross / Net ABV = LY same day (date - 364) from the Sale & ABV file of LA_LY (Jan'26: jabv), sale / bills. A month without a file falls back to a base loaded by hand (ECOM_Uploads tag __WKA__, st.days[date].g / .n).
+var LA_LY={'2026-01':'jabv'},LAW=0;   // next month: add '2026-02' with its DECSET entry
+function laBase(sn){var ld=lxLyDate(sn.date),k=LA_LY[ld.slice(0,7)],u=wkaUpDay(sn.date),o={ld:ld,G:u.g||{},N:u.n||{},ok:!!(u.g||u.n),msg:''};
+  if(!k){if(!o.ok)o.msg='<b>LY same day is '+fDay(ld)+'.</b> Its Gross and Net ABV are not loaded yet. TY ABV below is live.';return o;}
+  if(!DEC[k]&&!DECERR[k]){loadDec(k);if(DECLOAD[k]&&!LAW){LAW=1;DECLOAD[k].then(function(){LAW=0;if(S.view==='labv')render();});}}
+  var D=DEC[k],day=+ld.slice(8,10);
+  if(!D){if(!o.ok)o.msg=DECERR[k]?esc(DECERR[k])+' Close and reopen the portal to try again.':'Opening LY Gross and Net ABV…';return o;}
+  o.G={};o.N={};D.r.forEach(function(x){if(x[1]===day&&x[2]>0){var s=D.stores[x[0]][0];o.G[s]=x[3]/100/x[2];o.N[s]=x[4]/100/x[2];o.ok=true;}});
+  if(!o.ok)o.msg='No Gross and Net ABV found for '+fDay(ld)+'.';return o;}
 // Totals are the simple average of the stores, as in his sheet.
 var LAN={HJ04:'RANCHI-2-HARMU RD',HJ05:'RAMGARH',HJ09:'JAMSHEDPUR',HJ10:'DHANBAD-3 OZONE PLAZA',HJ11:'DEOGHAR-JHARKHAND',HJ13:'RANCHI-3- BARIATU COLONY',HJ16:'GHATSILA',HJ17:'DHANBAD-5',HJ18:'GIRIDIH',HJ19:'DALTONGUNJ',HJ20:'JUGSALAI',HJ21:'JAMSHEDPUR JAWAHARNAGAR',HJ22:'RANCHI-5 MAIN ROAD',HJ23:'HAZARIBAGH NURA',HJ25:'DUMKA',HJ26:'DHANBAD KOLAKUSHMA',HJ27:'PHUSRO',HJ28:'CHAS BOKARO'};
 var LAS={k:'s',d:1};
 function laSort(k){LAS={k:k,d:LAS.k===k?-LAS.d:1};render();}
 function laRow(s,n,g,b,t){var r={s:s,n:n,g:g||null,b:b||null,t:t||null},D=function(a){return r.t&&a?r.t-a:null;};
   r.dg=D(r.g);r.db=D(r.b);r.pg=r.dg===null?null:r.dg/r.g;r.pb=r.db===null?null:r.db/r.b;return r;}
-function laCalc(sn){var u=wkaUpDay(sn.date),G=u.g||{},N=u.n||{},av=function(f){var x=raw.map(f).filter(function(v){return v>0;});return x.length?x.reduce(function(a,b){return a+b;},0)/x.length:0;};
+function laCalc(sn){var u=laBase(sn),G=u.G,N=u.N,av=function(f){var x=raw.map(f).filter(function(v){return v>0;});return x.length?x.reduce(function(a,b){return a+b;},0)/x.length:0;};
   var raw=Object.keys(LAN).map(function(s){var v=sn.st[s];return [s,G[s]||0,N[s]||0,v?lRow(v).abv[0]:0];});
-  return {base:!!(u.g||u.n),R:raw.map(function(x){return laRow(x[0],x[0]+'-'+LAN[x[0]],x[1],x[2],x[3]);}),T:laRow('','',av(function(x){return x[1];}),av(function(x){return x[2];}),av(function(x){return x[3];}))};}
+  return {base:u,R:raw.map(function(x){return laRow(x[0],x[0]+'-'+LAN[x[0]],x[1],x[2],x[3]);}),T:laRow('','',av(function(x){return x[1];}),av(function(x){return x[2];}),av(function(x){return x[3];}))};}
 function laDash(sn){
   if(!lxOk())return lBar(sn)+'<div class="glass pad">This view is for the AM only.</div>';
   var c=laCalc(sn),k=LAS.k,R=c.R.slice().sort(function(a,b){var x=a[k],y=b[k];if(x===null||y===null)return (x===null)-(y===null);return LAS.d*(typeof x==='string'?x.localeCompare(y):x-y)||a.s.localeCompare(b.s);});
@@ -2665,11 +2674,11 @@ function laDash(sn){
   var nn=function(v){return v===null?'–':n0(v);},df=function(v,l){return '<td class="'+(l?'lsep ':'')+(v?v<0?'neg':'pos':'')+'">'+(v===null?'–':(v>0?'+':v<0?'-':'')+n0(Math.abs(v)))+'</td>';},pc=function(v,l){return '<td'+(l?' class="lsep"':'')+'>'+(v===null?'–':lChip(v))+'</td>';};
   var tds=function(r){return '<td class="lsep">'+nn(r.g)+'</td><td>'+nn(r.b)+'</td><td><b>'+nn(r.t)+'</b></td>'+df(r.dg,1)+df(r.db)+pc(r.pg,1)+pc(r.pb);};
   return lBar(sn,'<button class="btn sm" onclick="snapshot(\'laSnap\',\'ABV\')">📷 Snapshot</button>')+
-   (c.base?'':'<div class="glass pad" style="margin-bottom:12px"><b>Gross and Net ABV base for '+fDay(sn.date)+' is not loaded yet.</b> TY ABV below is live.</div>')+
-   '<div class="glass pad" id="laSnap"><div class="snaphead"><b>ABV PERFORMANCE · '+lTill(sn)+'</b><span>'+fDay(sn.date)+' · LFL stores ('+R.length+')</span></div><div class="tw"><table class="etab ltab labv"><thead><tr class="lgrp"><th></th><th colspan="3">ABV</th><th colspan="2">DIFF</th><th colspan="2">GROWTH</th></tr><tr class="h2">'+
+   (c.base.msg?'<div class="glass pad" style="margin-bottom:12px">'+c.base.msg+'</div>':'')+
+   '<div class="glass pad" id="laSnap"><div class="snaphead"><b>ABV PERFORMANCE · '+lTill(sn)+'</b><span>'+fDay(sn.date)+(c.base.ok?' vs '+fDay(c.base.ld):'')+' · LFL stores ('+R.length+')</span></div><div class="tw"><table class="etab ltab labv"><thead><tr class="lgrp"><th></th><th colspan="3">ABV</th><th colspan="2">DIFF</th><th colspan="2">GROWTH</th></tr><tr class="h2">'+
    th('s','Store')+th('g','Gross ABV')+th('b','Net ABV')+th('t','TY ABV')+th('dg','Gross ABV')+th('db','Net ABV')+th('pg','Gross ABV')+th('pb','Net ABV')+'</tr></thead><tbody>'+
    R.map(function(r){return '<tr><td><b>'+r.s+'</b> '+esc(srTitle(LAN[r.s]))+'</td>'+tds(r)+'</tr>';}).join('')+'<tr class="tot"><td>Average</td>'+tds(c.T)+'</tr></tbody></table></div>'+
-   '<div class="sub" style="margin-top:8px">TY ABV = sale ÷ bills from the sales portal'+(lFull(sn)?' (full day)':', '+lTill(sn).toLowerCase().replace(/([ap])m$/,function(m){return m.toUpperCase();}))+'. Gross and Net ABV are the base for this date. Average = simple average of the stores.</div></div>';
+   '<div class="sub" style="margin-top:8px">TY ABV = sale ÷ bills from the sales portal'+(lFull(sn)?' (full day)':', '+lTill(sn).toLowerCase().replace(/([ap])m$/,function(m){return m.toUpperCase();}))+'. Gross and Net ABV = last year same day ('+fDay(c.base.ld)+', full day). Average = simple average of the stores.</div></div>';
 }
 </script>
 <style>
