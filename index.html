@@ -1174,6 +1174,7 @@ function lSeg(sn){
 var DECSET={
  dec:{file:'dec25ec.enc',wrap:'dec25ec.key',tab:'E-Com Sale-Dec\'25',ttl:'E-COM SALE',ecom:1,subs:[],pre:[]},
  // 31 Dec: Jan'26 folder, AM only, no hourly sale. One data key for all files (jan26.key). GM and FMCG files have no MRP / article, so no such level there.
+ jov:{per:'jan',file:'jan26ov.enc',wrap:'jan26.key',tab:'Jan\'26 Overall',ttl:'OVERALL SALE',ov:1,subs:[],pre:[]},   // 1 Jan 2027: first tab, day-wise and store-wise by segment
  japps:{per:'jan',file:'jan26.enc',wrap:'jan26.key',tab:'Apps Sale-Jan\'26',ttl:'APPS SALE',seg:'Apps',pre:[['ty,dv,mc,mrp','MC Type › Division › MC › MRP'],['st,dv,ty,mc,mrp','Store › Division › MC Type › MC › MRP']]},
  jgm:{per:'jan',file:'jan26gm.enc',wrap:'jan26.key',tab:'GM Sale-Jan\'26',ttl:'GM SALE',seg:'GM',pre:[['dv,mc','Division › MC'],['st,dv,mc','Store › Division › MC']]},
  jfm:{per:'jan',file:'jan26fm.enc',wrap:'jan26.key',tab:'FMCG Sale-Jan\'26',ttl:'FMCG SALE',seg:'FMCG',pre:[['dv,mc','Division › MC'],['st,dv,mc','Store › Division › MC']]},
@@ -1271,12 +1272,12 @@ function ctsRead(f){UPD.cts={busy:1,file:f.name};upRender();
     if(!P.length)throw new Error('No names found in this file.');UPD.cts={p:{people:P},file:f.name};upRender();})
   .catch(function(e){UPD.cts={err:(e&&e.message)||String(e),file:f.name};upRender();});}
 function ctsPrevH(){var P=UPD.cts.p.people,ph=P.filter(function(p){return p[3];}).length;return '<div class="sub" style="margin:6px 0">'+P.length+' people · '+ph+' with a mobile number. Uploading replaces the whole contact list.</div>';}
-function openDec(v){S.view=v||'japps';DP.open={};decPer();render();window.scrollTo(0,0);}
+function openDec(v){S.view=v||'jov';DP.open={};decPer();render();window.scrollTo(0,0);}
 // the filters start fresh when the other month's folder opens; the day opens on today's date last year
 function decPer(){var p=dPer(S.view);if(DP.per===p)return;DP.per=p;DP.st='';DP.bday='';DP.est='';DP.eday='';DP.open={};var t=todayStr();DP.day=t.slice(5,7)===DPER[p].mm?String(+t.slice(8,10)):'1';}
 function decQ(D,x){return (D.qs||1)>1?x.toLocaleString('en-IN',{maximumFractionDigits:3}):n0(x);}
 function decPrep(D){
-  if(D.abv)return D;   // Sale & ABV: rows are used as they are
+  if(D.abv||D.ov)return D;   // Sale & ABV: rows are used as they are
   var c=function(x){return x/100;},f=D.qs||1;D.N=D.s.length;D.code={};D.stores.forEach(function(s,i){D.code[s[0]]=i;});
   if(D.hourly){D.h=D.h.map(function(r){return r.map(c);});return D;}
   if(D.ecom)return D;   // values stay in paise (exact sums); converted to ₹ after adding up
@@ -1320,6 +1321,7 @@ function renderDec(){
   $('view').innerHTML=vDec(v);
 }
 function vDec(v){
+  if(DECSET[v].ov)return vDecOv(DEC[v]);
   if(DECSET[v].abv)return vDecAbv(DEC[v]);
   if(DECSET[v].ecom)return vDecEc(v,DEC[v],decScope());
   var D=DEC[v],C=DECSET[v],sc=decScope(),st=sc?(sc in D.code?D.code[sc]:-2):(DP.st===''?-1:+DP.st),lvs=decLvOf(v),lv=lvs.split(','),dk=C.bulk?DP.bday:DP.day,dy=(dk===''||!D.d)?-1:+dk;
@@ -1414,6 +1416,28 @@ function vDecSum(D,C,st,dy,own,byDate){
    '<div class="tw dpw"><table class="dpv" id="dpTab"><thead><tr>'+head+D.ml.map(function(m){return '<th>'+m+'</th>';}).join('')+'</tr></thead><tbody>'+(body||'<tr><td class="l" colspan="'+(span+3)+'">No bulk sale for these filters.</td></tr>')+'</tbody><tfoot><tr><td class="l" colspan="'+span+'">Grand Total</td>'+T.map(cell).join('')+'</tr></tfoot></table></div>'+
    '<div class="sub" style="margin-top:8px">FMCG bulk sale, '+dPr().mon+', '+(own?'your store':D.stores.length+' stores')+'. RXL Bulk Sales = bulk billed at the store (retail); SAP Bulk Sales = bulk billed through SAP; Total = both. Values in ₹.</div></div>';
 }
+// Jan'26 Overall (1 Jan 2027): Ajay's two pivots, Day × Segment (whole month) and Store × Segment (Date filter). Values are ₹ lakh × 1e7 in the file; shown in ₹ lakh. MISC is left out, as in his pivots
+function joAgg(D,dy){var z=function(){return D.segs.map(function(){return 0;});},o={dt:{},by:{},DT:z(),ST:z()};
+  D.r.forEach(function(r){(o.dt[r[1]]||(o.dt[r[1]]=z()))[r[2]]+=r[3];o.DT[r[2]]+=r[3];if(dy>=0&&r[1]!==dy)return;(o.by[r[0]]||(o.by[r[0]]=z()))[r[2]]+=r[3];o.ST[r[2]]+=r[3];});return o;}
+function joDl(dy){return dy<0?dPr().rg+' '+dPr().y:('0'+dy).slice(-2)+dPr().sx+' ('+decWd(dy)+')';}
+function joDay(){return DP.oday===undefined||DP.oday===''?-1:+DP.oday;}
+function vDecOv(D){
+  var dy=joDay(),A=joAgg(D,dy),f=function(x){return (x/1e7).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});},sum=function(a){return a.reduce(function(x,y){return x+y;},0);};
+  var tds=function(a){return a.map(function(x){return '<td>'+f(x)+'</td>';}).join('')+'<td class="lsep"><b>'+f(sum(a))+'</b></td>';},gh=D.segs.map(function(g){return '<th>'+g+'</th>';}).join('')+'<th class="lsep">Grand Total</th>',ks=function(o){return Object.keys(o).map(Number).sort(function(a,b){return a-b;});};
+  var tb=function(h1,h2,body,T){return '<div class="tw"><table class="etab ltab jov"><thead><tr><th>'+h1+'</th><th>'+h2+'</th>'+gh+'</tr></thead><tbody>'+body+'<tr class="tot"><td>Grand Total</td><td></td>'+tds(T)+'</tr></tbody></table></div>';};
+  var t1=tb('Date','Day',ks(A.dt).map(function(d){var we=/Sat|Sun/.test(decWd(d));return '<tr class="'+(we?'we':'')+(d===dy?' sel':'')+'"><td>'+('0'+d).slice(-2)+dPr().sx+'</td><td>'+decWd(d)+'</td>'+tds(A.dt[d])+'</tr>';}).join(''),A.DT);
+  var t2=tb('Store Code','Store',ks(A.by).map(function(k){return '<tr><td><b>'+esc(D.stores[k][0])+'</b></td><td>'+esc(D.stores[k][1])+'</td>'+tds(A.by[k])+'</tr>';}).join(''),A.ST);
+  var days='<option value=""'+(dy<0?' selected':'')+'>All dates ('+dPr().rg+')</option>';for(var d=1;d<=31;d++)days+='<option value="'+d+'"'+(d===dy?' selected':'')+'>'+('0'+d).slice(-2)+dPr().sx+' ('+decWd(d)+')</option>';
+  var hd=function(t,sub,id,nm){return '<div class="ech"><span><span class="snaponly">'+dPr().U+' OVERALL SALE · </span>'+t+' · '+sub+' · ₹ LAKH</span><button class="btn sm nosnap" onclick="snapshot(\''+id+'\',\''+nm+'\')">📷 Snapshot</button></div>';};
+  return '<div class="glass pad" style="margin-bottom:12px"><div class="dpf" style="align-items:flex-end"><label>Date (store-wise table)<select aria-label="Date" onchange="decSet(\'oday\',this.value)">'+days+'</select></label><button class="btn ghost sm" style="margin-left:auto" onclick="joXlsx()">⬇ Download Excel</button></div></div>'+
+   '<div class="glass pad"><div class="ecg jog"><div id="joDayT" class="ecbox">'+hd('DAY-WISE',dPr().rg+' '+dPr().y,'joDayT','Overall-Day-wise')+t1+'</div><div id="joStT" class="ecbox">'+hd('STORE-WISE',joDl(dy),'joStT','Overall-Store-wise'+(dy<0?'':'-'+('0'+dy).slice(-2)+dPr().sx))+t2+'</div></div>'+
+   '<div class="sub" style="margin-top:8px">Sale value incl. tax in ₹ lakh, '+dPr().mon+', '+D.stores.length+' stores. The date filter changes the store-wise table; the day-wise table always shows the whole month. Saturdays and Sundays in bold.</div></div>';
+}
+function joXlsx(){var D=DEC.jov;if(!D)return;xlLoad().then(function(){var dy=joDay(),A=joAgg(D,dy),row=function(a){var x=a.map(function(v){return v/1e7;});return x.concat([x.reduce(function(p,q){return p+q;},0)]);},G=D.segs.concat(['Grand Total']),wb=XLSX.utils.book_new(),ks=function(o){return Object.keys(o).map(Number).sort(function(a,b){return a-b;});};
+  var L1=[['Sale incl. tax, ₹ lakh'],['Date','Day'].concat(G)].concat(ks(A.dt).map(function(d){return [('0'+d).slice(-2)+dPr().sx,decWd(d)].concat(row(A.dt[d]));}),[['Grand Total',''].concat(row(A.DT))]);
+  var L2=[['Sale incl. tax, ₹ lakh · '+joDl(dy)],['Store Code','Store'].concat(G)].concat(ks(A.by).map(function(k){return D.stores[k].concat(row(A.by[k]));}),[['Grand Total',''].concat(row(A.ST))]);
+  [['Day-wise',L1],['Store-wise',L2]].forEach(function(x){var ws=XLSX.utils.aoa_to_sheet(x[1]);ws['!cols']=[12,26,11,11,11,13].map(function(w){return {wch:w};});Object.keys(ws).forEach(function(c){if(ws[c]&&ws[c].t==='n')ws[c].z='#,##0.00';});XLSX.utils.book_append_sheet(wb,ws,x[0]);});
+  XLSX.writeFile(wb,'Jan26_Overall_Sale'+(dy<0?'':'_'+('0'+dy).slice(-2)+dPr().sx)+'.xlsx');}).catch(function(){toast('Excel writer not loaded – check internet.');});}
 // Jan'26 Sale & ABV (31 Dec): Ajay's Excel format (date filter, store rows) in the portal theme. Values in paise. ABV = sale ÷ bills; Grand Total ABV = total sale ÷ total bills
 var JAS={k:'s',d:1};
 function jaSort(k){JAS={k:k,d:JAS.k===k?-JAS.d:(k==='s'||k==='n'?1:-1)};render();}
@@ -1487,7 +1511,7 @@ function showSnap(){
   document.body.appendChild(m);
 }
 function closeSnap(){var m=$('snapModal');if(m)m.remove();}
-function snapCaption(){var n=new Date(),h=n.getHours(),m=n.getMinutes(),t=((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');if(/^nps/.test(S.view))return 'NPS Tracker · Target = '+NPS_TGT+'%';if(isDec(S.view)){var pt=dPr().t,dt=DECSET[S.view].tab.replace('-'+pt,' '+pt);if(DECSET[S.view].abv)return dt+(DP.day===''?'':' · '+('0'+DP.day).slice(-2)+dPr().sx+' ('+decWd(+DP.day)+')');return dt.indexOf(pt)>=0?dt:dt+' '+pt;}var ld=/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)&&lsData();var ln=S.view==='labv'?'ABV Performance ':'Live Sale ';if(ld)return (lFull(ld)?ln+fD(ld.date)+' Full Day':ln+'Till '+fT('0000-00-00 '+ld.time));return (/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'Live Sale Till ':/^e(dash|stores|trend)$/.test(S.view)?'ECOM OMS Till ':'Till ')+t;}
+function snapCaption(){var n=new Date(),h=n.getHours(),m=n.getMinutes(),t=((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');if(/^nps/.test(S.view))return 'NPS Tracker · Target = '+NPS_TGT+'%';if(isDec(S.view)){var pt=dPr().t,dt=DECSET[S.view].tab.replace('-'+pt,' '+pt);if(DECSET[S.view].ov)return dt+' Sale';if(DECSET[S.view].abv)return dt+(DP.day===''?'':' · '+('0'+DP.day).slice(-2)+dPr().sx+' ('+decWd(+DP.day)+')');return dt.indexOf(pt)>=0?dt:dt+' '+pt;}var ld=/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)&&lsData();var ln=S.view==='labv'?'ABV Performance ':'Live Sale ';if(ld)return (lFull(ld)?ln+fD(ld.date)+' Full Day':ln+'Till '+fT('0000-00-00 '+ld.time));return (/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(S.view)?'Live Sale Till ':/^e(dash|stores|trend)$/.test(S.view)?'ECOM OMS Till ':'Till ')+t;}
 function isIOS(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&'ontouchend' in document);}
 function copyCap(){var c=SNAP&&SNAP.cap||snapCaption();try{navigator.clipboard.writeText(c).then(function(){toast('Message copied – paste it in WhatsApp');},function(){toast(c);});}catch(e){toast(c);}}
 function snapShare(){var f=new File([SNAP.blob],SNAP.name,{type:'image/png'}),cap=SNAP.cap||snapCaption();try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(function(){});}catch(e){}
@@ -1912,7 +1936,7 @@ try{localStorage.removeItem('fcs_lists');}catch(e){}   // 30 Dec: Focus Drive re
    [].forEach.call(tb.querySelectorAll('button'),function(b){var oc=b.getAttribute('onclick')||'';if(/go\('lseg'\)/.test(oc))b.remove();if(S.view==='lseg'&&/go\('lstores'\)/.test(oc))b.classList.add('on');});
    if(lxOk()){var lb=tb.querySelector('button[onclick="go(\'ldash\')"]'),xh='<button class="tab'+(S.view==='lxdash'?' on':'')+'" onclick="go(\'lxdash\')">LFL <span style="font-size:75%">(W/O E-Com)</span></button><button class="tab'+(S.view==='labv'?' on':'')+'" onclick="go(\'labv\')">ABV</button>';if(lb)lb.insertAdjacentHTML('afterend',xh);else tb.insertAdjacentHTML('beforeend',xh);}
    // 31 Dec: Dec'25 Reports tab removed (Ajay). dec25ec.enc is still used by LFL (W/O E-Com) for December days.
-   if(janOk())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec(\'japps\')">Jan\'26 Reports</button>');
+   if(janOk())tb.insertAdjacentHTML('beforeend','<button class="tab dect" onclick="openDec()">Jan\'26 Reports</button>');
    // 19 Dec: Tar vs Ach tab and the Segment & Division sub-tab removed from Live Sale.
    return r;};
  var bd=renderDec;renderDec=function(){var r=bd.apply(this,arguments);$('tabs').insertAdjacentHTML('afterbegin','<button class="tab" onclick="openLive()">‹ Live Sale</button>');return r;};
@@ -2607,6 +2631,10 @@ function lxDash(sn){
 }
 </script>
 <style>
+/* Jan'26 Overall (1 Jan 2027) */
+.jov td,.jov th{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}.jov td:nth-child(-n+2),.jov th:nth-child(-n+2){text-align:left!important}body .jog{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}@media(max-width:1000px){body .jog{grid-template-columns:minmax(0,1fr)}}.jov td{padding:6px 7px;font-size:13px}.jov th{padding-left:7px;padding-right:7px}.jov tr.we td{font-weight:800}.jov tr.sel td{background:#E3E7FF}
+body.snapping #joDayT,body.snapping #joStT{width:760px;background:#fff}body.snapping .ecbox .tw{overflow:visible}
+@media(max-width:600px){body:not(.snapping) .jov td,body:not(.snapping) .jov th{padding:6px 5px;font-size:12px}body:not(.snapping) .jov td,body:not(.snapping) .jov th{padding:6px 4px;font-size:11.5px;letter-spacing:0}body:not(.snapping) .jov th{white-space:normal}body:not(.snapping) .jov td:nth-child(2){white-space:normal;min-width:30px;line-height:1.2}}
 /* Jan'26 Sale & ABV (31 Dec) */
 .jabv td,.jabv th{text-align:center;font-variant-numeric:tabular-nums}.jabv td:nth-child(-n+2),.jabv th:nth-child(-n+2){text-align:left!important}.jabv td{white-space:nowrap}
 body.snapping #jaSnap{width:1240px;padding:14px;background:#fff}body.snapping #jaSnap .tw{overflow:visible}body.snapping #jaSnap .sortth .ar{display:none}
