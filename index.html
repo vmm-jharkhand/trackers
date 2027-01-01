@@ -1873,26 +1873,6 @@ staleBar=function(t){var b=$('staleBar');if(!t){if(b)b.remove();return;}var lb=l
 // 19 Dec: "Last updated by ..." line removed; the bar now shows only when the phone is offline
 (function(){var sb=staleBar;staleBar=function(t){if(t&&!/^Offline/.test(t))t='';return sb(t);};})();
 </script>
-<style>
-.sgnwrap{border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e3e8f0}
-.sgnwrap iframe{display:block;width:100%;height:calc(100vh - 190px);min-height:620px;border:0}
-</style>
-<script>
-// ===== Signage Printing – DEMO: AM only until approved. The signage generator lives in signage/ and is shown inside the portal. =====
-function sgnOk(){return !!(S.user&&S.user.role==='AM');}
-function openSgn(){S.view='sgn';render();window.scrollTo(0,0);}
-function renderSgn(){
-  $('homeBtn').classList.remove('hidden');$('upBtn').classList.add('hidden');$('trkName').textContent='Signage Printing';$('tabs').classList.add('hidden');
-  if(!sgnOk()){$('view').innerHTML='<div class="glass pad">Signage Printing is coming soon.</div>';return;}
-  if($('sgnFrame'))return;
-  $('view').innerHTML='<div class="toolbar"><span class="chip" style="background:#fff4d6;color:#8a5a00">DEMO – visible to AM only</span><span class="sub">Choose division and type, enter product name and MRP, then Generate and Print.</span>'+
-   '<span class="snapbtns" style="margin-left:auto"><a class="btn ghost sm" href="signage/admin.html" target="_blank" rel="noopener">⚙ Templates (admin)</a></span></div>'+
-   '<div class="sgnwrap"><iframe id="sgnFrame" src="signage/index.html?embed=1" title="Signage Printing"></iframe></div>';}
-(function(){var b0=render0;render0=function(){if(S.view==='sgn'){ZC={};renderSgn();return;}return b0.apply(this,arguments);};
- var bh=vHome;vHome=function(){var h=bh();if(!sgnOk())return h;
-  var t='<button class="tile glass" onclick="openSgn()"><div class="ic" style="background:#D84315"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></div><h3>Signage Printing</h3><p>Make price signages (SEL, A5, A4) with the approved templates and print them.</p></button>';
-  var i=h.lastIndexOf('</div>');return i<0?h+t:h.slice(0,i)+t+h.slice(i);};})();
-</script>
 <script>
 // Dec'25 Apps Sale: new sub-tab "Date × MC Type" – Sale_V by date with W, PW, R, S, CORE and Total (12 Dec)
 DECSET.japps.subs.push(['mty','Date × MC Type']);
@@ -1967,12 +1947,6 @@ function mRefresh(){var b=document.getElementById('mRef');if(b)b.classList.add('
 /* Mobile Refresh: top-right of the header card, above the Sign out row (12 Dec) */
 @media(max-width:600px){html.mref #mRef{top:6px;bottom:auto;right:10px;gap:1px}html.mref #mRef i{width:36px;height:36px}html.mref #mRef i svg{width:19px;height:19px}html.mref #mRef b{font-size:9.5px;line-height:1}html.mref .top .tl{padding-right:50px}}
 </style>
-<script>
-// Signage Printing: live for everyone (HC excluded – they see Live Sale, CTU and NPS only); Templates (admin) link for AM only (12 Dec)
-sgnOk=function(){return !!S.user&&!isHC();};
-(function(){var b=renderSgn;renderSgn=function(){var r=b.apply(this,arguments);try{var v=$('view');[].forEach.call(v.querySelectorAll('.toolbar .chip'),function(c){if(/DEMO/.test(c.textContent))c.remove();});[].forEach.call(v.querySelectorAll('.toolbar .sub'),function(x){if(/^Choose division/.test(x.textContent))x.textContent='Choose segment, division and signage type, enter the product details, then Generate and Print.';});
-  if(!(S.user&&S.user.role==='AM'))[].forEach.call(v.querySelectorAll('.toolbar a[href*="admin"]'),function(a){a.remove();});}catch(e){}return r;};})();
-</script>
 <style>
 /* Communication Update – DEMO: AM only, data saved on this device (12 Dec) */
 .cu{--ob:#2F4FC4;--cl:#e0e0e0;--cm:#616161;--sel:#EEF0FD;font-size:14px;color:#242424}
@@ -2985,13 +2959,13 @@ function bbMark(a,s,st,btn){var ri=$('bbAR_'+a+'_'+s),amRem=ri?ri.value.trim():'
   else txt=BB_AREAS.length+' areas – photos, PPT/PDF + remarks.';
   var tl='<button class="tile glass" onclick="openBb()"><div class="ic" style="background:#F9A825"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div><h3>Brilliant Basics</h3><p>'+txt+'</p></button>';
   var i=h.lastIndexOf('</div>');return i<0?h+tl:h.slice(0,i)+tl+h.slice(i);};})();
-// ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update, Training
-// and Signage Printing (+ SSR Reports 25 Dec for SM/ASM/DM, own store, and Today's Agenda (was Weekend Agenda) 27 Dec for all, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
+// ===== NON-AM LOGINS (SM, ASM, DM, HC) – 19 Dec: home shows only Communication Update and Training
+// (Signage Printing was removed on 1 Jan 2027: it is its own app at signage/) (+ SSR Reports 25 Dec for SM/ASM/DM, own store, and Today's Agenda (was Weekend Agenda) 27 Dec for all, own store); Upload, Dec'25, CTU, NPS, 3PA, ECOM and Brilliant Basics are AM only =====
 isHC=function(){return false;};   // 19 Dec: HC now gets the same 4 tiles as SM/ASM/DM (no separate HC view)
-var NONAM_TILES=/^(openCu|openTrn|openSgn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
-// Store IDs (role STORE, 24 Dec): only these 4 tiles
-var STOREID_TILES=/^(openCu|openTrn|openSgn|openBb)\(/;
-function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|sgn|bb|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v);}
+var NONAM_TILES=/^(openCu|openTrn|openBb|openLive)\(/;   // + Brilliant Basics, live for everyone (19 Dec)
+// Store IDs (role STORE, 24 Dec): only these 3 tiles
+var STOREID_TILES=/^(openCu|openTrn|openBb)\(/;
+function nonAmBlocked(v){if(isStoreId())return !/^(home|cu|bb|trn.*)$/.test(v);if(lMgt()&&/^(l(ssr|msr|gsr|gmsr|fsr|fmsr))$/.test(v))return false;return v==='upload'||/^l(tgt|dash|xdash|abv|stores|seg|ssr|msr|gsr|gmsr|fsr|fmsr)$/.test(v)||isDec(v)||/^(nps|ctu|tpa)/.test(v)||/^e(dash|stores|trend)$/.test(v);}
 // Store View (AM only, 19 Dec): a look-only preview of the Home screen a store login (SM/ASM/DM) sees
 function openSv(){if(!liveOk())return;S.sv=true;S.view='home';render();window.scrollTo(0,0);}
 function closeSv(){S.sv=false;render();window.scrollTo(0,0);}
@@ -3773,7 +3747,7 @@ function warm(){var L=S.data&&S.data.live;if(!S.data||isStoreId())return;
   var idle=window.requestIdleCallback||function(f){return setTimeout(f,200);},ep=EP;
   (function next(){if(!q.length||ep!==EP)return;idle(function(){var p;if(ep!==EP)return;try{p=q.shift()();}catch(e){}Promise.resolve(p).catch(function(){}).then(next);});})();}
 /* --- fresh data: a page that does not show it is left alone; others keep their place --- */
-var ap=applyData;applyData=function(d,cached){var had=!!S.data,keep=had&&!cached&&/^(cu|bb|trn|contacts|sgn|upload)/.test(S.view),y=window.scrollY,r=render,v;
+var ap=applyData;applyData=function(d,cached){var had=!!S.data,keep=had&&!cached&&/^(cu|bb|trn|contacts|upload)/.test(S.view),y=window.scrollY,r=render,v;
   if(keep)render=function(){};
   try{v=ap.call(this,d,cached);}finally{if(keep)render=r;}
   if(had&&!keep)window.scrollTo(0,y);
