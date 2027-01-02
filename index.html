@@ -2298,8 +2298,13 @@ function cuSeed(){var A=CTU_ST.map(function(s){return s[0];}),M='Merchandise Sup
    cuI('Yellow Hippo Diaper Jumbo','830','Buy 2 @ ₹749','FMCG deep deal display'),
    cuI('Home Ninja Floor Cleaner','370/374','₹185','FMCG deep deal display'),
    cuI('Outshine Handwash 2x250ml BOGO / 750ml','110','₹95 / any 2 @ ₹179','FMCG deep deal display',['Valid till 4 Jan 2027; use the DOD signs','Ensure visibility and push conversions'])],
-  att:['Deep Deal DOD signs.pdf']}];
- L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:84,list:L};}
+  att:['Deep Deal DOD signs.pdf']},
+ {id:85,subj:"Tandem Deep Down Select Offers - 1st till 3rd Jan'27",cat:'Offer change',recv:'2027-01-01T13:02',due:'2027-01-02T14:00',
+  items:[cuI('Tandem Infrared Cooktop 2200W','4799','₹2499','CDIT section – update signage'),
+   cuI('Tandem Electric Kettle 1.5L SS','1299','₹479','CDIT section – update signage'),
+   cuI('Tandem Mixer Grinder 2 Jar','2499','₹1199','CDIT section – update signage',['1–3 Jan 2027; signage in attached PDF'])],
+  att:['Tandem Deep Down Offers.xlsx','Signage 01-01-2027.pdf']}];
+ L=L.filter(function(c){return [3,6,20].indexOf(c.id)<0;});L.forEach(function(c){c.from=M;c.stores=c.st?c.st.slice():A.slice();delete c.st;c.conf={};c.att=c.att.map(function(n){return {n:n};});});return {seq:85,list:L};}
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(localStorage.getItem(CU_KEY)||'null');}catch(e){CU=null;}var CU_GONE=[3,6,20];if(!CU||!CU.list)CU=cuSeed();else{var sd=cuSeed(),dl=CU.del||[];sd.list.forEach(function(x){if(dl.indexOf(x.id)<0&&!CU.list.some(function(y){return y.id===x.id;}))CU.list.push(x);});CU.seq=Math.max(CU.seq||0,sd.seq);}CU.list=CU.list.filter(function(x){return CU_GONE.indexOf(x.id)<0;});return CU;}
 function cuSave(){try{localStorage.setItem(CU_KEY,JSON.stringify(CU));return true;}catch(e){toast('Phone storage is full – remove old demo data (Reset demo).');return false;}}
 function cuGet(id){return cuLoad().list.filter(function(c){return c.id==id;})[0];}
