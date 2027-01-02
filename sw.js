@@ -1,7 +1,7 @@
 // VMM Jharkhand Trackers service worker: makes the portal installable and opens fast.
 // The portal page opens at once from the saved copy; a newer one is fetched behind it and the page is told (31 Dec, see checkUpdate in index.html).
 // Everything else is fetched fresh when online, and the saved copy is used only offline. Requests to the Google backend are never cached.
-const CACHE = 'daily-tracker-v197';
+const CACHE = 'daily-tracker-v198';
 const DATA = 'daily-tracker-data';   // kept across app updates; one copy per file
 const PAGE = './index.html';
 const SHELL = [PAGE, './manifest.json', './icon-192.png', './icon-512.png', './fonts/outfit.woff2'];
