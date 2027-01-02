@@ -100,8 +100,9 @@ const pull=async dt=>{
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'liveIngest',key:KEY,snap})}).then(r=>r.json());
   return {ok:r.ok,err:r.error,date,time,stores:Object.keys(st).length,targetStores:Object.keys(tga).length,ssrRows:r.data&&r.data.ssrRows};
 };
-const out=[],hr=+new Date(Date.now()+19800000).toISOString().slice(11,13);
-try{ if(hr<11) out.push(await pull('Yesterday')); out.push(await pull('Today')); }
+// yesterday's final sale: with the first update of the day at any hour (it starts the day's SSR - MTD), and with every update before 11 AM
+const out=[],now=new Date(Date.now()+19800000).toISOString(),hr=+now.slice(11,13),YK='__lsYday';let yd='';try{yd=localStorage.getItem(YK)||'';}catch(e){}
+try{ if(hr<11||yd!==now.slice(0,10)){ const y=await pull('Yesterday'); out.push(y); if(y.ok&&y.ssrRows)try{localStorage.setItem(YK,now.slice(0,10));}catch(e){} } out.push(await pull('Today')); }
 finally{ try{await post('DateType=Today');}catch(e){} }
 return out;
 }
